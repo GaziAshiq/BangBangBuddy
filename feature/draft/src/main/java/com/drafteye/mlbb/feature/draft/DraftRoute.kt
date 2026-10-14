@@ -98,6 +98,7 @@ import com.drafteye.mlbb.core.ui.theme.CyberTextPrimary
 import com.drafteye.mlbb.feature.draft.engine.DraftPhase
 import com.drafteye.mlbb.feature.draft.engine.DraftState
 import com.drafteye.mlbb.feature.draft.engine.Lane
+import com.drafteye.mlbb.feature.draft.engine.RankTier
 import com.drafteye.mlbb.feature.draft.engine.Side
 import com.drafteye.mlbb.feature.draft.engine.Suggestion
 
@@ -212,6 +213,7 @@ fun DraftRoute(
                     DraftPhase.SETUP -> SetupContent(
                         state = s.state,
                         onSide = viewModel::setSide,
+                        onRank = viewModel::setRank,
                         onLane = viewModel::setLane,
                         onStart = viewModel::startDraft,
                     )
@@ -247,6 +249,7 @@ fun DraftRoute(
 private fun SetupContent(
     state: DraftState,
     onSide: (Side) -> Unit,
+    onRank: (RankTier) -> Unit,
     onLane: (Lane) -> Unit,
     onStart: () -> Unit,
 ) {
@@ -262,18 +265,72 @@ private fun SetupContent(
         CyberCard(borderColor = CyberNeonTrace) {
             Column(
                 modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "DRAFT SETUP TELEMETRY",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = CyberCyan,
+                    )
+                    TacticalBadge(
+                        text = if (state.rank == RankTier.EPIC) "6-BAN FORMAT" else if (state.rank == RankTier.LEGEND) "8-BAN FORMAT" else "10-BAN FORMAT",
+                        textColor = CyberGold,
+                        bgColor = CyberGold.copy(alpha = 0.15f),
+                        borderColor = CyberGold.copy(alpha = 0.5f),
+                    )
+                }
+
                 Text(
-                    "DRAFT SETUP TELEMETRY",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = CyberCyan,
-                )
-                Text(
-                    "Rank: ${state.rank.label}",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    "Competitive Rank Tier",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = CyberTextPrimary,
                 )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    RankTier.entries.forEach { tier ->
+                        val isSelected = state.rank == tier
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { onRank(tier) },
+                            label = {
+                                Text(
+                                    when (tier) {
+                                        RankTier.EPIC -> "Epic (6-Ban)"
+                                        RankTier.LEGEND -> "Legend (8-Ban)"
+                                        RankTier.MYTHIC -> "Mythic (10-Ban)"
+                                        RankTier.MYTHICAL_HONOR -> "Honor"
+                                        RankTier.ALL -> "All Tiers"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = CyberCyan,
+                                selectedLabelColor = CyberCyanDark,
+                                containerColor = CyberSurfaceHigh,
+                                labelColor = CyberTextPrimary,
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isSelected,
+                                borderColor = CyberNeonTrace.copy(alpha = 0.5f),
+                                selectedBorderColor = CyberCyan,
+                            ),
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
+
                 Text(
                     "Configured for ${state.rank.totalBansPerSide} bans + 5 picks per side with real-time lane delta weighting.",
                     style = MaterialTheme.typography.bodySmall,
@@ -354,6 +411,7 @@ private fun SetupContent(
                             ),
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
                 }
             }
         }
@@ -559,6 +617,7 @@ private fun LiveDraftCockpit(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // Blue Bans
+                val totalBans = state.rank.totalBansPerSide
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -568,9 +627,9 @@ private fun LiveDraftCockpit(
                         .padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text("BLUE BANS (${state.blueBans.size}/5)", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = CyberCyan)
+                    Text("BLUE BANS (${state.blueBans.size}/$totalBans)", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = CyberCyan)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        repeat(5) { i ->
+                        repeat(totalBans) { i ->
                             val heroName = state.blueBans.getOrNull(i)
                             BanSlotPill(heroName = heroName, hero = heroName?.let { heroByName[it] }, isBlue = true)
                         }
@@ -587,9 +646,9 @@ private fun LiveDraftCockpit(
                         .padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text("RED BANS (${state.redBans.size}/5)", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = CyberCrimson)
+                    Text("RED BANS (${state.redBans.size}/$totalBans)", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = CyberCrimson)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        repeat(5) { i ->
+                        repeat(totalBans) { i ->
                             val heroName = state.redBans.getOrNull(i)
                             BanSlotPill(heroName = heroName, hero = heroName?.let { heroByName[it] }, isBlue = false)
                         }

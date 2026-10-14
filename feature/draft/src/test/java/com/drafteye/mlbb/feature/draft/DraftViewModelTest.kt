@@ -57,7 +57,8 @@ class DraftViewModelTest {
         val prefs = mockk<AppPrefs>()
         every { prefs.rankLevel } returns flowOf(rank)
 
-        return DraftViewModel(meta, counter, prefs)
+        val sessionManager = DraftSessionManager(meta, counter, prefs)
+        return DraftViewModel(sessionManager)
     }
 
     @Test
@@ -136,7 +137,8 @@ class DraftViewModelTest {
         val prefs = mockk<AppPrefs>()
         every { prefs.rankLevel } returns rankFlow
 
-        val vm = DraftViewModel(meta, counter, prefs)
+        val sessionManager = DraftSessionManager(meta, counter, prefs)
+        val vm = DraftViewModel(sessionManager)
         vm.state.filterIsInstance<DraftUiState.Ready>().first { it.poolReady }
         vm.startDraft()
         vm.state.filterIsInstance<DraftUiState.Ready>().first { it.state.phase == DraftPhase.BAN1 }

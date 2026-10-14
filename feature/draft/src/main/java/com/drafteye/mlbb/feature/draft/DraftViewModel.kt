@@ -17,6 +17,8 @@ class DraftViewModel @Inject constructor(
 
     fun setSide(side: Side) = sessionManager.setSide(side)
 
+    fun setRank(rank: com.drafteye.mlbb.feature.draft.engine.RankTier) = sessionManager.setRank(rank)
+
     fun setLane(lane: Lane) = sessionManager.setLane(lane)
 
     fun startDraft() = sessionManager.startDraft()

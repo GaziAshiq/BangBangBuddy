@@ -91,8 +91,25 @@ class DraftSessionManager @Inject constructor(
         _draftState.value = cur.copy(userSide = side)
     }
 
+    fun setRank(rank: RankTier) {
+        val cur = _draftState.value
+        if (cur.phase != DraftPhase.SETUP) return
+        _draftState.value = cur.copy(rank = rank)
+        scope.launch {
+            val level = when (rank) {
+                RankTier.EPIC -> com.drafteye.mlbb.core.model.RankLevel.EPIC
+                RankTier.LEGEND -> com.drafteye.mlbb.core.model.RankLevel.LEGEND
+                RankTier.MYTHIC -> com.drafteye.mlbb.core.model.RankLevel.MYTHIC
+                RankTier.MYTHICAL_HONOR -> com.drafteye.mlbb.core.model.RankLevel.MYTHICAL_HONOR
+                RankTier.ALL -> com.drafteye.mlbb.core.model.RankLevel.ALL
+            }
+            appPrefs.setRankLevel(level)
+        }
+    }
+
     fun setLane(lane: Lane) {
         val cur = _draftState.value
+        if (cur.phase != DraftPhase.SETUP) return
         _draftState.value = cur.copy(userLane = lane)
     }
 

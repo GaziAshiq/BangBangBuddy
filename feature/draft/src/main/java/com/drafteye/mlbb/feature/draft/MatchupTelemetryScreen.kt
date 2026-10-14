@@ -172,42 +172,44 @@ fun MatchupTelemetryScreen(
         },
         containerColor = CyberBackground,
         bottomBar = {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = CyberSurfaceLow,
-                border = BorderStroke(1.dp, CyberNeonTrace),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+            if (onLockPick != null) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = CyberSurfaceLow,
+                    border = BorderStroke(1.dp, CyberNeonTrace),
                 ) {
-                    Column {
-                        Text(
-                            text = "MATCHUP COCKPIT SELECTION",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = CyberTextMuted,
-                        )
-                        Text(
-                            text = "Lock in $currentAllyName",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = CyberCyan,
-                        )
-                    }
-
-                    Button(
-                        onClick = { onLockPick?.invoke() },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = CyberCyan,
-                            contentColor = CyberCyanDark,
-                        ),
-                        shape = RoundedCornerShape(8.dp),
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("CONFIRM S5", fontWeight = FontWeight.Bold)
+                        Column {
+                            Text(
+                                text = "MATCHUP COCKPIT SELECTION",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = CyberTextMuted,
+                            )
+                            Text(
+                                text = "Lock in $currentAllyName",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = CyberCyan,
+                            )
+                        }
+
+                        Button(
+                            onClick = { onLockPick.invoke() },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = CyberCyan,
+                                contentColor = CyberCyanDark,
+                            ),
+                            shape = RoundedCornerShape(8.dp),
+                        ) {
+                            Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("CONFIRM PICK", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
