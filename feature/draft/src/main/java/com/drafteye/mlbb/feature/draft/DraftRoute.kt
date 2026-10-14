@@ -111,6 +111,7 @@ private val LANES = listOf(Lane.ANY, Lane.ROAM, Lane.JUNGLE, Lane.MID, Lane.GOLD
 fun DraftRoute(
     viewModel: DraftViewModel = hiltViewModel(),
     onNavigateToMatchup: ((ally: String, enemy: String) -> Unit)? = null,
+    onLaunchOverlay: (() -> Unit)? = null,
 ) {
     val ui by viewModel.state.collectAsStateWithLifecycle()
     var viewingMatchupFor by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -154,6 +155,34 @@ fun DraftRoute(
                     }
                 },
                 actions = {
+                    if (onLaunchOverlay != null) {
+                        Surface(
+                            onClick = onLaunchOverlay,
+                            shape = RoundedCornerShape(6.dp),
+                            color = CyberCyanContainer.copy(alpha = 0.5f),
+                            border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.7f)),
+                            modifier = Modifier.padding(end = 6.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(CyberEmerald)
+                                )
+                                Text(
+                                    "HUD",
+                                    color = CyberCyan,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                )
+                            }
+                        }
+                    }
+
                     val ready = ui as? DraftUiState.Ready
                     if (ready != null) {
                         Surface(

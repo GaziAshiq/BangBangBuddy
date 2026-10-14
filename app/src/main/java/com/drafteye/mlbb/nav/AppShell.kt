@@ -32,6 +32,11 @@ import com.drafteye.mlbb.core.ui.theme.CyberTextMuted
 import com.drafteye.mlbb.core.ui.theme.CyberTextPrimary
 import com.drafteye.mlbb.feature.draft.DraftRoute
 import com.drafteye.mlbb.feature.draft.MatchupTelemetryScreen
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
+import com.drafteye.mlbb.feature.overlay.DraftOverlayService
 import com.drafteye.mlbb.feature.meta.metaGraph
 import com.drafteye.mlbb.feature.settings.EnginePerceptionScreen
 import kotlinx.serialization.Serializable
@@ -73,6 +78,8 @@ fun AppShell() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    val context = LocalContext.current
 
     Scaffold(
         containerColor = CyberBackground,
@@ -123,6 +130,18 @@ fun AppShell() {
             composable<TopDestination.Draft> {
                 DraftRoute(
                     onNavigateToMatchup = null,
+                    onLaunchOverlay = {
+                        if (Settings.canDrawOverlays(context)) {
+                            DraftOverlayService.toggle(context)
+                        } else {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:${context.packageName}")
+                                )
+                            )
+                        }
+                    },
                 )
             }
             composable<TopDestination.Counters> {

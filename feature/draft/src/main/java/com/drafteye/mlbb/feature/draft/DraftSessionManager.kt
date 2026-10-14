@@ -1,0 +1,129 @@
+package com.drafteye.mlbb.feature.draft
+
+import com.drafteye.mlbb.core.data.prefs.AppPrefs
+import com.drafteye.mlbb.core.data.repo.CounterRepository
+import com.drafteye.mlbb.core.data.repo.MetaRepository
+import com.drafteye.mlbb.core.model.CounterRelation
+import com.drafteye.mlbb.core.model.Hero
+import com.drafteye.mlbb.feature.draft.engine.DraftEngine
+import com.drafteye.mlbb.feature.draft.engine.DraftPhase
+import com.drafteye.mlbb.feature.draft.engine.DraftState
+import com.drafteye.mlbb.feature.draft.engine.Lane
+import com.drafteye.mlbb.feature.draft.engine.RankTier
+import com.drafteye.mlbb.feature.draft.engine.Side
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class DraftSessionManager @Inject constructor(
+    private val metaRepository: MetaRepository,
+    counterRepository: CounterRepository,
+    private val appPrefs: AppPrefs,
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val engine = DraftEngine()
+
+    private val _draftState = MutableStateFlow(
+        DraftState.initial(rank = RankTier.MYTHIC, side = Side.BLUE, lane = Lane.ANY),
+    )
+    val draftState: StateFlow<DraftState> = _draftState
+
+    private val pool: StateFlow<List<Hero>?> = metaRepository
+        .observeHeroes(roleFilter = null)
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
+    private val counterMap: StateFlow<Map<Int, List<CounterRelation>>> = counterRepository
+        .observeAllCounterMaps()
+        .stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
+    val uiState: StateFlow<DraftUiState> = combine(
+        _draftState,
+        pool,
+        counterMap,
+        appPrefs.rankLevel,
+    ) { ds, heroes, counters, prefRank ->
+        val live = if (ds.phase == DraftPhase.SETUP) {
+            ds.copy(rank = RankTier.fromRankLevel(prefRank))
+        } else ds
+
+        if (heroes == null) {
+            DraftUiState.Ready(
+                state = live,
+                suggestions = emptyList(),
+                poolReady = false,
+                heroByName = emptyMap(),
+            )
+        } else {
+            val available = heroes.filter { it.name !in live.unavailable }
+            val suggestions = when {
+                live.phase.isBan -> engine.suggestBans(live, available, counters)
+                live.phase.isPick -> engine.suggestPicks(live, available, counters)
+                else -> emptyList()
+            }
+            DraftUiState.Ready(
+                state = live,
+                suggestions = suggestions,
+                poolReady = true,
+                heroByName = heroes.associateBy { it.name },
+            )
+        }
+    }.stateIn(scope, SharingStarted.Eagerly, DraftUiState.Loading)
+
+    init {
+        scope.launch {
+            metaRepository.syncHeroes(force = false)
+        }
+    }
+
+    fun setSide(side: Side) {
+        val cur = _draftState.value
+        if (cur.phase != DraftPhase.SETUP) return
+        _draftState.value = cur.copy(userSide = side)
+    }
+
+    fun setLane(lane: Lane) {
+        val cur = _draftState.value
+        _draftState.value = cur.copy(userLane = lane)
+    }
+
+    fun startDraft() {
+        scope.launch {
+            val rank = RankTier.fromRankLevel(appPrefs.rankLevel.first())
+            val cur = _draftState.value
+            _draftState.value = cur.copy(rank = rank, phase = DraftPhase.BAN1)
+        }
+    }
+
+    fun pickHero(heroName: String) {
+        val cur = _draftState.value
+        if (cur.phase == DraftPhase.SETUP || cur.phase == DraftPhase.COMPLETED) return
+        val applied = runCatching { cur.applyChoice(heroName) }.getOrNull() ?: return
+        _draftState.value = applied.advance()
+    }
+
+    fun clearLastSlot() {
+        val cur = _draftState.value
+        _draftState.value = cur.clearLastChoice()
+    }
+
+    fun resetDraft() {
+        scope.launch {
+            val rank = RankTier.fromRankLevel(appPrefs.rankLevel.first())
+            _draftState.value = DraftState.initial(
+                rank = rank,
+                side = _draftState.value.userSide,
+                lane = _draftState.value.userLane,
+            )
+        }
+    }
+}

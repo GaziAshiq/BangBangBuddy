@@ -27,6 +27,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CheckCircle
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.OpenInBrowser
+import androidx.compose.material.icons.outlined.Close
+import com.drafteye.mlbb.feature.overlay.DraftOverlayService
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Security
@@ -86,6 +94,7 @@ fun EnginePerceptionScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val ui by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     var autoKillTimeout by remember { mutableStateOf(true) }
     var autoExpandHud by remember { mutableStateOf(true) }
@@ -257,6 +266,89 @@ fun EnginePerceptionScreen(
                 }
             }
 
+            // In-Game Tactical HUD Overlay Controller
+            CyberCard(borderColor = CyberCyan) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(Icons.Outlined.Layers, contentDescription = null, tint = CyberCyan)
+                            Text(
+                                text = "IN-GAME TACTICAL HUD",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.8.sp,
+                                ),
+                                color = CyberCyan,
+                            )
+                        }
+                        TacticalBadge("ZERO-BAN COMPLIANT", textColor = CyberEmerald)
+                    }
+
+                    Text(
+                        text = "Non-Invasive Floating Co-Pilot",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = CyberTextPrimary,
+                    )
+
+                    Text(
+                        text = "Renders real-time counter picks and lane advice directly over MLBB using native Android WindowManager overlays. Draggable edge pill collapses with 0ms lag.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = CyberTextMuted,
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = {
+                                if (Settings.canDrawOverlays(context)) {
+                                    DraftOverlayService.start(context)
+                                } else {
+                                    context.startActivity(
+                                        Intent(
+                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                            Uri.parse("package:${context.packageName}")
+                                        )
+                                    )
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = CyberCyan,
+                                contentColor = CyberCyanDark,
+                            ),
+                            shape = RoundedCornerShape(8.dp),
+                        ) {
+                            Icon(Icons.Outlined.OpenInBrowser, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("LAUNCH HUD", fontWeight = FontWeight.Bold)
+                        }
+
+                        OutlinedButton(
+                            onClick = { DraftOverlayService.stop(context) },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, CyberCrimson.copy(alpha = 0.5f)),
+                        ) {
+                            Icon(Icons.Outlined.Close, contentDescription = null, tint = CyberCrimson, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("DISMISS", color = CyberCrimson, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
             // Screen Perception Reticle Preview Card
             CyberCard(borderColor = CyberNeonTrace.copy(alpha = 0.4f)) {
                 Column(
@@ -357,12 +449,12 @@ fun EnginePerceptionScreen(
                         ) {
                             Icon(Icons.Outlined.BatteryChargingFull, contentDescription = null, tint = CyberCyan)
                             Text(
-                                text = "ZERO-OVERHEAD LIFECYCLE POLICY",
+                                text = "LIFECYCLE POLICY",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = CyberTextPrimary,
                             )
                         }
-                        TacticalBadge("STANDBY < 0.5% CPU", textColor = CyberEmerald)
+                        TacticalBadge("< 0.5% CPU", textColor = CyberEmerald)
                     }
 
                     Row(
