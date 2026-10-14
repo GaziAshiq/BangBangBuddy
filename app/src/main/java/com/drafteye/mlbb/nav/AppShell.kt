@@ -2,52 +2,70 @@ package com.drafteye.mlbb.nav
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.drafteye.mlbb.core.ui.theme.CyberBackground
+import com.drafteye.mlbb.core.ui.theme.CyberCyan
+import com.drafteye.mlbb.core.ui.theme.CyberCyanDark
+import com.drafteye.mlbb.core.ui.theme.CyberSurfaceLow
+import com.drafteye.mlbb.core.ui.theme.CyberTextMuted
+import com.drafteye.mlbb.core.ui.theme.CyberTextPrimary
 import com.drafteye.mlbb.feature.draft.DraftRoute
+import com.drafteye.mlbb.feature.draft.MatchupTelemetryScreen
 import com.drafteye.mlbb.feature.meta.metaGraph
-import com.drafteye.mlbb.feature.settings.SettingsRoute
+import com.drafteye.mlbb.feature.settings.EnginePerceptionScreen
 import kotlinx.serialization.Serializable
 
 sealed interface TopDestination {
     val label: String
     val icon: ImageVector
 
-    @Serializable data object Meta : TopDestination {
-        override val label = "Meta"
-        override val icon = Icons.Outlined.Home
-    }
-
     @Serializable data object Draft : TopDestination {
         override val label = "Draft"
         override val icon = Icons.Outlined.Layers
     }
 
-    @Serializable data object Settings : TopDestination {
-        override val label = "Settings"
-        override val icon = Icons.Outlined.Settings
+    @Serializable data object Counters : TopDestination {
+        override val label = "Counters"
+        override val icon = Icons.Outlined.Shield
+    }
+
+    @Serializable data object Engine : TopDestination {
+        override val label = "Engine"
+        override val icon = Icons.Outlined.Speed
+    }
+
+    @Serializable data object Meta : TopDestination {
+        override val label = "Meta"
+        override val icon = Icons.Outlined.BarChart
     }
 }
 
 private val topDestinations: List<TopDestination> = listOf(
-    TopDestination.Meta,
     TopDestination.Draft,
-    TopDestination.Settings,
+    TopDestination.Counters,
+    TopDestination.Engine,
+    TopDestination.Meta,
 )
 
 @Composable
@@ -57,8 +75,12 @@ fun AppShell() {
     val currentRoute = backStackEntry?.destination?.route
 
     Scaffold(
+        containerColor = CyberBackground,
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = CyberSurfaceLow,
+                contentColor = CyberCyan,
+            ) {
                 topDestinations.forEach { dest ->
                     val routeName = dest::class.qualifiedName
                     val selected = backStackEntry?.destination?.hierarchy?.any { it.route == routeName } == true
@@ -66,13 +88,28 @@ fun AppShell() {
                         selected = selected,
                         onClick = {
                             navController.navigate(dest) {
-                                popUpTo(TopDestination.Meta) { saveState = true }
+                                popUpTo(TopDestination.Draft) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
                             }
                         },
                         icon = { Icon(dest.icon, contentDescription = dest.label) },
-                        label = { Text(dest.label) },
+                        label = {
+                            Text(
+                                text = dest.label.uppercase(),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    letterSpacing = 0.8.sp,
+                                ),
+                            )
+                        },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = CyberCyanDark,
+                            selectedTextColor = CyberCyan,
+                            indicatorColor = CyberCyan,
+                            unselectedIconColor = CyberTextMuted,
+                            unselectedTextColor = CyberTextMuted,
+                        ),
                     )
                 }
             }
@@ -80,12 +117,25 @@ fun AppShell() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = TopDestination.Meta,
+            startDestination = TopDestination.Draft,
             modifier = Modifier.padding(innerPadding),
         ) {
+            composable<TopDestination.Draft> {
+                DraftRoute(
+                    onNavigateToMatchup = { ally, enemy ->
+                        navController.navigate(TopDestination.Counters) {
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
+            composable<TopDestination.Counters> {
+                MatchupTelemetryScreen()
+            }
+            composable<TopDestination.Engine> {
+                EnginePerceptionScreen()
+            }
             metaGraph(navController, TopDestination.Meta)
-            composable<TopDestination.Draft> { DraftRoute() }
-            composable<TopDestination.Settings> { SettingsRoute() }
         }
         @Suppress("UNUSED_EXPRESSION") currentRoute
     }

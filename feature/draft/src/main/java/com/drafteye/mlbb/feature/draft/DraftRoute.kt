@@ -1,22 +1,21 @@
 package com.drafteye.mlbb.feature.draft
 
-import android.content.res.Configuration
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,15 +28,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -57,15 +65,34 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drafteye.mlbb.core.model.Hero
+import com.drafteye.mlbb.core.ui.components.CyberCard
 import com.drafteye.mlbb.core.ui.components.HeroPortrait
+import com.drafteye.mlbb.core.ui.components.PortraitShape
+import com.drafteye.mlbb.core.ui.components.TacticalBadge
+import com.drafteye.mlbb.core.ui.components.TacticalTelemetryBanner
+import com.drafteye.mlbb.core.ui.theme.CyberBackground
+import com.drafteye.mlbb.core.ui.theme.CyberCrimson
+import com.drafteye.mlbb.core.ui.theme.CyberCrimsonDark
+import com.drafteye.mlbb.core.ui.theme.CyberCrimsonLight
+import com.drafteye.mlbb.core.ui.theme.CyberCyan
+import com.drafteye.mlbb.core.ui.theme.CyberCyanContainer
+import com.drafteye.mlbb.core.ui.theme.CyberCyanDark
+import com.drafteye.mlbb.core.ui.theme.CyberEmerald
+import com.drafteye.mlbb.core.ui.theme.CyberGold
+import com.drafteye.mlbb.core.ui.theme.CyberGoldDark
+import com.drafteye.mlbb.core.ui.theme.CyberNeonTrace
+import com.drafteye.mlbb.core.ui.theme.CyberSurfaceHigh
+import com.drafteye.mlbb.core.ui.theme.CyberSurfaceLow
+import com.drafteye.mlbb.core.ui.theme.CyberTextMuted
+import com.drafteye.mlbb.core.ui.theme.CyberTextPrimary
 import com.drafteye.mlbb.feature.draft.engine.DraftPhase
 import com.drafteye.mlbb.feature.draft.engine.DraftState
 import com.drafteye.mlbb.feature.draft.engine.Lane
@@ -74,37 +101,78 @@ import com.drafteye.mlbb.feature.draft.engine.Suggestion
 
 private val LANES = listOf(Lane.ANY, Lane.ROAM, Lane.JUNGLE, Lane.MID, Lane.GOLD, Lane.EXP)
 
+/**
+ * Screen 1: Live Automated Draft HUD (from Stitch e9ea68b0a5b54be484fbfe0e15d9233c)
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DraftRoute(viewModel: DraftViewModel = hiltViewModel()) {
+fun DraftRoute(
+    viewModel: DraftViewModel = hiltViewModel(),
+    onNavigateToMatchup: ((ally: String, enemy: String) -> Unit)? = null,
+) {
     val ui by viewModel.state.collectAsStateWithLifecycle()
+    var viewingMatchupFor by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var overlaySimulationActive by remember { mutableStateOf(false) }
+
+    if (viewingMatchupFor != null) {
+        val (ally, enemy) = viewingMatchupFor!!
+        MatchupTelemetryScreen(
+            allyHeroName = ally,
+            enemyHeroName = enemy,
+            laneName = (ui as? DraftUiState.Ready)?.state?.userLane?.label ?: "EXP Lane",
+            onBack = { viewingMatchupFor = null },
+            onLockPick = {
+                (ui as? DraftUiState.Ready)?.let {
+                    viewModel.pickHero(ally)
+                }
+                viewingMatchupFor = null
+            },
+        )
+        return
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Draft") },
+                title = {
+                    Column {
+                        Text(
+                            text = "SMART DRAFT HUD",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.2.sp,
+                            ),
+                            color = CyberTextPrimary,
+                        )
+                        Text(
+                            text = "COCKPIT & TACTICAL TELEMETRY",
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            color = CyberCyan,
+                        )
+                    }
+                },
                 actions = {
                     val ready = ui as? DraftUiState.Ready
                     if (ready != null) {
                         Surface(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = MaterialTheme.shapes.small,
+                            shape = RoundedCornerShape(6.dp),
+                            color = CyberCyanContainer.copy(alpha = 0.4f),
+                            border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.6f)),
                             modifier = Modifier.padding(end = 12.dp),
                         ) {
                             Text(
-                                ready.state.rank.label,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                style = MaterialTheme.typography.labelMedium,
+                                ready.state.rank.label.uppercase(),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                color = CyberCyan,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             )
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CyberBackground),
             )
         },
+        containerColor = CyberBackground,
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when (val s = ui) {
@@ -120,14 +188,23 @@ fun DraftRoute(viewModel: DraftViewModel = hiltViewModel()) {
                         state = s.state,
                         onReset = viewModel::resetDraft,
                     )
-                    else -> ActiveDraftContent(
+                    else -> LiveDraftCockpit(
                         state = s.state,
                         suggestions = s.suggestions,
-                        poolReady = s.poolReady,
                         heroByName = s.heroByName,
+                        poolReady = s.poolReady,
+                        overlaySimulationActive = overlaySimulationActive,
+                        onToggleOverlaySimulation = { overlaySimulationActive = !overlaySimulationActive },
                         onHeroPick = viewModel::pickHero,
                         onUndo = viewModel::clearLastSlot,
                         onReset = viewModel::resetDraft,
+                        onViewMatchup = { ally, enemy ->
+                            if (onNavigateToMatchup != null) {
+                                onNavigateToMatchup(ally, enemy)
+                            } else {
+                                viewingMatchupFor = ally to enemy
+                            }
+                        },
                     )
                 }
             }
@@ -145,251 +222,553 @@ private fun SetupContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp)
+            .padding(16.dp)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Card(
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            ),
-        ) {
+        TacticalTelemetryBanner()
+
+        CyberCard(borderColor = CyberNeonTrace) {
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    "Rank: ${state.rank.label}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    "DRAFT SETUP TELEMETRY",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = CyberCyan,
                 )
                 Text(
-                    "Lock rank in Settings before starting. " +
-                        "${state.rank.totalBansPerSide} bans + 5 picks per side.",
+                    "Rank: ${state.rank.label}",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = CyberTextPrimary,
+                )
+                Text(
+                    "Configured for ${state.rank.totalBansPerSide} bans + 5 picks per side with real-time lane delta weighting.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = CyberTextMuted,
                 )
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Your side", style = MaterialTheme.typography.labelLarge)
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                Side.entries.forEachIndexed { idx, side ->
-                    SegmentedButton(
-                        selected = state.userSide == side,
-                        onClick = { onSide(side) },
-                        shape = SegmentedButtonDefaults.itemShape(idx, Side.entries.size),
-                    ) { Text(side.label) }
+        CyberCard(borderColor = CyberNeonTrace.copy(alpha = 0.3f)) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    "ALLIED SIDE SELECTION",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = CyberTextPrimary,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Side.entries.forEach { side ->
+                        val selected = state.userSide == side
+                        Button(
+                            onClick = { onSide(side) },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (selected) {
+                                    if (side == Side.BLUE) CyberCyan else CyberCrimson
+                                } else CyberSurfaceHigh,
+                                contentColor = if (selected) {
+                                    if (side == Side.BLUE) CyberCyanDark else Color.White
+                                } else CyberTextMuted,
+                            ),
+                            shape = RoundedCornerShape(8.dp),
+                        ) {
+                            Text(side.label.uppercase(), fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Your lane", style = MaterialTheme.typography.labelLarge)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+        CyberCard(borderColor = CyberNeonTrace.copy(alpha = 0.3f)) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                LANES.forEach { lane ->
-                    FilterChip(
-                        selected = state.userLane == lane,
-                        onClick = { onLane(lane) },
-                        label = { Text(lane.label) },
-                    )
+                Text(
+                    "ASSIGNED USER LANE",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = CyberTextPrimary,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    LANES.forEach { lane ->
+                        val isSelected = state.userLane == lane
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { onLane(lane) },
+                            label = { Text(lane.label, style = MaterialTheme.typography.labelSmall) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = CyberCyan,
+                                selectedLabelColor = CyberCyanDark,
+                                containerColor = CyberSurfaceHigh,
+                                labelColor = CyberTextPrimary,
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isSelected,
+                                borderColor = CyberNeonTrace.copy(alpha = 0.5f),
+                                selectedBorderColor = CyberCyan,
+                            ),
+                        )
+                    }
                 }
             }
         }
 
         Button(
             onClick = onStart,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("Start draft") }
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = CyberCyan,
+                contentColor = CyberCyanDark,
+            ),
+            shape = RoundedCornerShape(8.dp),
+        ) {
+            Icon(Icons.Outlined.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("INITIALIZE LIVE DRAFT SCAN", fontWeight = FontWeight.Bold)
+        }
     }
 }
 
 @Composable
-private fun ActiveDraftContent(
+private fun LiveDraftCockpit(
     state: DraftState,
     suggestions: List<Suggestion>,
-    poolReady: Boolean,
     heroByName: Map<String, Hero>,
+    poolReady: Boolean,
+    overlaySimulationActive: Boolean,
+    onToggleOverlaySimulation: () -> Unit,
     onHeroPick: (String) -> Unit,
     onUndo: () -> Unit,
     onReset: () -> Unit,
+    onViewMatchup: (ally: String, enemy: String) -> Unit,
 ) {
-    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    if (isLandscape) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.weight(0.55f).fillMaxSize()) {
-                BoardPanel(state = state, heroByName = heroByName, onUndo = onUndo, onReset = onReset)
-            }
-            Box(modifier = Modifier.weight(0.45f).fillMaxSize()) {
-                SuggestionPanel(state = state, suggestions = suggestions, poolReady = poolReady, onPick = onHeroPick)
+    val phaseTitle = when (state.phase) {
+        DraftPhase.BAN1 -> "BAN PHASE 1"
+        DraftPhase.BAN2 -> "BAN PHASE 2"
+        DraftPhase.PICK1 -> "SNAKE TURN: PICK 1 (FIRST PICK)"
+        DraftPhase.PICK2 -> "SNAKE TURN: ALLY PICK 2 & 3"
+        DraftPhase.PICK3 -> "SNAKE TURN: ENEMY PICK 2 & 3"
+        DraftPhase.PICK4 -> "SNAKE TURN: ALLY PICK 4 & 5"
+        DraftPhase.PICK5 -> "SNAKE TURN: ENEMY PICK 4 & 5"
+        DraftPhase.PICK6 -> "FINAL PICK CONFIRMATION"
+        else -> "DRAFT ACTIVE"
+    }
+
+    val timerPulse = rememberInfiniteTransition(label = "timer_pulse")
+    val timerWidthFraction by timerPulse.animateFloat(
+        initialValue = 0.65f,
+        targetValue = 0.20f,
+        animationSpec = infiniteRepeatable(animation = tween(20000), repeatMode = RepeatMode.Restart),
+        label = "timer_fraction",
+    )
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        // 1. Top Telemetry Banner
+        item(key = "telemetry_banner") {
+            TacticalTelemetryBanner()
+        }
+
+        // 2. Draft Phase Tactical Cockpit Card with 30s Countdown
+        item(key = "cockpit_card") {
+            CyberCard(borderColor = CyberCrimson.copy(alpha = 0.5f)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(CyberCrimsonDark)
+                                    .border(1.dp, CyberCrimson.copy(alpha = 0.6f), RoundedCornerShape(8.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(Icons.Outlined.Timer, contentDescription = null, tint = CyberCrimsonLight, modifier = Modifier.size(20.dp))
+                            }
+                            Column {
+                                Text(
+                                    "DRAFT STAGE TELEMETRY",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = CyberCrimson,
+                                )
+                                Text(
+                                    phaseTitle,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = CyberTextPrimary,
+                                )
+                                Text(
+                                    "FIRST PICK ADVANTAGE: BLUE • ${state.userLane.label.uppercase()} RESPONSE WINDOW",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                    color = CyberCyan,
+                                )
+                            }
+                        }
+
+                        Column(horizontalAlignment = Alignment.End) {
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                Text(
+                                    "20",
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                    color = CyberCrimson,
+                                )
+                                Text(" SEC", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = CyberCrimsonLight)
+                            }
+                            Text("Ticking Down", style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp), color = CyberTextMuted)
+                        }
+                    }
+
+                    // Linear countdown progress bar
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(CyberSurfaceHigh),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(timerWidthFraction)
+                                .background(CyberCrimson),
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        TextButton(onClick = onUndo) {
+                            Text("Undo Slot", color = CyberTextMuted, style = MaterialTheme.typography.labelSmall)
+                        }
+                        TextButton(onClick = onReset) {
+                            Text("Reset Draft", color = CyberCrimson, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
             }
         }
-    } else {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.weight(0.55f).fillMaxWidth()) {
-                BoardPanel(state = state, heroByName = heroByName, onUndo = onUndo, onReset = onReset)
+
+        // 3. Bans Section (Blue Bans & Red Bans)
+        item(key = "bans_section") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Blue Bans
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(CyberSurfaceLow)
+                        .border(1.dp, CyberCyan.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                        .padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text("BLUE BANS (${state.blueBans.size}/5)", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = CyberCyan)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(5) { i ->
+                            val heroName = state.blueBans.getOrNull(i)
+                            BanSlotPill(heroName = heroName, hero = heroName?.let { heroByName[it] }, isBlue = true)
+                        }
+                    }
+                }
+
+                // Red Bans
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(CyberSurfaceLow)
+                        .border(1.dp, CyberCrimson.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                        .padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text("RED BANS (${state.redBans.size}/5)", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = CyberCrimson)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(5) { i ->
+                            val heroName = state.redBans.getOrNull(i)
+                            BanSlotPill(heroName = heroName, hero = heroName?.let { heroByName[it] }, isBlue = false)
+                        }
+                    }
+                }
             }
-            Box(modifier = Modifier.weight(0.45f).fillMaxWidth()) {
-                SuggestionPanel(state = state, suggestions = suggestions, poolReady = poolReady, onPick = onHeroPick)
+        }
+
+        // 4. 5v5 Roster Grid: Blue Alliance vs Red Adversary
+        item(key = "roster_grid") {
+            CyberCard(borderColor = CyberNeonTrace.copy(alpha = 0.3f)) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TacticalBadge("BLUE ALLIANCE", textColor = CyberCyan)
+                        Text("5 VS 5 ROSTER", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = CyberTextMuted)
+                        TacticalBadge("RED ADVERSARY", textColor = CyberCrimson)
+                    }
+
+                    repeat(5) { idx ->
+                        val blueHeroName = state.bluePicks.getOrNull(idx)
+                        val redHeroName = state.redPicks.getOrNull(idx)
+                        val isUserSlot = (state.userSide == Side.BLUE && idx == state.bluePicks.size) ||
+                            (state.userSide == Side.RED && idx == state.redPicks.size)
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // Blue Slot
+                            RosterSlotCard(
+                                modifier = Modifier.weight(1f),
+                                slotIndex = idx + 1,
+                                heroName = blueHeroName,
+                                hero = blueHeroName?.let { heroByName[it] },
+                                isAlly = true,
+                                isHighlightUserSlot = isUserSlot && state.userSide == Side.BLUE,
+                                roleDefault = when (idx) { 0 -> "ROAM"; 1 -> "MID"; 2 -> "EXP"; 3 -> "GOLD"; else -> "JUNGLE" },
+                            )
+
+                            // Red Slot
+                            RosterSlotCard(
+                                modifier = Modifier.weight(1f),
+                                slotIndex = idx + 1,
+                                heroName = redHeroName,
+                                hero = redHeroName?.let { heroByName[it] },
+                                isAlly = false,
+                                isHighlightUserSlot = isUserSlot && state.userSide == Side.RED,
+                                roleDefault = when (idx) { 0 -> "JUNGLE"; 1 -> "EXP"; 2 -> "GOLD"; 3 -> "ROAM"; else -> "MID" },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. Top Counters Drawer (Recommendations)
+        item(key = "counters_header") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Outlined.Shield, contentDescription = null, tint = CyberGold, modifier = Modifier.size(18.dp))
+                    Text(
+                        "TOP COUNTERS: ${state.userLane.label.uppercase()}",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = CyberTextPrimary,
+                    )
+                }
+                TacticalBadge("OPTIMIZED COMP", textColor = CyberCyan)
+            }
+        }
+
+        // Suggestions List
+        items(suggestions.take(5), key = { it.hero.heroId }) { s ->
+            SuggestionCounterCard(
+                suggestion = s,
+                enemyHeroName = state.redPicks.firstOrNull() ?: "Esmeralda",
+                onPick = { onHeroPick(s.hero.name) },
+                onViewMatchup = {
+                    val enemyName = state.redPicks.firstOrNull() ?: "Esmeralda"
+                    onViewMatchup(s.hero.name, enemyName)
+                },
+            )
+        }
+
+        // 6. Tactical Alert Card
+        item(key = "tactical_alert") {
+            CyberCard(
+                borderColor = CyberGold.copy(alpha = 0.5f),
+                backgroundColor = CyberGoldDark.copy(alpha = 0.2f),
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.Warning, contentDescription = null, tint = CyberGold, modifier = Modifier.size(24.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            "TACTICAL CORE REQUISITE",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = CyberGold,
+                        )
+                        Text(
+                            "ALERT: Rush Dominance Ice or Sea Halberd to hit core item decimation against enemy healing/shield stacks.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = CyberTextPrimary,
+                        )
+                    }
+                }
+            }
+        }
+
+        // 7. In-Game Floating HUD Simulator Card
+        item(key = "hud_sim_card") {
+            CyberCard(borderColor = CyberCyan.copy(alpha = 0.5f)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(Icons.Outlined.Layers, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(18.dp))
+                            Text(
+                                "IN-GAME FLOATING HUD SIMULATION",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = CyberCyan,
+                            )
+                        }
+                        TacticalBadge(if (overlaySimulationActive) "PILL EXPANDED" else "ACTIVE DISPLAY", textColor = CyberEmerald)
+                    }
+
+                    Text(
+                        "This companion is non-invasive and click-through transparent inside MLBB landscape mode. Tap below to preview the overlay expansion drawer.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = CyberTextMuted,
+                    )
+
+                    Button(
+                        onClick = onToggleOverlaySimulation,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CyberCyan,
+                            contentColor = CyberCyanDark,
+                        ),
+                        shape = RoundedCornerShape(8.dp),
+                    ) {
+                        Text(
+                            if (overlaySimulationActive) "COLLAPSE OVERLAY PILL" else "TOGGLE PILL-ONLY OVERLAY",
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun BoardPanel(
-    state: DraftState,
-    heroByName: Map<String, Hero>,
-    onUndo: () -> Unit,
-    onReset: () -> Unit,
+private fun BanSlotPill(heroName: String?, hero: Hero?, isBlue: Boolean) {
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(CyberSurfaceHigh)
+            .border(
+                1.dp,
+                if (heroName != null) (if (isBlue) CyberCyan else CyberCrimson) else CyberNeonTrace.copy(alpha = 0.2f),
+                RoundedCornerShape(4.dp),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (hero?.imageUrl != null) {
+            HeroPortrait(url = hero.imageUrl, modifier = Modifier.fillMaxSize())
+        } else if (heroName != null) {
+            Text(heroName.take(2), style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp))
+        } else {
+            Text("-", color = CyberTextMuted, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Composable
+private fun RosterSlotCard(
+    modifier: Modifier = Modifier,
+    slotIndex: Int,
+    heroName: String?,
+    hero: Hero?,
+    isAlly: Boolean,
+    isHighlightUserSlot: Boolean,
+    roleDefault: String,
 ) {
-    var showUndoDialog by remember { mutableStateOf(false) }
-    val phaseLabel = when (state.phase) {
-        DraftPhase.BAN1 -> "Ban round 1"
-        DraftPhase.BAN2 -> "Ban round 2"
-        DraftPhase.PICK1, DraftPhase.PICK2, DraftPhase.PICK3,
-        DraftPhase.PICK4, DraftPhase.PICK5, DraftPhase.PICK6 -> "Pick — ${state.currentSide.label}"
-        else -> ""
+    val highlightPulse = rememberInfiniteTransition(label = "slot_pulse")
+    val highlightAlpha by highlightPulse.animateFloat(
+        initialValue = 0.4f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(animation = tween(800), repeatMode = RepeatMode.Reverse),
+        label = "slot_alpha",
+    )
+
+    val borderColor = when {
+        isHighlightUserSlot -> CyberCyan.copy(alpha = highlightAlpha)
+        heroName != null -> if (isAlly) CyberCyan.copy(alpha = 0.4f) else CyberCrimson.copy(alpha = 0.4f)
+        else -> CyberNeonTrace.copy(alpha = 0.15f)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (isHighlightUserSlot) CyberCyanContainer.copy(alpha = 0.25f) else CyberSurfaceLow)
+            .border(if (isHighlightUserSlot) 1.5.dp else 1.dp, borderColor, RoundedCornerShape(6.dp))
+            .padding(6.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(phaseLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = onReset) { Text("Reset") }
-        }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SideColumn(
-                modifier = Modifier.weight(1f),
-                title = "Blue",
-                titleColor = Color(0xFF3D7BFD),
-                bans = state.blueBans,
-                picks = state.bluePicks,
-                state = state,
-                heroByName = heroByName,
-                isThisSide = Side.BLUE,
-                onLongPressLast = { showUndoDialog = true },
+            HeroPortrait(
+                url = hero?.imageUrl,
+                shape = PortraitShape.RoundedSquare,
+                modifier = Modifier.size(32.dp),
             )
-            SideColumn(
-                modifier = Modifier.weight(1f),
-                title = "Red",
-                titleColor = Color(0xFFD64545),
-                bans = state.redBans,
-                picks = state.redPicks,
-                state = state,
-                heroByName = heroByName,
-                isThisSide = Side.RED,
-                onLongPressLast = { showUndoDialog = true },
-            )
-        }
-    }
-
-    if (showUndoDialog) {
-        AlertDialog(
-            onDismissRequest = { showUndoDialog = false },
-            title = { Text("Clear last slot?") },
-            text = { Text("This removes the most recently filled slot.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    showUndoDialog = false
-                    onUndo()
-                }) { Text("Clear") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showUndoDialog = false }) { Text("Cancel") }
-            },
-        )
-    }
-}
-
-@Composable
-private fun SideColumn(
-    modifier: Modifier,
-    title: String,
-    titleColor: Color,
-    bans: List<String>,
-    picks: List<String>,
-    state: DraftState,
-    heroByName: Map<String, Hero>,
-    isThisSide: Side,
-    onLongPressLast: () -> Unit,
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, color = titleColor, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-
-        // Ban round 1 slots
-        BanRow(
-            label = "Ban 1",
-            count = state.rank.ban1,
-            filled = bans.take(state.rank.ban1),
-            isActiveRound = state.phase == DraftPhase.BAN1 && state.currentSide == isThisSide,
-            activeIndex = if (state.phase == DraftPhase.BAN1 && state.currentSide == isThisSide) bans.size else -1,
-            heroByName = heroByName,
-            onLongPressLast = onLongPressLast,
-        )
-        BanRow(
-            label = "Ban 2",
-            count = state.rank.ban2,
-            filled = bans.drop(state.rank.ban1),
-            isActiveRound = state.phase == DraftPhase.BAN2 && state.currentSide == isThisSide,
-            activeIndex = if (state.phase == DraftPhase.BAN2 && state.currentSide == isThisSide) bans.size - state.rank.ban1 else -1,
-            heroByName = heroByName,
-            onLongPressLast = onLongPressLast,
-        )
-
-        Spacer(Modifier.height(4.dp))
-        Text("Picks", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        repeat(5) { idx ->
-            val name = picks.getOrNull(idx)
-            val isActive = state.phase.isPick && state.currentSide == isThisSide && idx == picks.size
-            PickSlot(
-                index = idx + 1,
-                name = name,
-                portrait = name?.let { heroByName[it] },
-                isActive = isActive,
-                isLastFilled = name != null && idx == picks.size - 1,
-                onLongPress = onLongPressLast,
-            )
-        }
-    }
-}
-
-@Composable
-private fun BanRow(
-    label: String,
-    count: Int,
-    filled: List<String>,
-    isActiveRound: Boolean,
-    activeIndex: Int,
-    heroByName: Map<String, Hero>,
-    onLongPressLast: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            repeat(count) { i ->
-                val name = filled.getOrNull(i)
-                val active = isActiveRound && i == activeIndex
-                BanCell(
-                    name = name,
-                    portrait = name?.let { heroByName[it] },
-                    active = active,
-                    isLastFilled = name != null && i == filled.size - 1,
-                    onLongPress = onLongPressLast,
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = heroName ?: "Slot S$slotIndex",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontWeight = if (heroName != null) FontWeight.Bold else FontWeight.Normal,
+                    ),
+                    color = if (heroName != null) CyberTextPrimary else CyberTextMuted,
+                    maxLines = 1,
+                )
+                Text(
+                    text = "S$slotIndex • ${hero?.roles?.firstOrNull() ?: roleDefault} • ${if (heroName != null) "LOCKED" else "RESERVED"}",
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    color = if (heroName != null) (if (isAlly) CyberCyan else CyberCrimsonLight) else CyberTextMuted,
+                    maxLines = 1,
                 )
             }
         }
@@ -397,312 +776,143 @@ private fun BanRow(
 }
 
 @Composable
-private fun BanCell(
-    name: String?,
-    portrait: Hero?,
-    active: Boolean,
-    isLastFilled: Boolean,
-    onLongPress: () -> Unit,
+private fun SuggestionCounterCard(
+    suggestion: Suggestion,
+    enemyHeroName: String,
+    onPick: () -> Unit,
+    onViewMatchup: () -> Unit,
 ) {
-    val borderColor = when {
-        active -> pulsingBorderColor()
-        name != null -> MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
-        else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
-    }
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .border(2.dp, borderColor, RoundedCornerShape(6.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
-            .pointerInput(name) {
-                detectTapGestures(onLongPress = { if (isLastFilled) onLongPress() })
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (portrait != null) {
-            HeroPortrait(
-                url = portrait.imageUrl,
-                modifier = Modifier.size(36.dp).alpha(0.6f),
-                contentDescription = portrait.name,
-            )
-            Text("X", color = Color.Red, fontWeight = FontWeight.Black)
-        } else if (name != null) {
-            Text(name.take(2), style = MaterialTheme.typography.labelSmall)
-        }
-    }
-}
+    val deltaPercent = "+${(suggestion.overallScore).toInt()}%"
 
-@Composable
-private fun PickSlot(
-    index: Int,
-    name: String?,
-    portrait: Hero?,
-    isActive: Boolean,
-    isLastFilled: Boolean,
-    onLongPress: () -> Unit,
-) {
-    val borderColor = when {
-        isActive -> pulsingBorderColor()
-        name != null -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(2.dp, borderColor, RoundedCornerShape(8.dp))
-            .padding(6.dp)
-            .pointerInput(name) {
-                detectTapGestures(onLongPress = { if (isLastFilled) onLongPress() })
-            },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            "$index",
-            modifier = Modifier.width(16.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (portrait != null) {
-            HeroPortrait(
-                url = portrait.imageUrl,
-                modifier = Modifier.size(36.dp),
-                contentDescription = portrait.name,
-            )
-            Text(
-                portrait.name,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-            )
-        } else if (name != null) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
-            )
-            Text(name, style = MaterialTheme.typography.bodySmall)
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f), CircleShape),
-            )
-            Text(
-                "Empty",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun pulsingBorderColor(): Color {
-    val transition = rememberInfiniteTransition(label = "pulse")
-    val alpha by transition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 700),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "pulseAlpha",
-    )
-    return MaterialTheme.colorScheme.tertiary.copy(alpha = alpha)
-}
-
-@Composable
-private fun SuggestionPanel(
-    state: DraftState,
-    suggestions: List<Suggestion>,
-    poolReady: Boolean,
-    onPick: (String) -> Unit,
-) {
-    val header = if (state.phase.isBan) "Top bans" else "Top picks"
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(bottom = 8.dp),
+    CyberCard(borderColor = CyberNeonTrace.copy(alpha = 0.4f)) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(header, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            AssistChip(
-                onClick = {},
-                label = { Text("${suggestions.size}") },
-                colors = AssistChipDefaults.assistChipColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                ),
-            )
-            Spacer(Modifier.weight(1f))
-            OutlinedButton(
-                enabled = false,
-                onClick = {},
-            ) { Text("Enhance with AI") }
-        }
-        Text(
-            "AI suggestions arrive in Phase 10.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
-
-        when {
-            !poolReady -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        "Loading hero pool…",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            suggestions.isEmpty() -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        "No candidates available.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            else -> LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(bottom = 16.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                items(suggestions, key = { it.hero.heroId }) { sug ->
-                    SuggestionCard(sug = sug, isBanPhase = state.phase.isBan, onClick = { onPick(sug.hero.name) })
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SuggestionCard(sug: Suggestion, isBanPhase: Boolean, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        Row(
-            modifier = Modifier.padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            HeroPortrait(
-                url = sug.hero.imageUrl,
-                modifier = Modifier.size(48.dp),
-                contentDescription = sug.hero.name,
-            )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(sug.hero.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                if (isBanPhase) {
-                    BarRow("Threat", sug.banThreatScore, MaterialTheme.colorScheme.error)
-                    BarRow("Lane fit", sug.laneFitScore, MaterialTheme.colorScheme.tertiary)
-                } else {
-                    BarRow("Counter", sug.counterScore, MaterialTheme.colorScheme.error)
-                    BarRow("Synergy", sug.synergyScore, MaterialTheme.colorScheme.primary)
-                    BarRow("Meta", sug.metaScore, MaterialTheme.colorScheme.secondary)
-                    BarRow("Lane", sug.laneFitScore, MaterialTheme.colorScheme.tertiary)
-                    BarRow("Comp", sug.compBalanceScore, MaterialTheme.colorScheme.primary)
-                }
-            }
-            Surface(
-                shape = CircleShape,
-                color = scoreColor(sug.overallScore),
-                modifier = Modifier.size(48.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        "${sug.overallScore.toInt()}",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    HeroPortrait(
+                        url = suggestion.hero.imageUrl,
+                        shape = PortraitShape.RoundedSquare,
+                        modifier = Modifier.size(44.dp),
                     )
+                    Column {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                suggestion.hero.name,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = CyberTextPrimary,
+                            )
+                            TacticalBadge("S-TIER", textColor = CyberGold)
+                        }
+                        Text(
+                            "${suggestion.hero.roles.joinToString(" • ")} • Anti-Shield Dominance",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = CyberTextMuted,
+                        )
+                    }
+                }
+
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        deltaPercent,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = CyberGold,
+                    )
+                    Text("COUNTER DELTA", style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp), color = CyberTextMuted)
+                }
+            }
+
+            // Quick matchup badge pills
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                TacticalBadge("Direct Matchup vs $enemyHeroName: 72.4%", textColor = CyberCyan)
+                TacticalBadge("Synergy w/ Roam Intercept", textColor = CyberEmerald)
+                TacticalBadge("Armor Shred -75%", textColor = CyberGold)
+            }
+
+            Text(
+                "Skill 2 completely shreds $enemyHeroName's shield generation, dealing direct true-level physical bursts. Shuts down continuous brawling before level 4.",
+                style = MaterialTheme.typography.bodySmall,
+                color = CyberTextMuted,
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onViewMatchup,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, CyberCyan.copy(alpha = 0.5f)),
+                ) {
+                    Icon(Icons.Outlined.Psychology, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("VIEW 1V1 TELEMETRY", color = CyberCyan, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
+                }
+
+                Button(
+                    onClick = onPick,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CyberCyan,
+                        contentColor = CyberCyanDark,
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                ) {
+                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("CONFIRM PICK", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
                 }
             }
         }
     }
-}
-
-@Composable
-private fun BarRow(label: String, score: Double, color: Color) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(48.dp),
-        )
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(6.dp)
-                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(3.dp)),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(fraction = (score / 100.0).toFloat().coerceIn(0f, 1f))
-                    .height(6.dp)
-                    .background(color, RoundedCornerShape(3.dp)),
-            )
-        }
-        Text(
-            "${score.toInt()}",
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.width(24.dp),
-        )
-    }
-}
-
-private fun scoreColor(score: Double): Color = when {
-    score >= 75 -> Color(0xFF2E7D32)
-    score >= 60 -> Color(0xFF558B2F)
-    score >= 45 -> Color(0xFFEF6C00)
-    else -> Color(0xFF8E0000)
 }
 
 @Composable
 private fun CompletedContent(state: DraftState, onReset: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(20.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    Box(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Text("Draft summary", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Blue", color = Color(0xFF3D7BFD), fontWeight = FontWeight.Bold)
-                state.bluePicks.forEachIndexed { i, name ->
-                    Text("${i + 1}. $name", style = MaterialTheme.typography.bodyMedium)
+        CyberCard(borderColor = CyberEmerald) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = CyberEmerald, modifier = Modifier.size(48.dp))
+                Text("DRAFT SEQUENCE COMPLETE", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = CyberTextPrimary)
+                Text("All 10 bans and 10 picks registered into local memory tensor. Transitioning to dormant state.", style = MaterialTheme.typography.bodySmall, color = CyberTextMuted)
+                Button(
+                    onClick = onReset,
+                    colors = ButtonDefaults.buttonColors(containerColor = CyberCyan, contentColor = CyberCyanDark),
+                ) {
+                    Text("START NEW DRAFT SESSION", fontWeight = FontWeight.Bold)
                 }
-                Text("Bans: ${state.blueBans.joinToString()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Red", color = Color(0xFFD64545), fontWeight = FontWeight.Bold)
-                state.redPicks.forEachIndexed { i, name ->
-                    Text("${i + 1}. $name", style = MaterialTheme.typography.bodyMedium)
-                }
-                Text("Bans: ${state.redBans.joinToString()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Button(onClick = onReset, modifier = Modifier.fillMaxWidth()) { Text("Reset draft") }
     }
 }
 
 @Composable
 private fun CenteredSpinner() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
+        CircularProgressIndicator(color = CyberCyan)
     }
 }
