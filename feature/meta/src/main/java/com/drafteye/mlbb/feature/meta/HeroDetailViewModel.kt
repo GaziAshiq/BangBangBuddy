@@ -30,6 +30,7 @@ sealed interface HeroDetailUiState {
         val hero: Hero,
         val bestCounters: List<CounterRelation>,
         val strongAgainst: List<CounterRelation>,
+        val heroByName: Map<String, Hero> = emptyMap(),
     ) : HeroDetailUiState
     data class Error(val message: String) : HeroDetailUiState
 }
@@ -45,8 +46,10 @@ class HeroDetailViewModel @Inject constructor(
 
     private val error = MutableStateFlow<String?>(null)
 
+    private val allHeroesFlow = metaRepository.observeHeroes(roleFilter = null)
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val heroFlow = metaRepository.observeHeroes(roleFilter = null)
+    private val heroFlow = allHeroesFlow
         .map { list -> list.firstOrNull { it.name == heroName } }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,7 +59,7 @@ class HeroDetailViewModel @Inject constructor(
             else counterRepository.observeCounters(hero.heroId)
         }
 
-    val state: StateFlow<HeroDetailUiState> = combine(heroFlow, counters, error) { hero, bundle, err ->
+    val state: StateFlow<HeroDetailUiState> = combine(heroFlow, counters, allHeroesFlow, error) { hero, bundle, allHeroes, err ->
         when {
             err != null && hero == null -> HeroDetailUiState.Error(err)
             hero == null -> HeroDetailUiState.Loading
@@ -64,6 +67,7 @@ class HeroDetailViewModel @Inject constructor(
                 hero = hero,
                 bestCounters = bundle.bestCounters,
                 strongAgainst = bundle.strongAgainst,
+                heroByName = allHeroes.associateBy { it.name },
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HeroDetailUiState.Loading)

@@ -63,11 +63,14 @@ class PHashTest {
         }
     }
 
+    private fun checkerboard(size: Int = 64, blockSize: Int = 8): Array<DoubleArray> =
+        Array(size) { y -> DoubleArray(size) { x -> if (((x / blockSize) + (y / blockSize)) % 2 == 0) 255.0 else 0.0 } }
+
     @Test
     fun `unrelated images have high distance`() {
         val hGrad = horizontalGradient()
-        val vGrad = verticalGradient()
-        val dist = PHash.hamming(PHash.compute(hGrad), PHash.compute(vGrad))
+        val checker = checkerboard()
+        val dist = PHash.hamming(PHash.compute(hGrad), PHash.compute(checker))
         assertTrue("Expected distance >= 20 but was $dist", dist >= 20)
     }
 

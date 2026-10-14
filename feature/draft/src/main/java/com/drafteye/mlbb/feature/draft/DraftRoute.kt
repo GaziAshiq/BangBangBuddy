@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Warning
@@ -75,6 +76,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drafteye.mlbb.core.model.Hero
 import com.drafteye.mlbb.core.ui.components.CyberCard
 import com.drafteye.mlbb.core.ui.components.HeroPortrait
+import com.drafteye.mlbb.core.ui.components.HeroSelectionDialog
 import com.drafteye.mlbb.core.ui.components.PortraitShape
 import com.drafteye.mlbb.core.ui.components.TacticalBadge
 import com.drafteye.mlbb.core.ui.components.TacticalTelemetryBanner
@@ -376,6 +378,24 @@ private fun LiveDraftCockpit(
         label = "timer_fraction",
     )
 
+    var showManualHeroPicker by remember { mutableStateOf(false) }
+
+    if (showManualHeroPicker && heroByName.isNotEmpty()) {
+        val availableHeroes = remember(heroByName, state.unavailable) {
+            heroByName.values.filter { it.name !in state.unavailable }
+        }
+        HeroSelectionDialog(
+            title = if (state.phase.isBan) "SELECT HERO TO BAN" else "SELECT HERO TO PICK",
+            heroes = availableHeroes,
+            accentColor = if (state.phase.isBan) CyberCrimson else CyberCyan,
+            onDismissRequest = { showManualHeroPicker = false },
+            onSelectHero = {
+                onHeroPick(it.name)
+                showManualHeroPicker = false
+            },
+        )
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
@@ -388,7 +408,7 @@ private fun LiveDraftCockpit(
 
         // 2. Draft Phase Tactical Cockpit Card with 30s Countdown
         item(key = "cockpit_card") {
-            CyberCard(borderColor = CyberCrimson.copy(alpha = 0.5f)) {
+            CyberCard(borderColor = if (state.phase.isBan) CyberCrimson.copy(alpha = 0.6f) else CyberCyan.copy(alpha = 0.6f)) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -399,6 +419,7 @@ private fun LiveDraftCockpit(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Row(
+                            modifier = Modifier.weight(1f),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -406,17 +427,17 @@ private fun LiveDraftCockpit(
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(CyberCrimsonDark)
-                                    .border(1.dp, CyberCrimson.copy(alpha = 0.6f), RoundedCornerShape(8.dp)),
+                                    .background(if (state.phase.isBan) CyberCrimsonDark else CyberCyanDark)
+                                    .border(1.dp, (if (state.phase.isBan) CyberCrimson else CyberCyan).copy(alpha = 0.6f), RoundedCornerShape(8.dp)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(Icons.Outlined.Timer, contentDescription = null, tint = CyberCrimsonLight, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Outlined.Timer, contentDescription = null, tint = if (state.phase.isBan) CyberCrimsonLight else CyberCyan, modifier = Modifier.size(20.dp))
                             }
                             Column {
                                 Text(
-                                    "DRAFT STAGE TELEMETRY",
+                                    if (state.phase.isBan) "BAN PHASE TELEMETRY" else "PICK STAGE TELEMETRY",
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = CyberCrimson,
+                                    color = if (state.phase.isBan) CyberCrimson else CyberCyan,
                                 )
                                 Text(
                                     phaseTitle,
@@ -424,23 +445,36 @@ private fun LiveDraftCockpit(
                                     color = CyberTextPrimary,
                                 )
                                 Text(
-                                    "FIRST PICK ADVANTAGE: BLUE • ${state.userLane.label.uppercase()} RESPONSE WINDOW",
+                                    "ADVANTAGE: ${state.currentSide.name} • ${state.userLane.label.uppercase()} ACTIVE",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                     color = CyberCyan,
                                 )
                             }
                         }
 
+                        Spacer(Modifier.width(8.dp))
+
                         Column(horizontalAlignment = Alignment.End) {
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(
                                     "20",
                                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = CyberCrimson,
+                                    color = if (state.phase.isBan) CyberCrimson else CyberCyan,
+                                    softWrap = false,
                                 )
-                                Text(" SEC", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = CyberCrimsonLight)
+                                Text(
+                                    " SEC",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = if (state.phase.isBan) CyberCrimsonLight else CyberCyan,
+                                    softWrap = false,
+                                )
                             }
-                            Text("Ticking Down", style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp), color = CyberTextMuted)
+                            Text(
+                                "Ticking Down",
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                                color = CyberTextMuted,
+                                softWrap = false,
+                            )
                         }
                     }
 
@@ -456,19 +490,33 @@ private fun LiveDraftCockpit(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .fillMaxWidth(timerWidthFraction)
-                                .background(CyberCrimson),
+                                .background(if (state.phase.isBan) CyberCrimson else CyberCyan),
                         )
                     }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        TextButton(onClick = onUndo) {
-                            Text("Undo Slot", color = CyberTextMuted, style = MaterialTheme.typography.labelSmall)
+                        TextButton(
+                            onClick = { showManualHeroPicker = true },
+                            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                                contentColor = CyberCyan,
+                            ),
+                        ) {
+                            Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("MANUAL HERO SELECT", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
                         }
-                        TextButton(onClick = onReset) {
-                            Text("Reset Draft", color = CyberCrimson, style = MaterialTheme.typography.labelSmall)
+
+                        Row {
+                            TextButton(onClick = onUndo) {
+                                Text("Undo", color = CyberTextMuted, style = MaterialTheme.typography.labelSmall)
+                            }
+                            TextButton(onClick = onReset) {
+                                Text("Reset Draft", color = CyberCrimson, style = MaterialTheme.typography.labelSmall)
+                            }
                         }
                     }
                 }
@@ -576,7 +624,7 @@ private fun LiveDraftCockpit(
             }
         }
 
-        // 5. Top Counters Drawer (Recommendations)
+        // 5. Recommendations Drawer
         item(key = "counters_header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -587,26 +635,40 @@ private fun LiveDraftCockpit(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(Icons.Outlined.Shield, contentDescription = null, tint = CyberGold, modifier = Modifier.size(18.dp))
+                    Icon(
+                        if (state.phase.isBan) Icons.Outlined.Warning else Icons.Outlined.Shield,
+                        contentDescription = null,
+                        tint = if (state.phase.isBan) CyberCrimson else CyberGold,
+                        modifier = Modifier.size(18.dp),
+                    )
                     Text(
-                        "TOP COUNTERS: ${state.userLane.label.uppercase()}",
+                        if (state.phase.isBan) "HIGH-PRIORITY BANS: ${state.userLane.label.uppercase()}"
+                        else "TOP PICKS: ${state.userLane.label.uppercase()}",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = CyberTextPrimary,
                     )
                 }
-                TacticalBadge("OPTIMIZED COMP", textColor = CyberCyan)
+                TacticalBadge(
+                    if (state.phase.isBan) "BAN PHASE" else "OPTIMIZED COMP",
+                    textColor = if (state.phase.isBan) CyberCrimson else CyberCyan,
+                )
             }
         }
 
         // Suggestions List
         items(suggestions.take(5), key = { it.hero.heroId }) { s ->
+            val opponent = if (state.userSide == Side.BLUE) {
+                state.redPicks.firstOrNull() ?: "Esmeralda"
+            } else {
+                state.bluePicks.firstOrNull() ?: "Esmeralda"
+            }
             SuggestionCounterCard(
                 suggestion = s,
-                enemyHeroName = state.redPicks.firstOrNull() ?: "Esmeralda",
+                isBan = state.phase.isBan,
+                enemyHeroName = opponent,
                 onPick = { onHeroPick(s.hero.name) },
                 onViewMatchup = {
-                    val enemyName = state.redPicks.firstOrNull() ?: "Esmeralda"
-                    onViewMatchup(s.hero.name, enemyName)
+                    onViewMatchup(s.hero.name, opponent)
                 },
             )
         }
@@ -778,13 +840,21 @@ private fun RosterSlotCard(
 @Composable
 private fun SuggestionCounterCard(
     suggestion: Suggestion,
+    isBan: Boolean,
     enemyHeroName: String,
     onPick: () -> Unit,
     onViewMatchup: () -> Unit,
 ) {
-    val deltaPercent = "+${(suggestion.overallScore).toInt()}%"
+    val deltaPercent = if (isBan) {
+        "+${suggestion.banThreatScore.toInt()}%"
+    } else {
+        "+${suggestion.overallScore.toInt()}%"
+    }
 
-    CyberCard(borderColor = CyberNeonTrace.copy(alpha = 0.4f)) {
+    val deltaLabel = if (isBan) "BAN THREAT" else "COUNTER DELTA"
+    val accentColor = if (isBan) CyberCrimson else CyberCyan
+
+    CyberCard(borderColor = if (isBan) CyberCrimson.copy(alpha = 0.5f) else CyberNeonTrace.copy(alpha = 0.4f)) {
         Column(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -813,10 +883,13 @@ private fun SuggestionCounterCard(
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                 color = CyberTextPrimary,
                             )
-                            TacticalBadge("S-TIER", textColor = CyberGold)
+                            TacticalBadge(
+                                if (isBan) "HIGH THREAT" else "S-TIER",
+                                textColor = if (isBan) CyberCrimson else CyberGold,
+                            )
                         }
                         Text(
-                            "${suggestion.hero.roles.joinToString(" • ")} • Anti-Shield Dominance",
+                            "${suggestion.hero.roles.joinToString(" • ").ifEmpty { "Hero" }} • ${(suggestion.hero.winRate).toInt()}% WR",
                             style = MaterialTheme.typography.bodySmall,
                             color = CyberTextMuted,
                         )
@@ -827,9 +900,9 @@ private fun SuggestionCounterCard(
                     Text(
                         deltaPercent,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = CyberGold,
+                        color = if (isBan) CyberCrimson else CyberGold,
                     )
-                    Text("COUNTER DELTA", style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp), color = CyberTextMuted)
+                    Text(deltaLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp), color = CyberTextMuted)
                 }
             }
 
@@ -840,13 +913,23 @@ private fun SuggestionCounterCard(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                TacticalBadge("Direct Matchup vs $enemyHeroName: 72.4%", textColor = CyberCyan)
-                TacticalBadge("Synergy w/ Roam Intercept", textColor = CyberEmerald)
-                TacticalBadge("Armor Shred -75%", textColor = CyberGold)
+                if (isBan) {
+                    TacticalBadge("Ban Threat: ${suggestion.banThreatScore.toInt()}%", textColor = CyberCrimson)
+                    TacticalBadge("Meta WR: ${String.format("%.1f", suggestion.hero.winRate)}%", textColor = CyberGold)
+                    TacticalBadge("Ban Rate: ${String.format("%.1f", suggestion.hero.banRate)}%", textColor = CyberCyan)
+                } else {
+                    TacticalBadge("Direct Matchup vs $enemyHeroName: +${suggestion.counterScore.toInt()}%", textColor = CyberCyan)
+                    TacticalBadge("Synergy Score: +${suggestion.synergyScore.toInt()}%", textColor = CyberEmerald)
+                    TacticalBadge("Lane Fit: +${suggestion.laneFitScore.toInt()}%", textColor = CyberGold)
+                }
             }
 
             Text(
-                "Skill 2 completely shreds $enemyHeroName's shield generation, dealing direct true-level physical bursts. Shuts down continuous brawling before level 4.",
+                text = if (isBan) {
+                    "High meta priority ban. Denying ${suggestion.hero.name} eliminates high-threat pick flexibility and shields team from adverse lane control."
+                } else {
+                    "${suggestion.hero.name} provides strong lane control and favorable damage trades against $enemyHeroName's standard power curve."
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = CyberTextMuted,
             )
@@ -870,14 +953,21 @@ private fun SuggestionCounterCard(
                     onClick = onPick,
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = CyberCyan,
-                        contentColor = CyberCyanDark,
+                        containerColor = accentColor,
+                        contentColor = if (isBan) Color.White else CyberCyanDark,
                     ),
                     shape = RoundedCornerShape(8.dp),
                 ) {
-                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(
+                        if (isBan) Icons.Outlined.Warning else Icons.Outlined.CheckCircle,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
                     Spacer(Modifier.width(6.dp))
-                    Text("CONFIRM PICK", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
+                    Text(
+                        if (isBan) "CONFIRM BAN" else "CONFIRM PICK",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    )
                 }
             }
         }

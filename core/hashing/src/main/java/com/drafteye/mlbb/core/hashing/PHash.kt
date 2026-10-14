@@ -10,17 +10,32 @@ object PHash {
         val dctFull = dct2d(resized)
         val block = Array(8) { r -> DoubleArray(8) { c -> dctFull[r][c] } }
 
+        val acValues = DoubleArray(63)
         var sum = 0.0
-        for (r in 0 until 8) for (c in 0 until 8) {
-            if (r == 0 && c == 0) continue
-            sum += block[r][c]
+        var minVal = Double.MAX_VALUE
+        var maxVal = -Double.MAX_VALUE
+        for (r in 0 until 8) {
+            for (c in 0 until 8) {
+                if (r == 0 && c == 0) continue
+                val v = block[r][c]
+                sum += v
+                if (v < minVal) minVal = v
+                if (v > maxVal) maxVal = v
+            }
         }
+
+        if (maxVal - minVal < 1e-6) {
+            return 0L
+        }
+
         val mean = sum / 63.0
 
         var hash = 0L
-        for (r in 0 until 8) for (c in 0 until 8) {
-            val bit = if (block[r][c] > mean) 1L else 0L
-            hash = hash or (bit shl (63 - (r * 8 + c)))
+        for (r in 0 until 8) {
+            for (c in 0 until 8) {
+                val bit = if (block[r][c] > mean) 1L else 0L
+                hash = hash or (bit shl (63 - (r * 8 + c)))
+            }
         }
         return hash
     }

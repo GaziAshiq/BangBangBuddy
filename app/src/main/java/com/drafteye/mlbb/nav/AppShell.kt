@@ -122,11 +122,7 @@ fun AppShell() {
         ) {
             composable<TopDestination.Draft> {
                 DraftRoute(
-                    onNavigateToMatchup = { ally, enemy ->
-                        navController.navigate(TopDestination.Counters) {
-                            launchSingleTop = true
-                        }
-                    },
+                    onNavigateToMatchup = null,
                 )
             }
             composable<TopDestination.Counters> {
