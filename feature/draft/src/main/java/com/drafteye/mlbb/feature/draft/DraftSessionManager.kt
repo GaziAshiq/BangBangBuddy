@@ -50,28 +50,23 @@ class DraftSessionManager @Inject constructor(
         _draftState,
         pool,
         counterMap,
-        appPrefs.rankLevel,
-    ) { ds, heroes, counters, prefRank ->
-        val live = if (ds.phase == DraftPhase.SETUP) {
-            ds.copy(rank = RankTier.fromRankLevel(prefRank))
-        } else ds
-
+    ) { ds, heroes, counters ->
         if (heroes == null) {
             DraftUiState.Ready(
-                state = live,
+                state = ds,
                 suggestions = emptyList(),
                 poolReady = false,
                 heroByName = emptyMap(),
             )
         } else {
-            val available = heroes.filter { it.name !in live.unavailable }
+            val available = heroes.filter { it.name !in ds.unavailable }
             val suggestions = when {
-                live.phase.isBan -> engine.suggestBans(live, available, counters)
-                live.phase.isPick -> engine.suggestPicks(live, available, counters)
+                ds.phase.isBan -> engine.suggestBans(ds, available, counters)
+                ds.phase.isPick -> engine.suggestPicks(ds, available, counters)
                 else -> emptyList()
             }
             DraftUiState.Ready(
-                state = live,
+                state = ds,
                 suggestions = suggestions,
                 poolReady = true,
                 heroByName = heroes.associateBy { it.name },
@@ -80,6 +75,13 @@ class DraftSessionManager @Inject constructor(
     }.stateIn(scope, SharingStarted.Eagerly, DraftUiState.Loading)
 
     init {
+        scope.launch {
+            val rank = RankTier.fromRankLevel(appPrefs.rankLevel.first())
+            val current = _draftState.value
+            if (current.phase == DraftPhase.SETUP) {
+                _draftState.value = current.copy(rank = rank)
+            }
+        }
         scope.launch {
             metaRepository.syncHeroes(force = false)
         }
@@ -114,11 +116,9 @@ class DraftSessionManager @Inject constructor(
     }
 
     fun startDraft() {
-        scope.launch {
-            val rank = RankTier.fromRankLevel(appPrefs.rankLevel.first())
-            val cur = _draftState.value
-            _draftState.value = cur.copy(rank = rank, phase = DraftPhase.BAN1)
-        }
+        val cur = _draftState.value
+        if (cur.phase != DraftPhase.SETUP) return
+        _draftState.value = cur.copy(phase = DraftPhase.BAN1)
     }
 
     fun pickHero(heroName: String) {
@@ -134,13 +134,18 @@ class DraftSessionManager @Inject constructor(
     }
 
     fun resetDraft() {
+        val cur = _draftState.value
+        _draftState.value = DraftState.initial(
+            rank = cur.rank,
+            side = cur.userSide,
+            lane = cur.userLane,
+        )
         scope.launch {
             val rank = RankTier.fromRankLevel(appPrefs.rankLevel.first())
-            _draftState.value = DraftState.initial(
-                rank = rank,
-                side = _draftState.value.userSide,
-                lane = _draftState.value.userLane,
-            )
+            val current = _draftState.value
+            if (current.phase == DraftPhase.SETUP) {
+                _draftState.value = current.copy(rank = rank)
+            }
         }
     }
 }

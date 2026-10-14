@@ -46,6 +46,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -219,6 +220,7 @@ fun DraftRoute(
                     )
                     DraftPhase.COMPLETED -> CompletedContent(
                         state = s.state,
+                        heroByName = s.heroByName,
                         onReset = viewModel::resetDraft,
                     )
                     else -> LiveDraftCockpit(
@@ -1063,27 +1065,149 @@ private fun SuggestionCounterCard(
 }
 
 @Composable
-private fun CompletedContent(state: DraftState, onReset: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        contentAlignment = Alignment.Center,
+private fun CompletedContent(
+    state: DraftState,
+    heroByName: Map<String, Hero>,
+    onReset: () -> Unit,
+) {
+    val totalBans = state.rank.totalBansPerSide * 2
+    val allyPicks = if (state.userSide == Side.BLUE) state.bluePicks else state.redPicks
+    val enemyPicks = if (state.userSide == Side.BLUE) state.redPicks else state.bluePicks
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CyberCard(borderColor = CyberEmerald) {
             Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = CyberEmerald, modifier = Modifier.size(48.dp))
-                Text("DRAFT SEQUENCE COMPLETE", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = CyberTextPrimary)
-                Text("All 10 bans and 10 picks registered into local memory tensor. Transitioning to dormant state.", style = MaterialTheme.typography.bodySmall, color = CyberTextMuted)
-                Button(
-                    onClick = onReset,
-                    colors = ButtonDefaults.buttonColors(containerColor = CyberCyan, contentColor = CyberCyanDark),
-                ) {
-                    Text("START NEW DRAFT SESSION", fontWeight = FontWeight.Bold)
+                Icon(
+                    Icons.Outlined.CheckCircle,
+                    contentDescription = null,
+                    tint = CyberEmerald,
+                    modifier = Modifier.size(44.dp),
+                )
+                Text(
+                    "DRAFT SEQUENCE COMPLETE",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = CyberTextPrimary,
+                )
+                TacticalBadge(
+                    text = "${state.rank.label} (${totalBans}-BAN FORMAT)",
+                    textColor = CyberEmerald,
+                    bgColor = CyberEmerald.copy(alpha = 0.15f),
+                )
+                Text(
+                    "All $totalBans bans and 10 picks confirmed. Perception pipeline terminated to preserve 0% CPU overhead in-game.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CyberTextMuted,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+        }
+
+        // Final Lineups Summary Card
+        CyberCard(borderColor = CyberCyan.copy(alpha = 0.5f)) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    "FINALIZED COMBAT LINEUPS",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = CyberCyan,
+                )
+
+                // Allied Team
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "ALLIED SQUAD (${state.userSide.name})",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = CyberCyan,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        allyPicks.forEach { name ->
+                            val hero = heroByName[name]
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                HeroPortrait(
+                                    url = hero?.imageUrl,
+                                    modifier = Modifier.size(48.dp),
+                                    shape = PortraitShape.RoundedSquare,
+                                    contentDescription = name,
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    name,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                    color = CyberTextPrimary,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = CyberCyan.copy(alpha = 0.2f))
+
+                // Enemy Team
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "ENEMY SQUAD (${state.userSide.opponent.name})",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = CyberCrimson,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        enemyPicks.forEach { name ->
+                            val hero = heroByName[name]
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                HeroPortrait(
+                                    url = hero?.imageUrl,
+                                    modifier = Modifier.size(48.dp),
+                                    shape = PortraitShape.RoundedSquare,
+                                    contentDescription = name,
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    name,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                    color = CyberTextPrimary,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
                 }
             }
+        }
+
+        Button(
+            onClick = onReset,
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = CyberCyan, contentColor = CyberCyanDark),
+            shape = RoundedCornerShape(8.dp),
+        ) {
+            Icon(Icons.Outlined.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("START NEW DRAFT SESSION", fontWeight = FontWeight.Bold)
         }
     }
 }
