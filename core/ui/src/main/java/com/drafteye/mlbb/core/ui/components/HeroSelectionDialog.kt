@@ -280,7 +280,7 @@ private fun HeroDialogItem(
 
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    String.format("%.1f%%", hero.winRate),
+                    String.format(java.util.Locale.US, "%.1f%%", hero.winRate),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                     color = CyberGold,
                 )

@@ -63,7 +63,6 @@ private val topDestinations: List<TopDestination> = listOf(
 fun AppShell() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
 
     val context = LocalContext.current
 
@@ -143,6 +142,5 @@ fun AppShell() {
             }
             metaGraph(navController, TopDestination.Meta)
         }
-        @Suppress("UNUSED_EXPRESSION") currentRoute
     }
 }

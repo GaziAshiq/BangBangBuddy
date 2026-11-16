@@ -54,7 +54,6 @@ dependencies {
     implementation(project(":core:hashing"))
     implementation(project(":feature:meta"))
     implementation(project(":feature:draft"))
-    implementation(project(":feature:settings"))
     implementation(project(":feature:overlay"))
 
     implementation(libs.androidx.core.ktx)

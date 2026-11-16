@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drafteye.mlbb.core.model.Hero
+import com.drafteye.mlbb.core.model.RankLevel
 import com.drafteye.mlbb.core.model.Tier
 import com.drafteye.mlbb.core.ui.components.CyberCard
 import com.drafteye.mlbb.core.ui.components.HeroPortrait
@@ -77,7 +78,13 @@ import com.drafteye.mlbb.core.ui.theme.CyberTextMuted
 import com.drafteye.mlbb.core.ui.theme.CyberTextPrimary
 
 private val ROLES = listOf("All", "EXP", "Gold", "Mid", "Roam", "Jungle", "Tank", "Fighter", "Assassin", "Mage", "Marksman", "Support")
-private val RANK_TIERS = listOf("All Tiers", "Legend+", "Mythic", "Mythical Honor", "Glory / Immortal")
+private val RANK_TIERS = listOf(
+    RankLevel.ALL to "All Tiers",
+    RankLevel.EPIC to "Epic+",
+    RankLevel.LEGEND to "Legend+",
+    RankLevel.MYTHIC to "Mythic+",
+    RankLevel.MYTHICAL_HONOR to "Glory / Honor",
+)
 
 /**
  * Screen 4: Official Meta Intelligence & Engine Sync (from Stitch b0d2e0b54bfb411f8d281be73871cefe)
@@ -89,8 +96,6 @@ fun MetaDashboardScreen(
     viewModel: MetaDashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-
-    var selectedRankTier by remember { mutableStateOf("Glory / Immortal") }
 
     Scaffold(
         topBar = {
@@ -181,7 +186,7 @@ fun MetaDashboardScreen(
                                             color = CyberTextMuted,
                                         )
                                         Text(
-                                            "Mythical Glory Active",
+                                            "${s.rankLevel.label} Active",
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                             color = CyberCyan,
                                         )
@@ -192,11 +197,12 @@ fun MetaDashboardScreen(
                                             .horizontalScroll(rememberScrollState()),
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     ) {
-                                        RANK_TIERS.forEach { tier ->
+                                        RANK_TIERS.forEach { (tierLevel, label) ->
+                                            val isSelected = s.rankLevel == tierLevel
                                             FilterChip(
-                                                selected = selectedRankTier == tier,
-                                                onClick = { selectedRankTier = tier },
-                                                label = { Text(tier, style = MaterialTheme.typography.labelSmall) },
+                                                selected = isSelected,
+                                                onClick = { viewModel.onRankLevelChange(tierLevel) },
+                                                label = { Text(label, style = MaterialTheme.typography.labelSmall) },
                                                 colors = FilterChipDefaults.filterChipColors(
                                                     selectedContainerColor = CyberCyan,
                                                     selectedLabelColor = CyberCyanDark,
@@ -205,7 +211,7 @@ fun MetaDashboardScreen(
                                                 ),
                                                 border = FilterChipDefaults.filterChipBorder(
                                                     enabled = true,
-                                                    selected = selectedRankTier == tier,
+                                                    selected = isSelected,
                                                     borderColor = CyberNeonTrace,
                                                     selectedBorderColor = CyberCyan,
                                                 ),

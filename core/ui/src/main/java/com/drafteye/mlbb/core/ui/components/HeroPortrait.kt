@@ -15,16 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 
 enum class PortraitShape { Circle, RoundedSquare }
 
 /**
- * Renders a hero portrait from Coil 3. Callers size via [modifier]
+ * Renders a hero portrait using Coil 3. Callers size via [modifier]
  * (e.g. `Modifier.size(48.dp)` or `Modifier.fillMaxWidth().aspectRatio(16f/9f)`).
  * Missing / empty URLs fall back to a tinted person icon.
  */
@@ -47,14 +44,10 @@ fun HeroPortrait(
         contentAlignment = Alignment.Center,
     ) {
         if (url.isNullOrBlank()) {
-            Icon(Icons.Outlined.Person, contentDescription, tint = fg)
+            Icon(Icons.Outlined.Person, contentDescription = contentDescription, tint = fg)
         } else {
-            val request = ImageRequest.Builder(LocalContext.current)
-                .data(url)
-                .crossfade(true)
-                .build()
             AsyncImage(
-                model = request,
+                model = url,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

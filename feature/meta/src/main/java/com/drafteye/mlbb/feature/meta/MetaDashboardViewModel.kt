@@ -73,6 +73,15 @@ class MetaDashboardViewModel @Inject constructor(
         roleFilter.value = role
     }
 
+    fun onRankLevelChange(rank: RankLevel) {
+        viewModelScope.launch {
+            appPrefs.setRankLevel(rank)
+            isRefreshing.value = true
+            metaRepository.resyncOnSettingChange()
+            isRefreshing.value = false
+        }
+    }
+
     fun onRefresh() = triggerSync(force = true)
 
     fun onRetry() = triggerSync(force = true)
