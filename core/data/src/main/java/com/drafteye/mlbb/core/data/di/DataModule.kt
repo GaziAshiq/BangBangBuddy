@@ -5,6 +5,8 @@ import androidx.room.Room
 import com.drafteye.mlbb.core.data.db.CounterDao
 import com.drafteye.mlbb.core.data.db.DraftEyeDatabase
 import com.drafteye.mlbb.core.data.db.HeroDao
+import com.drafteye.mlbb.core.data.guidelines.HeroGuidelineDirectory
+import com.drafteye.mlbb.core.data.guidelines.HeroGuidelineDirectoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,4 +28,8 @@ object DataModule {
     @Provides fun provideHeroDao(db: DraftEyeDatabase): HeroDao = db.heroDao()
 
     @Provides fun provideCounterDao(db: DraftEyeDatabase): CounterDao = db.counterDao()
+
+    @Provides
+    @Singleton
+    fun provideHeroGuidelineDirectory(impl: HeroGuidelineDirectoryImpl): HeroGuidelineDirectory = impl
 }

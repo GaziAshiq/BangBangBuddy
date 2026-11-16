@@ -1,10 +1,15 @@
 package com.drafteye.mlbb.feature.meta
 
 import androidx.lifecycle.SavedStateHandle
+import com.drafteye.mlbb.core.data.guidelines.HeroGuidelineDirectory
 import com.drafteye.mlbb.core.data.repo.CounterRepository
 import com.drafteye.mlbb.core.data.repo.MetaRepository
+import com.drafteye.mlbb.core.model.BattleSpellRecommendation
 import com.drafteye.mlbb.core.model.CounterBundle
 import com.drafteye.mlbb.core.model.CounterRelation
+import com.drafteye.mlbb.core.model.EmblemRecommendation
+import com.drafteye.mlbb.core.model.Hero
+import com.drafteye.mlbb.core.model.HeroGuideline
 import com.drafteye.mlbb.core.model.Result
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -37,6 +42,28 @@ class HeroDetailViewModelTest {
     @Before fun setUp() { Dispatchers.setMain(dispatcher) }
     @After fun tearDown() { Dispatchers.resetMain() }
 
+    private fun mockGuidelineDirectory(): HeroGuidelineDirectory {
+        val dir = mockk<HeroGuidelineDirectory>()
+        coEvery { dir.getGuideline(any()) } answers {
+            val h = firstArg<Hero>()
+            HeroGuideline(
+                heroId = h.heroId,
+                name = h.name,
+                specialty = "Reap",
+                recommendedLane = "Gold Lane",
+                battleSpell = BattleSpellRecommendation("Flicker", "Escape"),
+                emblem = EmblemRecommendation("Custom Marksman", listOf("Swift")),
+                equipmentBuild = emptyList(),
+                skillPriority = "Max S1",
+                skillCombo = "S1 -> S2",
+                earlyGameTip = "Farm",
+                midGameTip = "Push",
+                lateGameTip = "Teamfight",
+            )
+        }
+        return dir
+    }
+
     @Test
     fun `empty counter cache triggers fetchCounters on init`() = runTest(dispatcher) {
         val heroesFlow = MutableStateFlow(listOf(sampleHero(42, "Franco", 55.0)))
@@ -55,7 +82,7 @@ class HeroDetailViewModelTest {
             mapOf("heroName" to "Franco"),
         )
 
-        val vm = HeroDetailViewModel(savedState, metaRepo, counterRepo)
+        val vm = HeroDetailViewModel(savedState, metaRepo, counterRepo, mockGuidelineDirectory())
         dispatcher.scheduler.advanceUntilIdle()
 
         coVerify(exactly = 1) { counterRepo.fetchCounters(42) }
@@ -81,7 +108,7 @@ class HeroDetailViewModelTest {
         every { counterRepo.observeCounters(42) } returns countersFlow
         coEvery { counterRepo.fetchCounters(42) } returns Result.Success(zeros)
 
-        HeroDetailViewModel(SavedStateHandle(mapOf("heroName" to "Franco")), metaRepo, counterRepo)
+        HeroDetailViewModel(SavedStateHandle(mapOf("heroName" to "Franco")), metaRepo, counterRepo, mockGuidelineDirectory())
         dispatcher.scheduler.advanceUntilIdle()
 
         coVerify(exactly = 1) { counterRepo.fetchCounters(42) }
@@ -105,7 +132,7 @@ class HeroDetailViewModelTest {
 
         val vm = HeroDetailViewModel(
             SavedStateHandle(mapOf("heroName" to "Hayabusa")),
-            metaRepo, counterRepo,
+            metaRepo, counterRepo, mockGuidelineDirectory(),
         )
         dispatcher.scheduler.advanceUntilIdle()
 

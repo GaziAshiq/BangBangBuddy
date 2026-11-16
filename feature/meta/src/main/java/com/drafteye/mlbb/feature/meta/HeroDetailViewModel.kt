@@ -4,11 +4,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.drafteye.mlbb.core.data.guidelines.HeroGuidelineDirectory
 import com.drafteye.mlbb.core.data.repo.CounterRepository
 import com.drafteye.mlbb.core.data.repo.MetaRepository
 import com.drafteye.mlbb.core.model.CounterBundle
 import com.drafteye.mlbb.core.model.CounterRelation
 import com.drafteye.mlbb.core.model.Hero
+import com.drafteye.mlbb.core.model.HeroGuideline
 import com.drafteye.mlbb.core.model.Result
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,6 +30,7 @@ sealed interface HeroDetailUiState {
     data object Loading : HeroDetailUiState
     data class Loaded(
         val hero: Hero,
+        val guideline: HeroGuideline,
         val bestCounters: List<CounterRelation>,
         val strongAgainst: List<CounterRelation>,
         val heroByName: Map<String, Hero> = emptyMap(),
@@ -40,6 +43,7 @@ class HeroDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val metaRepository: MetaRepository,
     private val counterRepository: CounterRepository,
+    private val guidelineDirectory: HeroGuidelineDirectory,
 ) : ViewModel() {
 
     val heroName: String = savedStateHandle.toRoute<MetaRoutes.Detail>().heroName
@@ -53,18 +57,29 @@ class HeroDetailViewModel @Inject constructor(
         .map { list -> list.firstOrNull { it.name == heroName } }
 
     @OptIn(ExperimentalCoroutinesApi::class)
+    private val guidelineFlow = heroFlow
+        .map { hero -> hero?.let { guidelineDirectory.getGuideline(it) } }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
     private val counters: kotlinx.coroutines.flow.Flow<CounterBundle> = heroFlow
         .flatMapLatest { hero ->
             if (hero == null) flowOf(CounterBundle(emptyList(), emptyList()))
             else counterRepository.observeCounters(hero.heroId)
         }
 
-    val state: StateFlow<HeroDetailUiState> = combine(heroFlow, counters, allHeroesFlow, error) { hero, bundle, allHeroes, err ->
+    val state: StateFlow<HeroDetailUiState> = combine(
+        heroFlow,
+        guidelineFlow,
+        counters,
+        allHeroesFlow,
+        error,
+    ) { hero, guideline, bundle, allHeroes, err ->
         when {
             err != null && hero == null -> HeroDetailUiState.Error(err)
-            hero == null -> HeroDetailUiState.Loading
+            hero == null || guideline == null -> HeroDetailUiState.Loading
             else -> HeroDetailUiState.Loaded(
                 hero = hero,
+                guideline = guideline,
                 bestCounters = bundle.bestCounters,
                 strongAgainst = bundle.strongAgainst,
                 heroByName = allHeroes.associateBy { it.name },
