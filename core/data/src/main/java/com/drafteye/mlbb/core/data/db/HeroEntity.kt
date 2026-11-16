@@ -1,11 +1,14 @@
 package com.drafteye.mlbb.core.data.db
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 
-@Entity(tableName = "heroes")
+@Entity(
+    tableName = "heroes",
+    primaryKeys = ["heroId", "rankLevel"],
+)
 data class HeroEntity(
-    @PrimaryKey val heroId: Int,
+    val heroId: Int,
+    val rankLevel: String,      // e.g. "ALL", "EPIC", "LEGEND", "MYTHIC", "MYTHICAL_HONOR"
     val name: String,
     val imageUrl: String,
     val winRate: Double,

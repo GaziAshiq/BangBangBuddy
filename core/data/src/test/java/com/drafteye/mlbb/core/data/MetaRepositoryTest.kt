@@ -89,7 +89,7 @@ class MetaRepositoryTest {
     }
 
     @Test
-    fun `resyncOnSettingChange clears tables and syncs fresh`() = runTest {
+    fun `resyncOnSettingChange syncs fresh for new setting`() = runTest {
         val api = FakeMoontonApi(listOf(heroRecord(1, "Franco", 0.55)))
         val repo = MetaRepository(api, db.heroDao(), db.counterDao(), prefs, roleDirectory)
             .apply { clock = MetaRepository.Clock { 100L } }
@@ -98,9 +98,10 @@ class MetaRepositoryTest {
         assertEquals(1, db.heroDao().count())
         assertEquals(1, api.sourceCallCount)
 
+        prefs.setRankLevel(com.drafteye.mlbb.core.model.RankLevel.MYTHIC)
         repo.resyncOnSettingChange()
         assertEquals(2, api.sourceCallCount)
-        assertEquals(1, db.heroDao().count())
+        assertEquals(2, db.heroDao().count())
     }
 
     @Test

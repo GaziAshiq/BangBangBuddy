@@ -36,13 +36,13 @@ class MetaRepository @Inject constructor(
 
     suspend fun syncHeroes(force: Boolean = false): Result<Unit> {
         val now = clock.nowMillis()
+        val rank = prefs.rankLevel.first()
         if (!force) {
-            val latest = heroDao.latestSyncMillis()
+            val latest = heroDao.latestSyncMillisForRank(rank.name)
             if (latest != null && now - latest < TTL_MILLIS) return Result.Success(Unit)
         }
 
         val period = prefs.dataPeriodDays.first()
-        val rank = prefs.rankLevel.first()
         val sourceId = sourceIdFor(period)
 
         return runCatching {
@@ -61,7 +61,12 @@ class MetaRepository @Inject constructor(
             val roleMap = roleDirectory.load()
             val heroes = records.mapNotNull { record ->
                 val hid = record.payload?.mainHeroId ?: return@mapNotNull null
-                HeroMapper.dtoToEntity(record, roles = roleMap[hid].orEmpty(), nowMillis = now)
+                HeroMapper.dtoToEntity(
+                    dto = record,
+                    roles = roleMap[hid].orEmpty(),
+                    nowMillis = now,
+                    rankLevel = rank.name,
+                )
             }
             val idToName = heroes.associate { it.heroId to it.name }
             val bestCounters = records.flatMap { HeroMapper.dtoToBestCounters(it, idToName) }
@@ -80,6 +85,16 @@ class MetaRepository @Inject constructor(
         return flow.map { rows -> rows.map { HeroMapper.entityToDomain(it) } }
     }
 
+    fun observeHeroesByRank(rankLevel: String, roleFilter: String? = null): Flow<List<Hero>> {
+        val effectiveRank = rankLevel.ifBlank { "ALL" }
+        val flow = if (roleFilter.isNullOrBlank()) {
+            heroDao.observeByRank(effectiveRank)
+        } else {
+            heroDao.observeByRankAndRole(effectiveRank, roleFilter)
+        }
+        return flow.map { rows -> rows.map { HeroMapper.entityToDomain(it) } }
+    }
+
     /** Emits a hero with its best counters hydrated from the `counters` table. */
     fun observeHero(heroId: Int): Flow<Hero?> = combine(
         heroDao.observeAll(),
@@ -89,9 +104,8 @@ class MetaRepository @Inject constructor(
     }
 
     suspend fun resyncOnSettingChange() {
-        counterDao.clear()
-        heroDao.clear()
-        syncHeroes(force = true)
+        // Do NOT wipe heroDao. This prevents full-screen destruction and CPU spikes.
+        syncHeroes(force = false)
     }
 
     suspend fun fetchHeroByNameIfMissing(name: String): Result<Unit> {
@@ -115,8 +129,12 @@ class MetaRepository @Inject constructor(
                 ?: return@runCatching Result.Failure(NoSuchElementException("Hero '$name' not found in ranking data"))
             val roleMap = roleDirectory.load()
             val now = clock.nowMillis()
-            val entity = HeroMapper.dtoToEntity(target, roleMap[target.payload!!.mainHeroId].orEmpty(), now)
-                ?: return@runCatching Result.Failure(IllegalStateException("Failed to map hero DTO"))
+            val entity = HeroMapper.dtoToEntity(
+                dto = target,
+                roles = roleMap[target.payload!!.mainHeroId].orEmpty(),
+                nowMillis = now,
+                rankLevel = "ALL",
+            ) ?: return@runCatching Result.Failure(IllegalStateException("Failed to map hero DTO"))
             heroDao.upsertAll(listOf(entity))
             Result.Success(Unit)
         }.getOrElse { Result.Failure(it) }

@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -38,8 +40,14 @@ class DraftSessionManager @Inject constructor(
     )
     val draftState: StateFlow<DraftState> = _draftState
 
-    private val pool: StateFlow<List<Hero>?> = metaRepository
-        .observeHeroes(roleFilter = null)
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val pool: StateFlow<List<Hero>?> = appPrefs.rankLevel
+        .flatMapLatest { rank ->
+            metaRepository.observeHeroesByRank(rank.name).flatMapLatest { list ->
+                if (list.isNotEmpty()) flowOf(list)
+                else metaRepository.observeHeroes()
+            }
+        }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     private val counterMap: StateFlow<Map<Int, List<CounterRelation>>> = counterRepository

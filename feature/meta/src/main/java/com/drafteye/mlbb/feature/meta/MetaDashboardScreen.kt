@@ -285,7 +285,7 @@ fun MetaDashboardScreen(
                                     }
                                 }
 
-                                items(heroes, key = { it.heroId }) { hero ->
+                                items(heroes, key = { "${tier}_${it.heroId}" }) { hero ->
                                     HeroCyberCard(hero = hero, onClick = { onHeroClick(hero.name) })
                                 }
                             }

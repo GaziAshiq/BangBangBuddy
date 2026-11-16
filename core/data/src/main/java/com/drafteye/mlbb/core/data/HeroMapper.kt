@@ -21,12 +21,14 @@ object HeroMapper {
         dto: HeroRecordDto,
         roles: List<String> = emptyList(),
         nowMillis: Long,
+        rankLevel: String = "ALL",
     ): HeroEntity? {
         val p = dto.payload ?: return null
         if (p.mainHeroId == 0) return null
         val winPct = p.winRate * 100.0
         return HeroEntity(
             heroId = p.mainHeroId,
+            rankLevel = rankLevel,
             name = p.mainHero?.data?.name.orEmpty(),
             imageUrl = p.mainHero?.data?.head.orEmpty(),
             winRate = winPct,

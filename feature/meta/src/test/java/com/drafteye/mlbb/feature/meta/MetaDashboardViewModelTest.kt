@@ -36,6 +36,7 @@ class MetaDashboardViewModelTest {
         val heroesFlow = MutableStateFlow<List<com.drafteye.mlbb.core.model.Hero>>(emptyList())
         val repo = mockk<MetaRepository>()
         every { repo.observeHeroes(any()) } returns heroesFlow
+        every { repo.observeHeroesByRank(any(), any()) } returns heroesFlow
         coEvery { repo.syncHeroes(any()) } returns Result.Success(Unit)
 
         val prefs = mockk<AppPrefs>()
@@ -64,6 +65,7 @@ class MetaDashboardViewModelTest {
         val heroesFlow = MutableStateFlow<List<com.drafteye.mlbb.core.model.Hero>>(emptyList())
         val repo = mockk<MetaRepository>()
         every { repo.observeHeroes(any()) } returns heroesFlow
+        every { repo.observeHeroesByRank(any(), any()) } returns heroesFlow
         coEvery { repo.syncHeroes(any()) } returns Result.Failure(IllegalStateException("network down"))
 
         val prefs = mockk<AppPrefs>()
@@ -75,12 +77,15 @@ class MetaDashboardViewModelTest {
     }
 
     @Test
-    fun `role filter change drives a new observeHeroes subscription`() = runTest(dispatcher) {
-        val allFlow = MutableStateFlow(listOf(sampleHero(1, "Franco", 55.0, roles = listOf("Tank"))))
-        val tankFlow = MutableStateFlow(listOf(sampleHero(1, "Franco", 55.0, roles = listOf("Tank"))))
+    fun `role filter change drives in-memory role filtering instantly`() = runTest(dispatcher) {
+        val heroes = listOf(
+            sampleHero(1, "Franco", 55.0, roles = listOf("Tank")),
+            sampleHero(2, "Layla", 51.0, roles = listOf("Marksman")),
+        )
+        val allFlow = MutableStateFlow(heroes)
         val repo = mockk<MetaRepository>()
-        every { repo.observeHeroes(null) } returns allFlow
-        every { repo.observeHeroes("Tank") } returns tankFlow
+        every { repo.observeHeroes(any()) } returns allFlow
+        every { repo.observeHeroesByRank(any(), any()) } returns allFlow
         coEvery { repo.syncHeroes(any()) } returns Result.Success(Unit)
 
         val prefs = mockk<AppPrefs>()
@@ -92,5 +97,8 @@ class MetaDashboardViewModelTest {
         vm.onRoleFilterChange("Tank")
         val loaded = vm.state.filterIsInstance<MetaUiState.Loaded>().first { it.roleFilter == "Tank" }
         assertEquals("Tank", loaded.roleFilter)
+        val allVisible = loaded.heroesByTier.values.flatten()
+        assertEquals(1, allVisible.size)
+        assertEquals("Franco", allVisible.single().name)
     }
 }

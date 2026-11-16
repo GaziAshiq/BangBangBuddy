@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -42,8 +43,13 @@ class MetaDashboardViewModel @Inject constructor(
     private val lastError = MutableStateFlow<String?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val heroes: StateFlow<List<Hero>?> = roleFilter
-        .flatMapLatest { metaRepository.observeHeroes(it) }
+    private val heroes: StateFlow<List<Hero>?> = appPrefs.rankLevel
+        .flatMapLatest { rank ->
+            metaRepository.observeHeroesByRank(rank.name).flatMapLatest { list ->
+                if (list.isNotEmpty()) flowOf(list)
+                else metaRepository.observeHeroes()
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val state: StateFlow<MetaUiState> = combine(
@@ -55,13 +61,32 @@ class MetaDashboardViewModel @Inject constructor(
     ) { list, filter, rank, refreshing, err ->
         when {
             err != null && list.isNullOrEmpty() -> MetaUiState.Error(err)
-            list.isNullOrEmpty() -> MetaUiState.Loading
-            else -> MetaUiState.Loaded(
-                heroesByTier = groupByTier(list),
-                roleFilter = filter,
-                rankLevel = rank,
-                isRefreshing = refreshing,
-            )
+            list == null -> MetaUiState.Loading
+            else -> {
+                val filtered = if (filter.isNullOrBlank() || filter.equals("All", ignoreCase = true)) {
+                    list
+                } else {
+                    val targetRoles = when (filter.uppercase()) {
+                        "EXP" -> setOf("Fighter", "Tank")
+                        "GOLD" -> setOf("Marksman")
+                        "MID" -> setOf("Mage", "Assassin")
+                        "ROAM" -> setOf("Tank", "Support")
+                        "JUNGLE" -> setOf("Assassin", "Fighter")
+                        else -> setOf(filter)
+                    }
+                    list.filter { hero ->
+                        hero.roles.any { role ->
+                            targetRoles.any { target -> target.equals(role, ignoreCase = true) }
+                        }
+                    }
+                }
+                MetaUiState.Loaded(
+                    heroesByTier = groupByTier(filtered),
+                    roleFilter = filter,
+                    rankLevel = rank,
+                    isRefreshing = refreshing,
+                )
+            }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MetaUiState.Loading)
 
@@ -77,7 +102,7 @@ class MetaDashboardViewModel @Inject constructor(
         viewModelScope.launch {
             appPrefs.setRankLevel(rank)
             isRefreshing.value = true
-            metaRepository.resyncOnSettingChange()
+            metaRepository.syncHeroes(force = false)
             isRefreshing.value = false
         }
     }

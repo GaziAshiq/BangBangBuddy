@@ -49,6 +49,7 @@ class DraftViewModelTest {
         val heroesFlow = MutableStateFlow(heroes)
         val meta = mockk<MetaRepository>()
         every { meta.observeHeroes(any()) } returns heroesFlow
+        every { meta.observeHeroesByRank(any(), any()) } returns heroesFlow
         coEvery { meta.syncHeroes(any()) } returns Result.Success(Unit)
 
         val counter = mockk<CounterRepository>()
@@ -131,6 +132,7 @@ class DraftViewModelTest {
         )
         val meta = mockk<MetaRepository>()
         every { meta.observeHeroes(any()) } returns heroesFlow
+        every { meta.observeHeroesByRank(any(), any()) } returns heroesFlow
         coEvery { meta.syncHeroes(any()) } returns Result.Success(Unit)
         val counter = mockk<CounterRepository>()
         every { counter.observeAllCounterMaps() } returns flowOf(emptyMap())
