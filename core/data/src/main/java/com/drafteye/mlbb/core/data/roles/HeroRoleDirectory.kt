@@ -24,7 +24,7 @@ private data class HeroRoleEntry(val heroId: Int, val name: String = "", val rol
 
 @Singleton
 open class HeroRoleDirectory @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @ApplicationContext internal val context: Context,
     private val json: Json,
 ) {
     private val mutex = Mutex()

@@ -51,6 +51,7 @@ class DraftViewModelTest {
         every { meta.observeHeroes(any()) } returns heroesFlow
         every { meta.observeHeroesByRank(any(), any()) } returns heroesFlow
         coEvery { meta.syncHeroes(any()) } returns Result.Success(Unit)
+        coEvery { meta.ensureSeeded() } returns Unit
 
         val counter = mockk<CounterRepository>()
         every { counter.observeAllCounterMaps() } returns flowOf(emptyMap())
@@ -134,6 +135,7 @@ class DraftViewModelTest {
         every { meta.observeHeroes(any()) } returns heroesFlow
         every { meta.observeHeroesByRank(any(), any()) } returns heroesFlow
         coEvery { meta.syncHeroes(any()) } returns Result.Success(Unit)
+        coEvery { meta.ensureSeeded() } returns Unit
         val counter = mockk<CounterRepository>()
         every { counter.observeAllCounterMaps() } returns flowOf(emptyMap())
         val prefs = mockk<AppPrefs>()

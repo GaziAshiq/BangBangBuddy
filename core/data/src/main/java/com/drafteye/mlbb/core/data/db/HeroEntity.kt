@@ -1,7 +1,9 @@
 package com.drafteye.mlbb.core.data.db
 
 import androidx.room.Entity
+import kotlinx.serialization.Serializable
 
+@Serializable
 @Entity(
     tableName = "heroes",
     primaryKeys = ["heroId", "rankLevel"],

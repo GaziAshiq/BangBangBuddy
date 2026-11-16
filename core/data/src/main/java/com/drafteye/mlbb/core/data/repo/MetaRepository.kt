@@ -1,9 +1,11 @@
 package com.drafteye.mlbb.core.data.repo
 
+import android.content.Context
 import com.drafteye.mlbb.core.data.HeroMapper
 import com.drafteye.mlbb.core.data.db.CounterDao
 import com.drafteye.mlbb.core.data.db.CounterEntity
 import com.drafteye.mlbb.core.data.db.HeroDao
+import com.drafteye.mlbb.core.data.db.HeroEntity
 import com.drafteye.mlbb.core.data.prefs.AppPrefs
 import com.drafteye.mlbb.core.data.roles.HeroRoleDirectory
 import com.drafteye.mlbb.core.model.Hero
@@ -11,10 +13,14 @@ import com.drafteye.mlbb.core.model.Result
 import com.drafteye.mlbb.core.network.MoontonApi
 import com.drafteye.mlbb.core.network.MoontonConstants
 import com.drafteye.mlbb.core.network.RequestBodies
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -25,7 +31,30 @@ class MetaRepository @Inject constructor(
     private val counterDao: CounterDao,
     private val prefs: AppPrefs,
     private val roleDirectory: HeroRoleDirectory,
+    @ApplicationContext private val context: Context,
+    private val json: Json,
 ) {
+
+    /** Secondary constructor for tests that don't need asset seeding. */
+    internal constructor(
+        api: MoontonApi,
+        heroDao: HeroDao,
+        counterDao: CounterDao,
+        prefs: AppPrefs,
+        roleDirectory: HeroRoleDirectory,
+    ) : this(
+        api = api,
+        heroDao = heroDao,
+        counterDao = counterDao,
+        prefs = prefs,
+        roleDirectory = roleDirectory,
+        context = roleDirectory.context,
+        json = Json { ignoreUnknownKeys = true },
+    ) {
+        shouldSeed = false
+    }
+
+    internal var shouldSeed: Boolean = true
 
     /** Pluggable time source so tests can freeze `now`. Production uses System. */
     fun interface Clock { fun nowMillis(): Long }
@@ -34,7 +63,20 @@ class MetaRepository @Inject constructor(
     // @Inject constructors. Tests mutate this directly.
     internal var clock: Clock = Clock { java.lang.System.currentTimeMillis() }
 
+    suspend fun ensureSeeded() {
+        if (!shouldSeed) return
+        if (heroDao.count() > 0) return
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val text = context.assets.open(SEED_ASSET_NAME).bufferedReader().use { it.readText() }
+                val heroes = json.decodeFromString<List<HeroEntity>>(text)
+                heroDao.upsertAll(heroes)
+            }
+        }
+    }
+
     suspend fun syncHeroes(force: Boolean = false): Result<Unit> {
+        ensureSeeded()
         val now = clock.nowMillis()
         val rank = prefs.rankLevel.first()
         if (!force) {
@@ -179,5 +221,6 @@ class MetaRepository @Inject constructor(
 
     private companion object {
         const val TTL_MILLIS: Long = 6L * 60L * 60L * 1000L // 6 hours
+        const val SEED_ASSET_NAME: String = "initial_meta_heroes.json"
     }
 }

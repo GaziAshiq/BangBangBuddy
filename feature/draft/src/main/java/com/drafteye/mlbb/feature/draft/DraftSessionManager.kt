@@ -40,6 +40,12 @@ class DraftSessionManager @Inject constructor(
     )
     val draftState: StateFlow<DraftState> = _draftState
 
+    init {
+        scope.launch {
+            metaRepository.ensureSeeded()
+        }
+    }
+
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val pool: StateFlow<List<Hero>?> = appPrefs.rankLevel
         .flatMapLatest { rank ->
