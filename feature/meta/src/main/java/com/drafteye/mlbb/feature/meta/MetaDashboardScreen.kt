@@ -1,10 +1,5 @@
 package com.drafteye.mlbb.feature.meta
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -32,12 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -46,8 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -102,9 +91,6 @@ fun MetaDashboardScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     var selectedRankTier by remember { mutableStateOf("Glory / Immortal") }
-    var syncWifiOnly by remember { mutableStateOf(true) }
-    var autoCacheOffline by remember { mutableStateOf(true) }
-    var patchNotifications by remember { mutableStateOf(true) }
 
     Scaffold(
         topBar = {
@@ -260,12 +246,7 @@ fun MetaDashboardScreen(
                                 }
                             }
 
-                            // 4. Algorithmic Weight Model Card
-                            item(key = "weight_model") {
-                                AlgorithmicWeightModelCard()
-                            }
-
-                            // 5. Ingested Performers Section Header
+                            // 4. Ingested Performers Section Header
                             item(key = "performers_header") {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -273,15 +254,15 @@ fun MetaDashboardScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        "TOP INGESTED PERFORMERS",
+                                        "OFFICIAL RANKINGS",
                                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                         color = CyberTextPrimary,
                                     )
-                                    TacticalBadge("1.0.92 Delta Impact", textColor = CyberCyan)
+                                    TacticalBadge("Live Moonton Feed", textColor = CyberCyan)
                                 }
                             }
 
-                            // 6. Ingested Hero List
+                            // 5. Ingested Hero List
                             s.heroesByTier.forEach { (tier, heroes) ->
                                 item(key = "tier_section_$tier") {
                                     Row(
@@ -303,54 +284,14 @@ fun MetaDashboardScreen(
                                 }
                             }
 
-                            // 7. Zero-Overhead Ingestion Policy Card
-                            item(key = "ingestion_policy") {
-                                CyberCard(borderColor = CyberNeonTrace.copy(alpha = 0.3f)) {
-                                    Column(
-                                        modifier = Modifier.padding(16.dp),
-                                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    ) {
-                                        Text(
-                                            "ZERO-OVERHEAD INGESTION POLICY",
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                letterSpacing = 0.8.sp,
-                                            ),
-                                            color = CyberCyan,
-                                        )
-
-                                        PolicySwitch(
-                                            title = "Background Sync on Wi-Fi Only",
-                                            subtitle = "Prevents cellular data burn during active ranked sessions",
-                                            checked = syncWifiOnly,
-                                            onCheckedChange = { syncWifiOnly = it },
-                                        )
-
-                                        PolicySwitch(
-                                            title = "Auto-Cache Offline Matrix",
-                                            subtitle = "Zero latency during draft screen; no live HTTP calls needed",
-                                            checked = autoCacheOffline,
-                                            onCheckedChange = { autoCacheOffline = it },
-                                        )
-
-                                        PolicySwitch(
-                                            title = "Deep Patch Delta Notifications",
-                                            subtitle = "Instant ping when hero counter WR swings >2.5% post-patch",
-                                            checked = patchNotifications,
-                                            onCheckedChange = { patchNotifications = it },
-                                        )
-                                    }
-                                }
-                            }
-
-                            // 8. Footer Parser Note
+                            // 6. Footer Parser Note
                             item(key = "footer") {
                                 Box(
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
-                                        "MOONTON PARSER BUILD 2026.10-PROD • ALL ASSETS ENCRYPTED",
+                                        "MOONTON RANK API • m.mobilelegends.com/rank",
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontSize = 9.sp,
                                             letterSpacing = 1.sp,
@@ -446,108 +387,6 @@ private fun MoontonPipelineCard(
 }
 
 @Composable
-private fun AlgorithmicWeightModelCard() {
-    CyberCard(borderColor = CyberNeonTrace.copy(alpha = 0.4f)) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(Icons.Outlined.Tune, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(18.dp))
-                    Text(
-                        "ALGORITHMIC WEIGHT MODEL",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = CyberTextPrimary,
-                    )
-                }
-                TacticalBadge("ROG ACTIVE", textColor = CyberCyan)
-            }
-
-            Text(
-                "Counter recommendation matrix calibrates real-time coefficients based on Mythical Glory weekly delta shifts.",
-                style = MaterialTheme.typography.bodySmall,
-                color = CyberTextMuted,
-            )
-
-            // 4-Segment Proportional Weight Bar
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(CyberSurfaceHigh),
-            ) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    Box(modifier = Modifier.fillMaxHeight().weight(0.40f).background(CyberCyan))
-                    Box(modifier = Modifier.fillMaxHeight().weight(0.30f).background(CyberGold))
-                    Box(modifier = Modifier.fillMaxHeight().weight(0.15f).background(CyberCrimson))
-                    Box(modifier = Modifier.fillMaxHeight().weight(0.15f).background(CyberEmerald))
-                }
-            }
-
-            // Legend Grid
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    WeightLegendItem("Direct Counter", "40%", CyberCyan)
-                    WeightLegendItem("Meta Win Rate", "30%", CyberGold)
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    WeightLegendItem("Ban Pressure", "15%", CyberCrimson)
-                    WeightLegendItem("Team Synergy", "15%", CyberEmerald)
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "124 Hero Matchup Tensors Ingested",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = CyberTextMuted,
-                )
-                Text(
-                    "Tune Weights",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = CyberCyan,
-                    modifier = Modifier.clickable { },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun WeightLegendItem(label: String, percent: String, color: Color) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(color))
-        Text(
-            text = "$label: $percent",
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-            color = CyberTextPrimary,
-        )
-    }
-}
-
-@Composable
 private fun HeroCyberCard(hero: Hero, onClick: () -> Unit) {
     CyberCard(
         borderColor = CyberNeonTrace.copy(alpha = 0.25f),
@@ -611,33 +450,6 @@ private fun HeroCyberCard(hero: Hero, onClick: () -> Unit) {
                 Text("Engine Sync", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), color = CyberCyan)
             }
         }
-    }
-}
-
-@Composable
-private fun PolicySwitch(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = CyberTextPrimary)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CyberTextMuted)
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = CyberBackground,
-                checkedTrackColor = CyberCyan,
-            ),
-        )
     }
 }
 

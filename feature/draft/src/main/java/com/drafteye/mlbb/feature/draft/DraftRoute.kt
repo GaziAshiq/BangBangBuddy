@@ -1,10 +1,12 @@
 package com.drafteye.mlbb.feature.draft
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.media.projection.MediaProjectionManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -114,10 +116,24 @@ fun DraftRoute(
     viewModel: DraftViewModel = hiltViewModel(),
     onNavigateToMatchup: ((ally: String, enemy: String) -> Unit)? = null,
     onLaunchOverlay: (() -> Unit)? = null,
+    onStartPerception: ((resultCode: Int, data: Intent) -> Unit)? = null,
+    onStopPerception: (() -> Unit)? = null,
 ) {
     val ui by viewModel.state.collectAsStateWithLifecycle()
     var viewingMatchupFor by remember { mutableStateOf<Pair<String, String>?>(null) }
     var overlaySimulationActive by remember { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    val mediaProjectionManager = remember {
+        context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
+    }
+    val captureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+            onStartPerception?.invoke(result.resultCode, result.data!!)
+        }
+    }
 
     if (viewingMatchupFor != null) {
         val (ally, enemy) = viewingMatchupFor!!
@@ -213,26 +229,39 @@ fun DraftRoute(
                 is DraftUiState.Ready -> when (s.state.phase) {
                     DraftPhase.SETUP -> SetupContent(
                         state = s.state,
+                        isScanning = s.isScanning,
                         onSide = viewModel::setSide,
                         onRank = viewModel::setRank,
                         onLane = viewModel::setLane,
-                        onStart = viewModel::startDraft,
+                        onStart = {
+                            viewModel.startDraft()
+                            if (mediaProjectionManager != null && onStartPerception != null) {
+                                captureLauncher.launch(mediaProjectionManager.createScreenCaptureIntent())
+                            }
+                        },
                     )
                     DraftPhase.COMPLETED -> CompletedContent(
                         state = s.state,
                         heroByName = s.heroByName,
-                        onReset = viewModel::resetDraft,
+                        onReset = {
+                            viewModel.resetDraft()
+                            onStopPerception?.invoke()
+                        },
                     )
                     else -> LiveDraftCockpit(
                         state = s.state,
                         suggestions = s.suggestions,
                         heroByName = s.heroByName,
                         poolReady = s.poolReady,
+                        isScanning = s.isScanning,
                         overlaySimulationActive = overlaySimulationActive,
                         onToggleOverlaySimulation = { overlaySimulationActive = !overlaySimulationActive },
                         onHeroPick = viewModel::pickHero,
                         onUndo = viewModel::clearLastSlot,
-                        onReset = viewModel::resetDraft,
+                        onReset = {
+                            viewModel.resetDraft()
+                            onStopPerception?.invoke()
+                        },
                         onViewMatchup = { ally, enemy ->
                             if (onNavigateToMatchup != null) {
                                 onNavigateToMatchup(ally, enemy)
@@ -250,6 +279,7 @@ fun DraftRoute(
 @Composable
 private fun SetupContent(
     state: DraftState,
+    isScanning: Boolean,
     onSide: (Side) -> Unit,
     onRank: (RankTier) -> Unit,
     onLane: (Lane) -> Unit,
@@ -262,7 +292,11 @@ private fun SetupContent(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        TacticalTelemetryBanner()
+        TacticalTelemetryBanner(
+            title = if (isScanning) "AUTO-DETECTION PIPELINE: SCANNING" else "AUTO-DETECTION PIPELINE: READY",
+            subtitle = if (isScanning) "MediaProjection • 500ms cycle (Passive)" else "com.mobile.legends • 120ms cycle",
+            rightTag = if (isScanning) "Active (Read Only)" else "Zero Input (Anti-Cheat Safe)",
+        )
 
         CyberCard(borderColor = CyberNeonTrace) {
             Column(
@@ -422,14 +456,14 @@ private fun SetupContent(
             onClick = onStart,
             modifier = Modifier.fillMaxWidth().height(48.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = CyberCyan,
+                containerColor = if (isScanning) CyberEmerald else CyberCyan,
                 contentColor = CyberCyanDark,
             ),
             shape = RoundedCornerShape(8.dp),
         ) {
             Icon(Icons.Outlined.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("INITIALIZE LIVE DRAFT SCAN", fontWeight = FontWeight.Bold)
+            Text(if (isScanning) "SCAN IN PROGRESS • MONITORING SCREEN" else "INITIALIZE LIVE DRAFT SCAN", fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -440,6 +474,7 @@ private fun LiveDraftCockpit(
     suggestions: List<Suggestion>,
     heroByName: Map<String, Hero>,
     poolReady: Boolean,
+    isScanning: Boolean,
     overlaySimulationActive: Boolean,
     onToggleOverlaySimulation: () -> Unit,
     onHeroPick: (String) -> Unit,
@@ -459,13 +494,9 @@ private fun LiveDraftCockpit(
         else -> "DRAFT ACTIVE"
     }
 
-    val timerPulse = rememberInfiniteTransition(label = "timer_pulse")
-    val timerWidthFraction by timerPulse.animateFloat(
-        initialValue = 0.65f,
-        targetValue = 0.20f,
-        animationSpec = infiniteRepeatable(animation = tween(20000), repeatMode = RepeatMode.Restart),
-        label = "timer_fraction",
-    )
+    val totalSlots = 10 + state.rank.totalBansPerSide * 2
+    val filledSlots = state.bluePicks.size + state.redPicks.size + state.blueBans.size + state.redBans.size
+    val draftProgressFraction = (filledSlots.toFloat() / totalSlots.toFloat()).coerceIn(0.05f, 1.0f)
 
     var showManualHeroPicker by remember { mutableStateOf(false) }
 
@@ -492,7 +523,11 @@ private fun LiveDraftCockpit(
     ) {
         // 1. Top Telemetry Banner
         item(key = "telemetry_banner") {
-            TacticalTelemetryBanner()
+            TacticalTelemetryBanner(
+                title = if (isScanning) "AUTO-DETECTION PIPELINE: SCANNING" else "AUTO-DETECTION PIPELINE: ACTIVE",
+                subtitle = if (isScanning) "MediaProjection • 500ms cycle (Passive)" else "com.mobile.legends • 120ms cycle",
+                rightTag = if (isScanning) "Zero Input (Anti-Cheat Safe)" else "Manual Step Mode",
+            )
         }
 
         // 2. Draft Phase Tactical Cockpit Card with 30s Countdown
@@ -567,7 +602,7 @@ private fun LiveDraftCockpit(
                         }
                     }
 
-                    // Linear countdown progress bar
+                    // Linear draft progress bar
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -578,7 +613,7 @@ private fun LiveDraftCockpit(
                         Box(
                             modifier = Modifier
                                 .fillMaxHeight()
-                                .fillMaxWidth(timerWidthFraction)
+                                .fillMaxWidth(draftProgressFraction)
                                 .background(if (state.phase.isBan) CyberCrimson else CyberCyan),
                         )
                     }
@@ -877,18 +912,10 @@ private fun RosterSlotCard(
     isHighlightUserSlot: Boolean,
     roleDefault: String,
 ) {
-    val highlightPulse = rememberInfiniteTransition(label = "slot_pulse")
-    val highlightAlpha by highlightPulse.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(animation = tween(800), repeatMode = RepeatMode.Reverse),
-        label = "slot_alpha",
-    )
-
     val borderColor = when {
-        isHighlightUserSlot -> CyberCyan.copy(alpha = highlightAlpha)
-        heroName != null -> if (isAlly) CyberCyan.copy(alpha = 0.4f) else CyberCrimson.copy(alpha = 0.4f)
-        else -> CyberNeonTrace.copy(alpha = 0.15f)
+        isHighlightUserSlot -> CyberCyan
+        heroName != null -> if (isAlly) CyberCyan.copy(alpha = 0.5f) else CyberCrimson.copy(alpha = 0.5f)
+        else -> CyberNeonTrace.copy(alpha = 0.2f)
     }
 
     Box(
@@ -1014,15 +1041,50 @@ private fun SuggestionCounterCard(
                 }
             }
 
+            val tacticalTip = remember(suggestion.hero.name, enemyHeroName) {
+                getTacticalCounterTip(suggestion.hero.name, enemyHeroName)
+            }
+            val counterItems = remember(suggestion.hero.name, enemyHeroName) {
+                getCounterItems(suggestion.hero.name, enemyHeroName)
+            }
+
             Text(
                 text = if (isBan) {
                     "High meta priority ban. Denying ${suggestion.hero.name} eliminates high-threat pick flexibility and shields team from adverse lane control."
                 } else {
-                    "${suggestion.hero.name} provides strong lane control and favorable damage trades against $enemyHeroName's standard power curve."
+                    tacticalTip
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = CyberTextMuted,
             )
+
+            if (!isBan && counterItems.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = "CORE COUNTER ITEMS:",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp),
+                        color = CyberCyan,
+                    )
+                    counterItems.forEach { item ->
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = CyberSurfaceHigh,
+                            border = BorderStroke(0.5.dp, CyberCyan.copy(alpha = 0.4f)),
+                        ) {
+                            Text(
+                                text = item,
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                color = CyberTextPrimary,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+                }
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1036,7 +1098,7 @@ private fun SuggestionCounterCard(
                 ) {
                     Icon(Icons.Outlined.Psychology, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("VIEW 1V1 TELEMETRY", color = CyberCyan, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
+                    Text("HERO DETAILS", color = CyberCyan, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
                 }
 
                 Button(
@@ -1216,5 +1278,40 @@ private fun CompletedContent(
 private fun CenteredSpinner() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(color = CyberCyan)
+    }
+}
+
+private fun getTacticalCounterTip(heroName: String, enemyHeroName: String): String {
+    if (enemyHeroName.isBlank() || enemyHeroName == "None Locked") {
+        return "Optimal blind pick: High early lane clear, sustained survivability, and independent objective control."
+    }
+    return when (enemyHeroName.lowercase()) {
+        "esmeralda", "uranus", "estes", "angela", "floryn", "yu zhong", "ruby", "alice", "khaleed" ->
+            "Direct Counter: Dominance Ice / Sea Halberd shreds ${enemyHeroName}'s massive shield & healing regen."
+        "fanny", "ling", "hayabusa", "lancelot", "nolan", "gusion" ->
+            "Mobility Shutdown: Heavy lock-down crowd control pins down ${enemyHeroName}'s hyper-mobility."
+        "eudora", "aurora", "kadita", "kagura", "vale", "lunox", "cecilion", "xavier" ->
+            "Burst Dampener: Rush Athena's Shield or Radiant Armor to survive ${enemyHeroName}'s 1-shot rotation."
+        "tigreal", "atlas", "minotaur", "khufra", "akai" ->
+            "Anti-Engage: Purify or zoning skills completely disarm ${enemyHeroName}'s 5-man set."
+        "claude", "wanwan", "miya", "moskov", "karrie", "bruno" ->
+            "Armor & Anti-DPS: Blade Armor & Dominance Ice neutralize ${enemyHeroName}'s sustained attack speed."
+        else ->
+            "$heroName exerts dominant lane pressure and wins damage trades across $enemyHeroName's power spikes."
+    }
+}
+
+private fun getCounterItems(heroName: String, enemyHeroName: String): List<String> {
+    return when (enemyHeroName.lowercase()) {
+        "esmeralda", "uranus", "estes", "angela", "floryn", "yu zhong", "ruby", "alice", "khaleed" ->
+            listOf("Dominance Ice", "Sea Halberd", "Glowing Wand")
+        "eudora", "aurora", "kadita", "kagura", "vale", "lunox", "cecilion", "xavier" ->
+            listOf("Athena's Shield", "Radiant Armor", "Rose Gold Meteor")
+        "claude", "wanwan", "miya", "moskov", "karrie", "bruno", "layla" ->
+            listOf("Blade Armor", "Dominance Ice", "Wind of Nature")
+        "tigreal", "atlas", "khufra", "hylos", "baxia", "fredrinn" ->
+            listOf("Malefic Roar", "Demon Hunter Sword", "Glowing Wand")
+        else ->
+            listOf("Immortality", "Blade of Despair", "Winter Crown")
     }
 }

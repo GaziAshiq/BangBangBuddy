@@ -11,5 +11,6 @@ sealed interface DraftUiState {
         val suggestions: List<Suggestion>,
         val poolReady: Boolean,
         val heroByName: Map<String, Hero>,
+        val isScanning: Boolean = false,
     ) : DraftUiState
 }

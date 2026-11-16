@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -31,14 +29,14 @@ import com.drafteye.mlbb.core.ui.theme.CyberSurfaceLow
 import com.drafteye.mlbb.core.ui.theme.CyberTextMuted
 import com.drafteye.mlbb.core.ui.theme.CyberTextPrimary
 import com.drafteye.mlbb.feature.draft.DraftRoute
-import com.drafteye.mlbb.feature.draft.MatchupTelemetryScreen
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.ui.platform.LocalContext
 import com.drafteye.mlbb.feature.overlay.DraftOverlayService
+import com.drafteye.mlbb.feature.overlay.ScreenPerceptionService
+import com.drafteye.mlbb.feature.meta.MetaRoutes
 import com.drafteye.mlbb.feature.meta.metaGraph
-import com.drafteye.mlbb.feature.settings.EnginePerceptionScreen
 import kotlinx.serialization.Serializable
 
 sealed interface TopDestination {
@@ -46,30 +44,18 @@ sealed interface TopDestination {
     val icon: ImageVector
 
     @Serializable data object Draft : TopDestination {
-        override val label = "Draft"
+        override val label = "Draft Engine"
         override val icon = Icons.Outlined.Layers
     }
 
-    @Serializable data object Counters : TopDestination {
-        override val label = "Counters"
-        override val icon = Icons.Outlined.Shield
-    }
-
-    @Serializable data object Engine : TopDestination {
-        override val label = "Engine"
-        override val icon = Icons.Outlined.Speed
-    }
-
     @Serializable data object Meta : TopDestination {
-        override val label = "Meta"
+        override val label = "Meta Rank"
         override val icon = Icons.Outlined.BarChart
     }
 }
 
 private val topDestinations: List<TopDestination> = listOf(
     TopDestination.Draft,
-    TopDestination.Counters,
-    TopDestination.Engine,
     TopDestination.Meta,
 )
 
@@ -129,7 +115,12 @@ fun AppShell() {
         ) {
             composable<TopDestination.Draft> {
                 DraftRoute(
-                    onNavigateToMatchup = null,
+                    onNavigateToMatchup = { ally, enemy ->
+                        val target = if (enemy.isNotBlank() && enemy != "None Locked") enemy else ally
+                        if (target.isNotBlank()) {
+                            navController.navigate(MetaRoutes.Detail(target))
+                        }
+                    },
                     onLaunchOverlay = {
                         if (Settings.canDrawOverlays(context)) {
                             DraftOverlayService.toggle(context)
@@ -142,13 +133,13 @@ fun AppShell() {
                             )
                         }
                     },
+                    onStartPerception = { resultCode, data ->
+                        ScreenPerceptionService.start(context, resultCode, data)
+                    },
+                    onStopPerception = {
+                        ScreenPerceptionService.stop(context)
+                    },
                 )
-            }
-            composable<TopDestination.Counters> {
-                MatchupTelemetryScreen()
-            }
-            composable<TopDestination.Engine> {
-                EnginePerceptionScreen()
             }
             metaGraph(navController, TopDestination.Meta)
         }

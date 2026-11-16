@@ -46,17 +46,26 @@ class DraftSessionManager @Inject constructor(
         .observeAllCounterMaps()
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
+    private val _isPerceptionScanning = MutableStateFlow(false)
+    val isPerceptionScanning: StateFlow<Boolean> = _isPerceptionScanning
+
+    fun setPerceptionScanning(active: Boolean) {
+        _isPerceptionScanning.value = active
+    }
+
     val uiState: StateFlow<DraftUiState> = combine(
         _draftState,
         pool,
         counterMap,
-    ) { ds, heroes, counters ->
+        _isPerceptionScanning,
+    ) { ds, heroes, counters, scanning ->
         if (heroes == null) {
             DraftUiState.Ready(
                 state = ds,
                 suggestions = emptyList(),
                 poolReady = false,
                 heroByName = emptyMap(),
+                isScanning = scanning,
             )
         } else {
             val available = heroes.filter { it.name !in ds.unavailable }
@@ -70,6 +79,7 @@ class DraftSessionManager @Inject constructor(
                 suggestions = suggestions,
                 poolReady = true,
                 heroByName = heroes.associateBy { it.name },
+                isScanning = scanning,
             )
         }
     }.stateIn(scope, SharingStarted.Eagerly, DraftUiState.Loading)

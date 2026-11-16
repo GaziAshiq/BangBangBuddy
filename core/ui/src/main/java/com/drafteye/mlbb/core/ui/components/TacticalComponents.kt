@@ -1,10 +1,5 @@
 package com.drafteye.mlbb.core.ui.components
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,17 +63,6 @@ fun TacticalTelemetryBanner(
     rightTag: String = "Zero Input (Anti-Cheat Safe)",
     modifier: Modifier = Modifier,
 ) {
-    val pulseTransition = rememberInfiniteTransition(label = "telemetry_pulse")
-    val pulseAlpha by pulseTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 800),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "pulse_alpha",
-    )
-
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = CyberSurfaceLow),
@@ -108,8 +92,7 @@ fun TacticalTelemetryBanner(
                         modifier = Modifier
                             .size(10.dp)
                             .clip(CircleShape)
-                            .background(CyberCyan)
-                            .alpha(pulseAlpha),
+                            .background(CyberCyan),
                     )
                 }
 

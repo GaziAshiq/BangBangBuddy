@@ -14,6 +14,10 @@ class HeroHashIndex @Inject constructor(
 ) {
     private val entries = AtomicReference<List<HeroHashEntry>>(emptyList())
 
+    init {
+        reload()
+    }
+
     fun reload() {
         val internalFile = File(context.filesDir, FILE_NAME)
         val loaded = when {
