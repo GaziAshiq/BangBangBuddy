@@ -10,7 +10,10 @@ enum class Rank(val wire: String, val label: String) {
     LEGEND("6", "Legend"),
     MYTHIC("7", "Mythic"),
     HONOR("8", "Mythical Honor"),
-    GLORY("9", "Mythical Glory"),
+    GLORY("9", "Mythical Glory");
+
+    /** The rank whose builds are shown at this one. The app has no builds for the two highest ranks. */
+    val buildRank: Rank get() = if (this == HONOR || this == GLORY) MYTHIC else this
 }
 
 enum class Lane(val label: String, val officialTitle: String) {

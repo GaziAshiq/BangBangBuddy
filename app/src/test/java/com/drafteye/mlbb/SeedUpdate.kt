@@ -49,7 +49,7 @@ class SeedUpdate {
             fun wanted(file: String) = chosen == "all" || names.any(file::startsWith)
             for (dataset in Dataset.all.filter { wanted(it.key) }) save(dataset.key, fetch(dataset))
             val heroIds = OfficialParser.catalog(File(SEED_DIR, "catalog.json").readText()).map { it.id }
-            for (rank in Rank.entries.filter { wanted(Dataset.buildsFile(it)) }) {
+            for (rank in Rank.entries.filter { it.buildRank == it && wanted(Dataset.buildsFile(it)) }) {
                 val replies = heroIds.chunked(20).map { fetch(Dataset.builds(rank, it, "builds-seed")) }
                 save(Dataset.buildsFile(rank), merge(replies))
             }

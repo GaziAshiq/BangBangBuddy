@@ -76,14 +76,14 @@ class DetailViewModel(
     }
 
     private suspend fun showGear() {
-        gear.value = Gear(repository.armory(), repository.counters(), repository.builds(heroId, rank), preferences.lane)
+        gear.value = Gear(repository.armory(), repository.counters(), repository.builds(heroId, rank.buildRank), preferences.lane)
     }
 
     /** Builds are only downloaded for heroes whose builds someone looks at. */
     fun onBuildShown() {
         viewModelScope.launch {
             try {
-                if (repository.refreshBuilds(heroId, rank)) showGear()
+                if (repository.refreshBuilds(heroId, rank.buildRank)) showGear()
             } catch (_: IOException) {
                 // The saved builds stay on screen.
             }

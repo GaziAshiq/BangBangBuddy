@@ -56,7 +56,8 @@ private fun Builds(state: DetailState, gear: Gear) {
     var chosen by rememberSaveable { mutableStateOf(gear.lane) }
     val lane = chosen?.takeIf { it in lanes } ?: lanes.firstOrNull()
     var openItem by rememberSaveable { mutableStateOf<Int?>(null) }
-    val where = rankPhrase(state.meta.rank, LocalLanguage.current)
+    val rank = state.meta.rank
+    val where = rankPhrase(rank.buildRank, LocalLanguage.current)
     Section(
         tr("Most used core items", "সবচেয়ে বেশি ব্যবহার করা core item"),
         tr(
@@ -67,6 +68,15 @@ private fun Builds(state: DetailState, gear: Gear) {
         ),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (rank.buildRank != rank) {
+                Text(
+                    tr(
+                        "These are ${rank.buildRank.label} builds. There are none for ${rank.label} in the app.",
+                        "এগুলো ${rank.buildRank.label}-এর build। App-এ ${rank.label}-এর আলাদা build নেই।",
+                    ),
+                    style = Type.Text, color = Palette.Sunrise,
+                )
+            }
             if (lanes.size > 1) {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup()) {
                     lanes.forEach { LaneTab(it.label, it == lane) { chosen = it } }
