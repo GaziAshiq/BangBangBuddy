@@ -68,7 +68,13 @@ private val BarHeight = 56.dp
 private const val TABS_INDEX = 2
 
 @Composable
-fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onHeroClick: (Int) -> Unit) {
+fun DetailScreen(
+    viewModel: DetailViewModel,
+    starred: Boolean,
+    onStar: () -> Unit,
+    onBack: () -> Unit,
+    onHeroClick: (Int) -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var page by rememberSaveable { mutableStateOf(Page.STATS) }
     val list = rememberLazyListState()
@@ -122,7 +128,7 @@ fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onHeroClick: (I
                             style = Type.Section,
                             color = Palette.Moonlight,
                             maxLines = 1,
-                            modifier = Modifier.padding(start = 64.dp, end = 20.dp),
+                            modifier = Modifier.padding(horizontal = 64.dp),
                         )
                     }
                     Tabs(page, onPage)
@@ -133,6 +139,17 @@ fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onHeroClick: (I
             onBack,
             Modifier.statusBarsPadding().padding(4.dp).background(Palette.Night.copy(alpha = 0.6f), CircleShape),
         ) { AppIcon(R.drawable.ic_back, "Back") }
+        if (shown != null) {
+            val name = shown.standing.hero.name
+            IconButton(
+                onStar,
+                Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp)
+                    .background(Palette.Night.copy(alpha = 0.6f), CircleShape),
+            ) {
+                if (starred) AppIcon(R.drawable.ic_star, "Remove $name from My heroes", Palette.Sunrise)
+                else AppIcon(R.drawable.ic_star_outline, "Add $name to My heroes")
+            }
+        }
     }
 }
 

@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.drafteye.mlbb.data.HeroRepository
 import com.drafteye.mlbb.data.HeroStanding
 import com.drafteye.mlbb.data.Lane
+import com.drafteye.mlbb.data.LanePool
+import com.drafteye.mlbb.data.MyHeroes
 import com.drafteye.mlbb.data.Preferences
 import com.drafteye.mlbb.data.Rank
 import com.drafteye.mlbb.data.RankMeta
@@ -31,7 +33,14 @@ enum class Sort(val label: String) {
     RISING("Rising"),
 }
 
-data class HomeFilter(val rank: Rank, val lane: Lane?, val sort: Sort = Sort.TIER, val query: String = "")
+/** [mine] shows the starred heroes instead of a lane; [lane] is null for all lanes. */
+data class HomeFilter(
+    val rank: Rank,
+    val lane: Lane?,
+    val mine: Boolean = false,
+    val sort: Sort = Sort.TIER,
+    val query: String = "",
+)
 
 @Immutable
 sealed interface HomeContent {
@@ -39,6 +48,7 @@ sealed interface HomeContent {
     /** The best hero for the chosen lane, then everyone else grouped by strength. */
     data class Tiers(val top: HeroStanding, val groups: List<Pair<Tier, List<HeroStanding>>>) : HomeContent
     data class Ranked(val heroes: List<HeroStanding>) : HomeContent
+    data class Mine(val pools: List<LanePool>, val meta: RankMeta, val noneStarred: Boolean) : HomeContent
 }
 
 @Immutable
@@ -50,7 +60,7 @@ data class HomeState(
 
 class HomeViewModel(private val repository: HeroRepository, private val preferences: Preferences) : ViewModel() {
 
-    private val filter = MutableStateFlow(HomeFilter(preferences.rank, preferences.lane))
+    private val filter = MutableStateFlow(HomeFilter(preferences.rank, preferences.lane, preferences.showMine))
     private val _refreshing = MutableStateFlow(false)
     private val _updateFailed = MutableStateFlow(false)
     private var job: Job? = null
@@ -58,8 +68,8 @@ class HomeViewModel(private val repository: HeroRepository, private val preferen
     val refreshing: StateFlow<Boolean> = _refreshing
     val updateFailed: StateFlow<Boolean> = _updateFailed
 
-    val state: StateFlow<HomeState> = combine(repository.meta, filter) { meta, filter ->
-        if (meta == null) HomeState(filter) else HomeState(filter, content(meta, filter), day(meta.lastDay))
+    val state: StateFlow<HomeState> = combine(repository.meta, filter, preferences.starred) { meta, filter, starred ->
+        if (meta == null) HomeState(filter) else HomeState(filter, content(meta, filter, starred), day(meta.lastDay))
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState(filter.value))
@@ -90,8 +100,16 @@ class HomeViewModel(private val repository: HeroRepository, private val preferen
 
     fun onLane(lane: Lane?) {
         preferences.lane = lane
-        filter.update { it.copy(lane = lane) }
+        preferences.showMine = false
+        filter.update { it.copy(lane = lane, mine = false) }
     }
+
+    fun onMine() {
+        preferences.showMine = true
+        filter.update { it.copy(mine = true) }
+    }
+
+    fun onStar(heroId: Int) = preferences.toggleStar(heroId)
 
     fun onSort(sort: Sort) = filter.update { it.copy(sort = sort) }
 
@@ -118,10 +136,14 @@ class HomeViewModel(private val repository: HeroRepository, private val preferen
         }
     }
 
-    private fun content(meta: RankMeta, filter: HomeFilter): HomeContent {
+    private fun content(meta: RankMeta, filter: HomeFilter, starred: Set<Int>): HomeContent {
         val query = filter.query.trim()
         if (query.isNotEmpty()) {
             return HomeContent.Ranked(meta.standings.filter { it.hero.name.contains(query, ignoreCase = true) })
+        }
+        if (filter.mine) {
+            val pools = MyHeroes.pools(meta, starred)
+            return HomeContent.Mine(pools, meta, noneStarred = pools.all { it.heroes.isEmpty() })
         }
         val inLane = meta.standings.filter { filter.lane == null || filter.lane in it.hero.lanes }
         return when (filter.sort) {

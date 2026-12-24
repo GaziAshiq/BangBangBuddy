@@ -21,6 +21,14 @@ fun reason(standing: HeroStanding): String? {
     }
 }
 
+/** How a hero's win rate is moving; under half a point is treated as noise. */
+fun trend(momentum: Double?): String = when {
+    momentum == null -> ""
+    momentum >= 0.5 -> "Getting stronger"
+    momentum <= -0.5 -> "Getting weaker"
+    else -> "Holding steady"
+}
+
 fun lanes(hero: Hero): String = hero.lanes.joinToString(" or ") { it.officialTitle }
 
 fun playedAs(hero: Hero): String = "${hero.roles.joinToString(" and ")} for ${lanes(hero)}"

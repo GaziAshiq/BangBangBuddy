@@ -11,6 +11,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -57,8 +59,11 @@ private fun Screens(app: DraftEyeApp) {
         }
         composable<DetailRoute> { entry ->
             val heroId = entry.toRoute<DetailRoute>().heroId
+            val starred by app.preferences.starred.collectAsStateWithLifecycle()
             DetailScreen(
                 viewModel = viewModel { DetailViewModel(app.repository, app.preferences.rank, heroId) },
+                starred = heroId in starred,
+                onStar = { app.preferences.toggleStar(heroId) },
                 onBack = { nav.popBackStack() },
                 onHeroClick = { nav.navigate(DetailRoute(it)) },
             )

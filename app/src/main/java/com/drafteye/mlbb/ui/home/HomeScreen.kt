@@ -86,7 +86,7 @@ fun HomeScreen(viewModel: HomeViewModel, onHeroClick: (Int) -> Unit) {
 
     Column(Modifier.fillMaxSize().background(Palette.Night).statusBarsPadding()) {
         TopRow(state.filter, viewModel::onRank, viewModel::onQuery)
-        LaneRow(state.filter.lane, viewModel::onLane)
+        LaneRow(state.filter, viewModel::onMine, viewModel::onLane)
         PullToRefreshBox(refreshing, viewModel::onPullToRefresh, Modifier.fillMaxSize()) {
             when (val content = state.content) {
                 HomeContent.Loading -> Centered(Modifier.fillMaxSize()) { CircularProgressIndicator() }
@@ -124,9 +124,10 @@ private fun HeroGrid(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
-        full("status") { StatusRow(state.dataDay, updateFailed, filter.sort, viewModel::onSort) }
+        full("status") { StatusRow(state.dataDay, updateFailed, filter, viewModel::onSort) }
         when (content) {
             is HomeContent.Tiers -> tiers(content, filter, onHeroClick)
+            is HomeContent.Mine -> mine(content, viewModel::onStar, onHeroClick)
             is HomeContent.Ranked -> {
                 if (content.heroes.isEmpty()) {
                     full("empty") {
@@ -165,6 +166,26 @@ private fun LazyGridScope.tiers(content: HomeContent.Tiers, filter: HomeFilter, 
         ) { standing ->
             if (perRow == 1) HeroRow(standing, Sort.TIER, place = null, onHeroClick)
             else HeroTile(standing, large = tier == Tier.S, onHeroClick)
+        }
+    }
+}
+
+private fun LazyGridScope.mine(content: HomeContent.Mine, onStar: (Int) -> Unit, onHeroClick: (Int) -> Unit) {
+    if (content.noneStarred) full("intro") { MineIntro() }
+    for (pool in content.pools.filter { it.heroes.isNotEmpty() }) {
+        full("lane-${pool.lane.name}", type = "lane") { MineHeading(pool.lane.officialTitle) }
+        items(
+            pool.heroes,
+            key = { it.standing.hero.id },
+            span = { GridItemSpan(maxLineSpan) },
+            contentType = { "mine" },
+        ) { MyHeroCard(it, content.meta, onStar, onHeroClick) }
+    }
+    val open = content.pools.filter { it.suggestion != null }
+    if (open.isNotEmpty() && !content.noneStarred) full("open", type = "lane") { MineHeading("Lanes still open") }
+    for (pool in open) {
+        full("start-${pool.lane.name}", type = "suggestion") {
+            SuggestionRow(pool.suggestion!!, pool.lane, onStar, onHeroClick)
         }
     }
 }
@@ -223,12 +244,14 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, modifier: Modi
 }
 
 @Composable
-private fun LaneRow(selected: Lane?, onLane: (Lane?) -> Unit) {
+private fun LaneRow(filter: HomeFilter, onMine: () -> Unit, onLane: (Lane?) -> Unit) {
+    val selected = filter.lane
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp).selectableGroup(),
     ) {
-        LaneTab("All lanes", selected == null) { onLane(null) }
-        Lane.entries.forEach { lane -> LaneTab(lane.label, selected == lane) { onLane(lane) } }
+        LaneTab("My heroes", filter.mine, onMine)
+        LaneTab("All", !filter.mine && selected == null) { onLane(null) }
+        Lane.entries.forEach { lane -> LaneTab(lane.label, !filter.mine && selected == lane) { onLane(lane) } }
     }
 }
 
@@ -238,7 +261,7 @@ private fun LaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
         Modifier.selectable(selected, role = Role.Tab, onClick = onClick)
             .heightIn(min = 48.dp).padding(vertical = 5.dp)
             .background(if (selected) Palette.Moonlight else Palette.Night, RoundedCornerShape(19.dp))
-            .heightIn(min = 38.dp).padding(horizontal = 14.dp),
+            .heightIn(min = 38.dp).padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, style = Type.Label, color = if (selected) Palette.Night else Palette.Haze, maxLines = 1)
@@ -246,20 +269,24 @@ private fun LaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun StatusRow(dataDay: String, updateFailed: Boolean, sort: Sort, onSort: (Sort) -> Unit) {
+private fun StatusRow(dataDay: String, updateFailed: Boolean, filter: HomeFilter, onSort: (Sort) -> Unit) {
+    val mine = filter.mine && filter.query.isBlank()
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = when {
                 updateFailed -> "Could not update. Week to $dataDay"
-                sort == Sort.RISING -> "Win rate, last 3 days against last 15"
+                mine -> "Week to $dataDay. Trend: last 3 days vs last 15"
+                filter.sort == Sort.RISING -> "Win rate, last 3 days against last 15"
                 else -> "Week to $dataDay"
             },
             style = Type.Small,
             color = if (updateFailed) Palette.Down else Palette.Haze,
             modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.width(12.dp))
-        Picker(sort.label, Sort.entries, { it.label }, onSort, Type.Label, "Change order")
+        if (!mine) {
+            Spacer(Modifier.width(12.dp))
+            Picker(filter.sort.label, Sort.entries, { it.label }, onSort, Type.Label, "Change order")
+        }
     }
 }
 
