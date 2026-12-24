@@ -73,13 +73,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drafteye.mlbb.R
 import com.drafteye.mlbb.data.Hero
 import com.drafteye.mlbb.data.Lane
+import com.drafteye.mlbb.data.Language
 import com.drafteye.mlbb.data.Rank
 import com.drafteye.mlbb.data.Tier
 import com.drafteye.mlbb.ui.AppIcon
 import com.drafteye.mlbb.ui.Centered
+import com.drafteye.mlbb.ui.LanguageButton
+import com.drafteye.mlbb.ui.LocalLanguage
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.SuggestionRow
 import com.drafteye.mlbb.ui.Type
+import com.drafteye.mlbb.ui.tr
 import kotlinx.coroutines.launch
 
 /** Divides evenly into the three S portraits, the four A portraits and full-width rows. */
@@ -88,14 +92,14 @@ private val Edge = 16.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(viewModel: HomeViewModel, onHeroClick: (Int) -> Unit) {
+fun HomeScreen(viewModel: HomeViewModel, onLanguage: (Language) -> Unit, onHeroClick: (Int) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val updateFailed by viewModel.updateFailed.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onShown() }
 
     Column(Modifier.fillMaxSize().background(Palette.Night).statusBarsPadding()) {
-        TopRow(state.filter, viewModel::onRank, viewModel::onQuery)
+        TopRow(state.filter, viewModel::onRank, viewModel::onQuery, onLanguage)
         LaneRow(state.filter, viewModel::onMine, viewModel::onLane)
         PullToRefreshBox(refreshing, viewModel::onPullToRefresh, Modifier.fillMaxSize()) {
             when (val content = state.content) {
@@ -127,12 +131,16 @@ private fun HeroGrid(
     var openHero by rememberSaveable { mutableStateOf<Int?>(null) }
     val messages = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val language = LocalLanguage.current
     val removeStar: (Hero) -> Unit = { hero ->
         viewModel.onStar(hero.id)
         openHero = null
         scope.launch {
             messages.currentSnackbarData?.dismiss()
-            val result = messages.showSnackbar("Removed ${hero.name}", "Undo", duration = SnackbarDuration.Short)
+            val result = messages.showSnackbar(
+                language.say("Removed ${hero.name}", "${hero.name} সরানো হয়েছে"), language.say("Undo", "ফিরিয়ে আনো"),
+                duration = SnackbarDuration.Short,
+            )
             if (result == SnackbarResult.ActionPerformed) viewModel.onStar(hero.id)
         }
     }
@@ -142,7 +150,7 @@ private fun HeroGrid(
             state = grid,
             contentPadding = PaddingValues(
                 start = Edge, end = Edge,
-                bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                bottom = 24.dp,
             ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize(),
@@ -157,7 +165,12 @@ private fun HeroGrid(
                 is HomeContent.Ranked -> {
                     if (content.heroes.isEmpty()) {
                         full("empty") {
-                            Text("No hero called \u201c${filter.query.trim()}\u201d. Check the spelling.", style = Type.Text, color = Palette.Haze)
+                            Text(
+                                tr(
+                                    "No hero called \u201c${filter.query.trim()}\u201d. Check the spelling.",
+                                    "\u201c${filter.query.trim()}\u201d নামে কোনো hero নেই। বানান দেখে নাও।",
+                                ),
+                                style = Type.Text, color = Palette.Haze)
                         }
                     }
                     val showPlace = filter.query.isBlank()
@@ -173,7 +186,7 @@ private fun HeroGrid(
                 HomeContent.Loading -> Unit
             }
         }
-        SnackbarHost(messages, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        SnackbarHost(messages, Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -238,7 +251,7 @@ private fun LazyGridScope.mine(
         }
     }
     val open = content.pools.filter { it.suggestion != null }
-    if (open.isNotEmpty() && played.isNotEmpty()) full("open", type = "lane") { MineHeading("Lanes still open") }
+    if (open.isNotEmpty() && played.isNotEmpty()) full("open", type = "lane") { MineHeading(tr("Lanes still open", "যেসব lane খালি আছে")) }
     for (pool in open) {
         full("start-${pool.lane.name}", type = "suggestion") {
             SuggestionRow(pool.suggestion!!, pool.lane, onStar, onHeroClick)
@@ -250,7 +263,12 @@ private fun LazyGridScope.full(key: String, type: String = key, content: @Compos
     item(key, span = { GridItemSpan(maxLineSpan) }, contentType = type) { content() }
 
 @Composable
-private fun TopRow(filter: HomeFilter, onRank: (Rank) -> Unit, onQuery: (String) -> Unit) {
+private fun TopRow(
+    filter: HomeFilter,
+    onRank: (Rank) -> Unit,
+    onQuery: (String) -> Unit,
+    onLanguage: (Language) -> Unit,
+) {
     var searching by rememberSaveable { mutableStateOf(false) }
     val close = { searching = false; onQuery("") }
     BackHandler(enabled = searching, onBack = close)
@@ -260,7 +278,7 @@ private fun TopRow(filter: HomeFilter, onRank: (Rank) -> Unit, onQuery: (String)
     ) {
         if (searching) {
             SearchField(onQuery, Modifier.weight(1f))
-            IconButton(close) { AppIcon(R.drawable.ic_close, "Close search") }
+            IconButton(close) { AppIcon(R.drawable.ic_close, tr("Close search", "খোঁজা বন্ধ করো")) }
         } else {
             Picker(
                 label = filter.rank.label,
@@ -268,10 +286,11 @@ private fun TopRow(filter: HomeFilter, onRank: (Rank) -> Unit, onQuery: (String)
                 name = { it.label },
                 onPick = onRank,
                 style = Type.Title,
-                action = "Change rank",
+                action = tr("Change rank", "Rank বদলাও"),
             )
             Spacer(Modifier.weight(1f))
-            IconButton({ searching = true }) { AppIcon(R.drawable.ic_search, "Search heroes") }
+            LanguageButton(onLanguage)
+            IconButton({ searching = true }) { AppIcon(R.drawable.ic_search, tr("Search heroes", "Hero খোঁজো")) }
         }
     }
 }
@@ -294,7 +313,7 @@ private fun SearchField(onQuery: (String) -> Unit, modifier: Modifier) {
         modifier = modifier.focusRequester(focus),
         decorationBox = { field ->
             Box(contentAlignment = Alignment.CenterStart) {
-                if (text.isEmpty()) Text("Hero name", style = Type.Title, color = Palette.Haze)
+                if (text.isEmpty()) Text(tr("Hero name", "Hero-র নাম"), style = Type.Title, color = Palette.Haze)
                 field()
             }
         },
@@ -332,10 +351,10 @@ private fun StatusRow(dataDay: String, updateFailed: Boolean, filter: HomeFilter
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = when {
-                updateFailed -> "Could not update. Week to $dataDay"
-                mine -> "Week to $dataDay. Trend: this week vs the month"
-                filter.sort == Sort.RISING -> "Win rate, this week against the last 30 days"
-                else -> "Week to $dataDay"
+                updateFailed -> tr("Could not update. Week to $dataDay", "Update হয়নি। $dataDay পর্যন্ত 7 দিনের data")
+                mine -> tr("Week to $dataDay. Trend: this week vs the month", "$dataDay পর্যন্ত 7 দিন। Trend: এই সপ্তাহ বনাম পুরো মাস")
+                filter.sort == Sort.RISING -> tr("Win rate, this week against the last 30 days", "Win rate: এই সপ্তাহ বনাম গত 30 দিন")
+                else -> tr("Week to $dataDay", "$dataDay পর্যন্ত 7 দিনের data")
             },
             style = Type.Small,
             color = if (updateFailed) Palette.Down else Palette.Haze,
@@ -343,7 +362,7 @@ private fun StatusRow(dataDay: String, updateFailed: Boolean, filter: HomeFilter
         )
         if (!mine) {
             Spacer(Modifier.width(12.dp))
-            Picker(filter.sort.label, Sort.entries, { it.label }, onSort, Type.Label, "Change order")
+            Picker(filter.sort.label, Sort.entries, { it.label }, onSort, Type.Label, tr("Change order", "সাজানো বদলাও"))
         }
     }
 }
@@ -388,6 +407,6 @@ private fun TierHeading(tier: Tier) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(tier.name, style = Type.Title, color = Palette.tier(tier))
-        Text(tier.meaning, style = Type.Text, color = Palette.Haze)
+        Text(tr(tier.meaning, tier.banglaMeaning), style = Type.Text, color = Palette.Haze)
     }
 }

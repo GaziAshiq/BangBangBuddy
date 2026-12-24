@@ -48,6 +48,8 @@ object Type {
     val Hero = display(60, 54, FontWeight.ExtraBold)
     val Title = display(34, 36, FontWeight.ExtraBold)
     val Section = display(26, 30, FontWeight.Bold)
+    /** Bangla borrows its spaces from this font, and the condensed ones are too narrow to part the words. */
+    val SectionBangla = body(21, 30, FontWeight.Bold)
     val Name = display(21, 23, FontWeight.Bold)
     val Figure = display(23, 25, FontWeight.Bold)
     val FigureLarge = display(38, 40, FontWeight.ExtraBold)

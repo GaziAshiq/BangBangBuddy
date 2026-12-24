@@ -27,13 +27,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.drafteye.mlbb.data.Hero
+import com.drafteye.mlbb.data.Language
 import com.drafteye.mlbb.data.Rank
 import com.drafteye.mlbb.data.WindowWin
+import com.drafteye.mlbb.ui.LocalLanguage
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Type
 import com.drafteye.mlbb.ui.difficulty
 import com.drafteye.mlbb.ui.percent
 import com.drafteye.mlbb.ui.popularity
+import com.drafteye.mlbb.ui.sectionStyle
+import com.drafteye.mlbb.ui.tr
 import com.drafteye.mlbb.ui.trend
 import java.util.Locale
 import kotlin.math.abs
@@ -41,29 +45,38 @@ import kotlin.math.abs
 internal fun LazyListScope.statsPage(state: DetailState) {
     val standing = state.standing
     item("rates") {
-        Section("Week to ${state.dataDay}") {
-            RateLine("Win rate", percent(standing.rates.win), "50% is even")
-            RateLine("Pick rate", "%.2f%%".format(Locale.ENGLISH, standing.rates.pick), popularity(standing.rates.pick))
-            RateLine("Ban rate", percent(standing.rates.ban), "Share of games")
+        Section(tr("Week to ${state.dataDay}", "${state.dataDay} পর্যন্ত 7 দিন")) {
+            RateLine("Win rate", percent(standing.rates.win), tr("50% is even", "50% মানে সমান সমান"))
+            RateLine("Pick rate", "%.2f%%".format(Locale.ENGLISH, standing.rates.pick), popularity(standing.rates.pick, LocalLanguage.current))
+            RateLine("Ban rate", percent(standing.rates.ban), tr("Share of games", "যত ম্যাচে ban হয়"))
         }
     }
     if (standing.history.size > 1) {
         item("form") {
-            val title = trend(standing.momentum).ifEmpty { "Win rate lately" }
-            Section(title, "Average win rate over the last month and shorter periods, all ending ${state.dataDay}.") {
+            val title = trend(standing.momentum, LocalLanguage.current).ifEmpty { tr("Win rate lately", "ইদানীং win rate") }
+            Section(
+                title,
+                tr(
+                    "Average win rate over the last month and shorter periods, all ending ${state.dataDay}.",
+                    "গত এক মাস আর তার চেয়ে ছোট সময়ের গড় win rate, সবগুলো ${state.dataDay} পর্যন্ত।",
+                ),
+            ) {
                 HistoryChart(standing.history)
             }
         }
     }
     state.learning?.winByRank?.takeIf { it.isNotEmpty() }?.let { byRank ->
         item("ranks") {
-            Section("Win rate by rank", "Bars start at 50%.") { RankBars(byRank, state.meta.rank) }
+            Section(tr("Win rate by rank", "Rank অনুযায়ী win rate"), tr("Bars start at 50%.", "দাগগুলো 50% থেকে শুরু।")) { RankBars(byRank, state.meta.rank) }
         }
     }
     item("play") {
-        Section("How this hero plays") {
+        Section(tr("How this hero plays", "এই hero কেমন")) {
             Text(
-                "${difficulty(standing.hero.abilities.difficulty)}. Known for ${specialities(standing.hero)}.",
+                tr(
+                    "${difficulty(standing.hero.abilities.difficulty)}. Known for ${specialities(standing.hero)}.",
+                    "${difficulty(standing.hero.abilities.difficulty, Language.BANGLA)}। বিশেষত্ব: ${specialities(standing.hero).replace(" and ", " আর ")}।",
+                ),
                 style = Type.Text, color = Palette.Moonlight,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
@@ -87,7 +100,7 @@ private fun specialities(hero: Hero): String =
 @Composable
 internal fun Section(title: String, note: String? = null, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 28.dp)) {
-        Text(title, style = Type.Section, color = Palette.Moonlight, modifier = Modifier.semantics { heading() })
+        Text(title, style = sectionStyle, color = Palette.Moonlight, modifier = Modifier.semantics { heading() })
         if (note != null) Text(note, style = Type.Small, color = Palette.Haze)
         Box(Modifier.height(10.dp))
         content()
@@ -137,7 +150,7 @@ private fun HistoryChart(history: List<WindowWin>) {
         }
         Row {
             history.forEach {
-                Text("${it.days} days", Modifier.weight(1f), Palette.Haze, style = Type.Small, textAlign = TextAlign.Center)
+                Text(tr("${it.days} days", "${it.days} দিন"), Modifier.weight(1f), Palette.Haze, style = Type.Small, textAlign = TextAlign.Center)
             }
         }
     }

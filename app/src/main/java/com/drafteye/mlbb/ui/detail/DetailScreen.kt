@@ -52,14 +52,16 @@ import coil3.compose.AsyncImage
 import com.drafteye.mlbb.R
 import com.drafteye.mlbb.data.Hero
 import com.drafteye.mlbb.ui.AppIcon
+import com.drafteye.mlbb.ui.LocalLanguage
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Type
 import com.drafteye.mlbb.ui.climbing
 import com.drafteye.mlbb.ui.playedAs
+import com.drafteye.mlbb.ui.tr
 import com.drafteye.mlbb.ui.verdict
 import kotlinx.coroutines.launch
 
-private enum class Page(val label: String) { STATS("Stats"), MATCHUPS("Matchups"), SKILLS("Skills") }
+private enum class Page(val label: String) { STATS("Stats"), MATCHUPS("Matchups"), BUILD("Build"), SKILLS("Skills") }
 
 private val ArtScrim = Brush.verticalGradient(
     0f to Palette.Night.copy(alpha = 0.55f), 0.25f to Color.Transparent,
@@ -79,6 +81,7 @@ fun DetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var page by rememberSaveable { mutableStateOf(Page.STATS) }
     val list = rememberLazyListState()
+    val language = LocalLanguage.current
     val scope = rememberCoroutineScope()
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val barPx = with(LocalDensity.current) { (statusBar + BarHeight).roundToPx() }
@@ -96,6 +99,7 @@ fun DetailScreen(
             val onPage: (Page) -> Unit = { next ->
                 val keepPinned = pinned
                 page = next
+                if (next == Page.BUILD) viewModel.onBuildShown()
                 if (keepPinned) scope.launch { list.scrollToItem(TABS_INDEX, -barPx) }
             }
             LazyColumn(
@@ -109,8 +113,8 @@ fun DetailScreen(
                 item("verdict") {
                     Text(
                         listOfNotNull(
-                            verdict(shown.standing, shown.meta.rank),
-                            shown.learning?.let { climbing(shown.standing.rates.win, shown.meta.rank, it.winByRank) },
+                            verdict(shown.standing, shown.meta.rank, language),
+                            shown.learning?.let { climbing(shown.standing.rates.win, shown.meta.rank, it.winByRank, language) },
                         ).joinToString(" "),
                         style = Type.Text,
                         color = Palette.Moonlight,
@@ -120,7 +124,8 @@ fun DetailScreen(
                 item("tabs") { Tabs(page, onPage) }
                 when (page) {
                     Page.STATS -> statsPage(shown)
-                    Page.MATCHUPS -> matchupsPage(shown, onStar, onHeroClick)
+                    Page.MATCHUPS -> matchupsPage(shown, language, onStar, onHeroClick)
+                    Page.BUILD -> buildPage(shown)
                     Page.SKILLS -> skillsPage(shown)
                 }
             }
@@ -142,7 +147,7 @@ fun DetailScreen(
         IconButton(
             onBack,
             Modifier.statusBarsPadding().padding(4.dp).background(Palette.Night.copy(alpha = 0.6f), CircleShape),
-        ) { AppIcon(R.drawable.ic_back, "Back") }
+        ) { AppIcon(R.drawable.ic_back, tr("Back", "ফিরে যাও")) }
         if (shown != null) {
             val name = shown.standing.hero.name
             IconButton(
@@ -150,8 +155,8 @@ fun DetailScreen(
                 Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp)
                     .background(Palette.Night.copy(alpha = 0.6f), CircleShape),
             ) {
-                if (starred) AppIcon(R.drawable.ic_star, "Remove $name from My heroes", Palette.Sunrise)
-                else AppIcon(R.drawable.ic_star_outline, "Add $name to My heroes")
+                if (starred) AppIcon(R.drawable.ic_star, tr("Remove $name from My heroes", "$name-কে My heroes থেকে সরাও"), Palette.Sunrise)
+                else AppIcon(R.drawable.ic_star_outline, tr("Add $name to My heroes", "$name-কে My heroes-এ যোগ করো"))
             }
         }
     }
@@ -165,7 +170,7 @@ private fun Art(hero: Hero) {
         Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 20.dp, vertical = 8.dp)) {
             Text(hero.name, style = Type.Hero, color = Palette.Moonlight, modifier = Modifier.semantics { heading() })
             Text(
-                playedAs(hero),
+                playedAs(hero, LocalLanguage.current),
                 style = Type.Text,
                 color = Palette.Sunrise,
             )

@@ -27,6 +27,7 @@ class DraftEyeApp : Application(), SingletonImageLoader.Factory {
         HeroRepository(
             store = DatasetStore(filesDir.resolve("official")) { assets.open("seed/$it.json") },
             source = OfficialApi(http),
+            openText = { assets.open("text/$it.json") },
         )
     }
 

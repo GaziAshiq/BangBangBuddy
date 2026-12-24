@@ -29,6 +29,7 @@ import coil3.compose.AsyncImage
 import com.drafteye.mlbb.data.HeroStanding
 import com.drafteye.mlbb.data.Lane
 import com.drafteye.mlbb.ui.Change
+import com.drafteye.mlbb.ui.LocalLanguage
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Portrait
 import com.drafteye.mlbb.ui.PortraitShape
@@ -37,6 +38,7 @@ import com.drafteye.mlbb.ui.lanes
 import com.drafteye.mlbb.ui.percent
 import com.drafteye.mlbb.ui.playedAs
 import com.drafteye.mlbb.ui.reason
+import com.drafteye.mlbb.ui.tr
 
 private val TopScrim = Brush.verticalGradient(0.4f to Color.Transparent, 1f to Palette.Night.copy(alpha = 0.96f))
 private val TileScrim = Brush.verticalGradient(0.5f to Color.Transparent, 1f to Palette.Night.copy(alpha = 0.94f))
@@ -60,12 +62,13 @@ fun TopPick(standing: HeroStanding, lane: Lane?, onClick: (Int) -> Unit) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = if (lane == null) "Best pick right now" else "Best ${lane.label} pick right now",
+                    text = if (lane == null) tr("Best pick right now", "এখন সেরা pick")
+                    else tr("Best ${lane.label} pick right now", "${lane.label}-এর জন্য এখন সেরা pick"),
                     style = Type.Label,
                     color = Palette.Sunrise,
                 )
                 Text(hero.name, style = Type.Hero, color = Palette.Moonlight, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(reason(standing) ?: playedAs(hero), style = Type.Text, color = Palette.Moonlight)
+                Text(reason(standing, LocalLanguage.current) ?: playedAs(hero, LocalLanguage.current), style = Type.Text, color = Palette.Moonlight)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(percent(standing.rates.win), style = Type.FigureLarge, color = Palette.Moonlight)
@@ -119,7 +122,7 @@ fun HeroRow(standing: HeroStanding, sort: Sort, place: Int?, onClick: (Int) -> U
         Column(Modifier.weight(1f)) {
             Text(hero.name, style = Type.Name, color = Palette.Moonlight, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                if (sort == Sort.RISING) "${percent(standing.rates.win)} win rate" else reason(standing) ?: lanes(hero),
+                if (sort == Sort.RISING) "${percent(standing.rates.win)} win rate" else reason(standing, LocalLanguage.current) ?: lanes(hero, LocalLanguage.current),
                 style = Type.Small,
                 color = Palette.Haze,
                 maxLines = 1,

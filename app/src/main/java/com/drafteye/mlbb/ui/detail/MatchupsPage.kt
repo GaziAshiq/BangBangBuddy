@@ -15,10 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.drafteye.mlbb.data.Ban
+import com.drafteye.mlbb.data.Language
 import com.drafteye.mlbb.data.PairEffect
 import com.drafteye.mlbb.data.RankMeta
 import com.drafteye.mlbb.ui.Change
 import com.drafteye.mlbb.ui.InsteadRow
+import com.drafteye.mlbb.ui.LocalLanguage
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Portrait
 import com.drafteye.mlbb.ui.PortraitShape
@@ -27,32 +29,52 @@ import com.drafteye.mlbb.ui.Type
 import com.drafteye.mlbb.ui.adviceUnless
 import com.drafteye.mlbb.ui.oftenBanned
 import com.drafteye.mlbb.ui.popularity
+import com.drafteye.mlbb.ui.tr
 
-internal fun LazyListScope.matchupsPage(state: DetailState, onStar: (Int) -> Unit, onHeroClick: (Int) -> Unit) {
+internal fun LazyListScope.matchupsPage(
+    state: DetailState,
+    language: Language,
+    onStar: (Int) -> Unit,
+    onHeroClick: (Int) -> Unit,
+) {
     val name = state.standing.hero.name
     val guide = state.learning?.guide
     val together = state.learning?.together
     val worst = state.standing.pairs.worst.filter { it.change < 0 }
     val best = state.standing.pairs.best.filter { it.change > 0 }
+    val facing = language.say(
+        "Change in $name\u2019s win rate, in points, when facing them.",
+        "এদের বিরুদ্ধে খেললে $name-এর win rate কত point বদলায়।",
+    )
     if (state.bans.isNotEmpty()) {
         item("bans") {
-            Section("Best bans", "Enemies who hurt $name and are picked often enough to matter.") {
+            Section(
+                language.say("Best bans", "সেরা ban"),
+                language.say(
+                    "Enemies who hurt $name and are picked often enough to matter.",
+                    "যারা $name-কে ভোগায় আর যাদের প্রায়ই pick হয়।",
+                ),
+            ) {
                 Column { state.bans.forEach { BanRow(it, onHeroClick) } }
             }
         }
     }
     pairSection(
-        "weak", "Avoid against", "Change in $name\u2019s win rate, in points, when facing them.",
+        "weak", language.say("Avoid against", "এদের এড়িয়ে চলো"), facing,
         guide?.let { adviceUnless(best, it.weak, state.meta) }, worst, state.meta, onHeroClick,
     )
     item("instead") { PickInstead(state, onStar, onHeroClick) }
     pairSection(
-        "strong", "Pick into", "Change in $name\u2019s win rate, in points, when facing them.",
+        "strong", language.say("Pick into", "এদের বিরুদ্ধে pick করো"), facing,
         guide?.let { adviceUnless(worst, it.strong, state.meta) }, best, state.meta, onHeroClick,
     )
     if (guide != null && together != null) {
         pairSection(
-            "partners", "Play with", "Change in $name\u2019s win rate, in points, on the same team.",
+            "partners", language.say("Play with", "এদের সাথে খেলো"),
+            language.say(
+                "Change in $name\u2019s win rate, in points, on the same team.",
+                "এরা একই টিমে থাকলে $name-এর win rate কত point বদলায়।",
+            ),
             adviceUnless(together.worst.filter { it.change < 0 }, guide.partners, state.meta),
             together.best.filter { it.change > 0 }, state.meta, onHeroClick,
         )
@@ -71,9 +93,12 @@ private fun BanRow(ban: Ban, onHeroClick: (Int) -> Unit) {
         Portrait(enemy.hero, 48.dp)
         Column(Modifier.weight(1f)) {
             Text(enemy.hero.name, style = Type.Name, color = Palette.Moonlight)
-            Text("Picks: ${popularity(enemy.rates.pick).lowercase()}", style = Type.Small, color = Palette.Haze)
+            Text(tr(
+                    "Picks: ${popularity(enemy.rates.pick).lowercase()}",
+                    "Pick: ${popularity(enemy.rates.pick, Language.BANGLA)}",
+                ), style = Type.Small, color = Palette.Haze)
         }
-        oftenBanned(enemy)?.let { Text(it, style = Type.Label, color = Palette.Haze) }
+        oftenBanned(enemy, LocalLanguage.current)?.let { Text(it, style = Type.Label, color = Palette.Haze) }
     }
 }
 
@@ -84,14 +109,15 @@ private fun PickInstead(state: DetailState, onStar: (Int) -> Unit, onHeroClick: 
     val hero = state.standing.hero
     val lane = hero.lanes.first().label
     Section(
-        "Pick instead",
-        if (plan.backup != null) "From your starred $lane heroes." else "You have no other $lane hero starred. One to learn:",
+        tr("Pick instead", "বদলে pick করো"),
+        if (plan.backup != null) tr("From your starred $lane heroes.", "তোমার star দেওয়া $lane hero-দের থেকে।")
+        else tr("You have no other $lane hero starred. One to learn:", "তোমার আর কোনো $lane hero star দেওয়া নেই। একজন শিখে নাও:"),
     ) {
         Column {
-            plan.backup?.let { InsteadRow(it, "If ${hero.name} is banned", null, onHeroClick) }
+            plan.backup?.let { InsteadRow(it, tr("If ${hero.name} is banned", "${hero.name} ban হলে"), null, onHeroClick) }
             plan.answers.forEach { answer ->
                 val threat = state.meta[answer.threatId]?.hero ?: return@forEach
-                InsteadRow(answer.pick, "Against ${threat.name}", answer.change, onHeroClick)
+                InsteadRow(answer.pick, tr("Against ${threat.name}", "${threat.name}-এর বিরুদ্ধে"), answer.change, onHeroClick)
             }
             plan.suggestion?.let { SuggestionRow(it, null, onStar, onHeroClick) }
         }
@@ -111,7 +137,7 @@ private fun LazyListScope.pairSection(
         Section(title, note) {
             Column {
                 pairs.forEach { PairRow(it, meta, onHeroClick) }
-                if (pairs.isEmpty()) Text("No clear result this week.", style = Type.Text, color = Palette.Haze)
+                if (pairs.isEmpty()) Text(tr("No clear result this week.", "এই সপ্তাহে স্পষ্ট কিছু নেই।"), style = Type.Text, color = Palette.Haze)
                 if (!advice.isNullOrBlank()) {
                     Text(advice, style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 10.dp))
                 }

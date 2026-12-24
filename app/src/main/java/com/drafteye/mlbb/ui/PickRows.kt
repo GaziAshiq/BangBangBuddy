@@ -48,12 +48,12 @@ fun SuggestionRow(standing: HeroStanding, lane: Lane?, onStar: (Int) -> Unit, on
         Portrait(hero, 52.dp)
         Column(Modifier.weight(1f)) {
             Text(hero.name, style = Type.Name, color = Palette.Moonlight, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val effort = difficulty(hero.abilities.difficulty)
-            Text(if (lane == null) effort else "${lane.label}. $effort", style = Type.Small, color = Palette.Haze)
+            val effort = difficulty(hero.abilities.difficulty, LocalLanguage.current)
+            Text(if (lane == null) effort else "${lane.label}: $effort", style = Type.Small, color = Palette.Haze)
         }
         Text(percent(standing.rates.win), style = Type.Figure, color = Palette.Moonlight)
         IconButton({ onStar(hero.id) }) {
-            AppIcon(R.drawable.ic_star_outline, "Add ${hero.name} to My heroes", Palette.Sunrise)
+            AppIcon(R.drawable.ic_star_outline, tr("Add ${hero.name} to My heroes", "${hero.name}-কে My heroes-এ যোগ করো"), Palette.Sunrise)
         }
     }
 }

@@ -36,13 +36,17 @@ import com.drafteye.mlbb.data.Skill
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Type
 import com.drafteye.mlbb.ui.skillText
+import com.drafteye.mlbb.ui.tr
 
 internal fun LazyListScope.skillsPage(state: DetailState) {
     val learning = state.learning ?: return
     val forms = learning.guide.forms
     forms.forEachIndexed { index, skills ->
         item("skills-$index") {
-            Section(if (forms.size == 1) "Skills" else "Skills, form ${index + 1}", "Tap a skill to read it.") {
+            Section(
+                if (forms.size == 1) "Skills" else tr("Skills, form ${index + 1}", "Skills, রূপ ${index + 1}"),
+                tr("Tap a skill to read it.", "পড়তে skill-এ tap করো। Skill-এর লেখা এখনো English-এ।"),
+            ) {
                 SkillReader(skills)
             }
         }

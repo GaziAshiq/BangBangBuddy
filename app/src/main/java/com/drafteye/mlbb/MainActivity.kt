@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -19,10 +20,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.drafteye.mlbb.ui.DraftEyeTheme
+import com.drafteye.mlbb.ui.LocalLanguage
+import com.drafteye.mlbb.ui.MainTabs
 import com.drafteye.mlbb.ui.detail.DetailScreen
 import com.drafteye.mlbb.ui.detail.DetailViewModel
 import com.drafteye.mlbb.ui.home.HomeScreen
 import com.drafteye.mlbb.ui.home.HomeViewModel
+import com.drafteye.mlbb.ui.items.ItemsScreen
 import kotlinx.serialization.Serializable
 
 class MainActivity : ComponentActivity() {
@@ -33,7 +37,10 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         val app = application as DraftEyeApp
-        setContent { DraftEyeTheme { Screens(app) } }
+        setContent {
+            val language by app.preferences.language.collectAsStateWithLifecycle()
+            CompositionLocalProvider(LocalLanguage provides language) { DraftEyeTheme { Screens(app) } }
+        }
     }
 }
 
@@ -52,9 +59,16 @@ private fun Screens(app: DraftEyeApp) {
         popExitTransition = { slideOutHorizontally { it / 6 } + fadeOut() },
     ) {
         composable<HomeRoute> {
-            HomeScreen(
-                viewModel = viewModel { HomeViewModel(app.repository, app.preferences) },
-                onHeroClick = { nav.navigate(DetailRoute(it)) { launchSingleTop = true } },
+            val home = viewModel { HomeViewModel(app.repository, app.preferences) }
+            MainTabs(
+                heroes = {
+                    HomeScreen(
+                        viewModel = home,
+                        onLanguage = app.preferences::setLanguage,
+                        onHeroClick = { nav.navigate(DetailRoute(it)) { launchSingleTop = true } },
+                    )
+                },
+                items = { ItemsScreen(app.repository::armory, app.preferences::setLanguage) },
             )
         }
         composable<DetailRoute> { entry ->
