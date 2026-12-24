@@ -1,0 +1,975 @@
+[
+ {
+  "id": "gold",
+  "topic": "START",
+  "title": {
+   "en": "Gold and minions",
+   "bn": "Gold আর minion"
+  },
+  "summary": {
+   "en": "Steady gold wins more games than risky kills.",
+   "bn": "ঝুঁকির kill-এর চেয়ে নিয়মিত gold বেশি ম্যাচ জেতায়।"
+  },
+  "parts": [
+   {
+    "title": {
+     "en": "Where gold comes from",
+     "bn": "Gold কোথা থেকে আসে"
+    },
+    "points": [
+     {
+      "en": "Minions, jungle creeps, turrets, Turtle, Lord and kills all give gold. **Minions never stop coming**, so they are the gold you can count on.",
+      "bn": "Minion, jungle creep, turret, Turtle, Lord আর kill, সবকিছু থেকেই gold আসে। **Minion আসা কখনো থামে না**, তাই এটাই সবচেয়ে ভরসার gold।"
+     },
+     {
+      "en": "Stay close when enemy minions die. If you are far away, you **lose their gold and EXP**.",
+      "bn": "Enemy minion মরার সময় কাছে থাকো। দূরে থাকলে তাদের **gold আর EXP হারাবে**।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Clear, then move",
+     "bn": "আগে clear, তারপর move"
+    },
+    "points": [
+     {
+      "en": "Clear your wave **before** you leave the lane. Your minions then push while you help someone else.",
+      "bn": "Lane ছাড়ার **আগে** নিজের wave clear করো। তখন তুমি অন্যকে help করার সময়ও তোমার minion push করতে থাকবে।"
+     },
+     {
+      "en": "If you leave first, enemy minions hit your turret and you lose gold too.",
+      "bn": "আগে চলে গেলে enemy minion তোমার turret মারবে, আর তুমি gold-ও হারাবে।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "When you are behind",
+     "bn": "যখন পিছিয়ে আছ"
+    },
+    "points": [
+     {
+      "en": "Do not look for a fight to catch up. Take **safe waves near your turret** until you have your next item.",
+      "bn": "পিছিয়ে পড়লে fight খুঁজো না। পরের item না হওয়া পর্যন্ত **নিজের turret-এর কাছের নিরাপদ wave** নাও।"
+     },
+     {
+      "en": "Dying costs you twice: the enemy gets gold, and you miss the waves that come while you wait.",
+      "bn": "মরলে দুই দিকে ক্ষতি: enemy gold পায়, আর respawn-এর সময় যে wave আসে সেগুলোও তুমি হারাও।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "Before you leave your lane, clear the wave first, every time.",
+   "bn": "প্রতিবার lane ছাড়ার আগে wave clear করো।"
+  },
+  "link": "ITEMS"
+ },
+ {
+  "id": "map",
+  "topic": "START",
+  "title": {
+   "en": "Reading the map",
+   "bn": "Map পড়া"
+  },
+  "summary": {
+   "en": "The minimap warns you before the enemy arrives.",
+   "bn": "Enemy আসার আগেই minimap তোমাকে সাবধান করে।"
+  },
+  "parts": [
+   {
+    "title": {
+     "en": "Look often",
+     "bn": "বারবার দেখো"
+    },
+    "points": [
+     {
+      "en": "Look at the minimap **after every wave** and before you walk forward.",
+      "bn": "**প্রতিটা wave-এর পর** আর সামনে এগোনোর আগে minimap দেখো।"
+     },
+     {
+      "en": "Count the enemies you can see. The ones you **cannot see** may be coming for you.",
+      "bn": "কয়জন enemy দেখা যাচ্ছে গোনো। যাদের **দেখা যাচ্ছে না**, তারা হয়তো তোমার দিকেই আসছে।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Bushes",
+     "bn": "Bush"
+    },
+    "points": [
+     {
+      "en": "Enemies in a bush are hidden until someone on your team goes in or reveals them.",
+      "bn": "Bush-এর ভিতরের enemy দেখা যায় না, যতক্ষণ না তোমার team-এর কেউ ভিতরে ঢোকে বা reveal করে।"
+     },
+     {
+      "en": "If you are squishy, **do not check a bush alone**. Use a skill on it, or let your tank go first.",
+      "bn": "তুমি squishy হলে **একা bush check কোরো না**। আগে skill মেরে দেখো, অথবা tank-কে আগে যেতে দাও।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "What missing enemies mean",
+     "bn": "Enemy না দেখা গেলে কী বুঝবে"
+    },
+    "points": [
+     {
+      "en": "Three or more missing near an objective: they are probably **setting up a fight**. Go with your team.",
+      "bn": "Objective-এর কাছে তিন বা তার বেশি enemy নেই মানে তারা সম্ভবত **fight-এর প্রস্তুতি** নিচ্ছে। Team-এর সাথে যাও।"
+     },
+     {
+      "en": "Many enemies showing on the far side: your side is safe, so **push a turret or take their creeps**.",
+      "bn": "অনেক enemy ম্যাপের অন্য পাশে দেখা গেলে তোমার পাশ নিরাপদ, তাই **turret push করো বা তাদের creep নাও**।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "Look at the minimap after every wave you clear.",
+   "bn": "প্রতিটা wave clear করার পর একবার minimap দেখো।"
+  }
+ },
+ {
+  "id": "roam",
+  "topic": "LANE",
+  "title": {
+   "en": "Roam: lead the team",
+   "bn": "Roam: team-কে পথ দেখাও"
+  },
+  "summary": {
+   "en": "You make the map safe and start the right fights.",
+   "bn": "তুমি map নিরাপদ রাখো আর সঠিক fight শুরু করো।"
+  },
+  "lane": "ROAM",
+  "moments": [
+   {
+    "time": "0:00",
+    "text": {
+     "en": "Buy Roam boots and choose the Blessing now. After 2:00 you cannot add one.",
+     "bn": "Roam boots কেনো আর এখনই Blessing বেছে নাও। 2:00-এর পর আর Blessing লাগানো যায় না।"
+    }
+   },
+   {
+    "time": "1:40",
+    "text": {
+     "en": "Move to the Turtle area and check the bushes.",
+     "bn": "Turtle-এর জায়গায় যাও আর bush check করো।"
+    }
+   },
+   {
+    "time": "8:00",
+    "text": {
+     "en": "Stay close to your strongest teammate. Lord fights decide the match.",
+     "bn": "Team-এর সবচেয়ে strong player-এর কাছে থাকো। Lord fight ম্যাচের ফল ঠিক করে।"
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": {
+     "en": "Your gold is different",
+     "bn": "তোমার gold আলাদা"
+    },
+    "points": [
+     {
+      "en": "With Roam boots, standing near a teammate **does not take their minion gold**. You get your own 35% on top.",
+      "bn": "Roam boots থাকলে টিমমেটের কাছে দাঁড়ালে তার **minion-এর gold কমে না**। তুমি আলাদাভাবে 35% পাও।"
+     },
+     {
+      "en": "This works only while you have the **lowest gold** among your team's roamers, so do not farm alone. In the first 5 minutes, minions you take alone give you half.",
+      "bn": "Team-এ যাদের Roam boots আছে, তাদের মধ্যে তোমার **gold সবচেয়ে কম** থাকলেই এটা কাজ করে, তাই একা farm কোরো না। প্রথম 5 মিনিটে একা minion নিলে অর্ধেক gold পাবে।"
+     },
+     {
+      "en": "Revealing hidden enemies also gives you gold. At 1000 Roam gold, your boots' **Blessing unlocks**.",
+      "bn": "লুকানো enemy-কে reveal করলেও gold পাও। Roam থেকে 1000 gold জমলে boots-এর **Blessing unlock হয়**।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Move with a reason",
+     "bn": "কারণ নিয়ে move করো"
+    },
+    "points": [
+     {
+      "en": "Do not stay in one lane. Go where a **kill, a turret or an objective** is likely next.",
+      "bn": "এক lane-এ বসে থেকো না। যেখানে **kill, turret বা objective** হতে পারে, সেখানে যাও।"
+     },
+     {
+      "en": "Check the bushes **before** your marksman or mage walks past them.",
+      "bn": "Marksman বা mage যাওয়ার **আগেই** bush check করো।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Start or protect",
+     "bn": "Fight শুরু, নাকি protect"
+    },
+    "points": [
+     {
+      "en": "Before you go in, check that your damage dealers are **close enough to follow**.",
+      "bn": "ভিতরে ঢোকার আগে দেখো, তোমার damage dealer-রা **সাথে আসার মতো কাছে আছে** কি না।"
+     },
+     {
+      "en": "If the enemy has assassins, **save your stun or knockback** for when they jump on your marksman.",
+      "bn": "Enemy-র assassin থাকলে তোমার **stun বা knockback বাঁচিয়ে রাখো**, সে marksman-এর উপর ঝাঁপ দিলে ব্যবহার করবে।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "Be at the Turtle area 20 seconds before it spawns, and check the bushes.",
+   "bn": "Turtle আসার 20 সেকেন্ড আগে সেখানে পৌঁছাও, আর bush check করো।"
+  },
+  "link": "LANE"
+ },
+ {
+  "id": "gold-lane",
+  "topic": "LANE",
+  "title": {
+   "en": "Gold lane: stay alive, get rich",
+   "bn": "Gold lane: বেঁচে থাকো, gold বানাও"
+  },
+  "summary": {
+   "en": "You are weak early and decide the fights later.",
+   "bn": "শুরুতে তুমি দুর্বল, পরে fight-এর ফল ঠিক করো তুমি।"
+  },
+  "lane": "GOLD",
+  "moments": [
+   {
+    "time": "0:00",
+    "text": {
+     "en": "Farm near your turret and learn how the enemy plays.",
+     "bn": "Turret-এর কাছে farm করো, আর enemy কীভাবে খেলে বোঝার চেষ্টা করো।"
+    }
+   },
+   {
+    "time": "2:00",
+    "text": {
+     "en": "The first Turtle is usually on the other side. Keep farming unless the fight is close.",
+     "bn": "প্রথম Turtle সাধারণত অন্য পাশে আসে। Fight কাছে না হলে farm চালিয়ে যাও।"
+    }
+   },
+   {
+    "time": "8:00",
+    "text": {
+     "en": "Join your team for the Lord, and stay behind your tank.",
+     "bn": "Lord-এর জন্য team-এর সাথে যোগ দাও, tank-এর পিছনে থাকো।"
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": {
+     "en": "Farm safely",
+     "bn": "নিরাপদে farm"
+    },
+    "points": [
+     {
+      "en": "Get every minion you safely can. **Missing one wave** is better than dying for it.",
+      "bn": "নিরাপদে যত minion পারো নাও। Wave-এর জন্য মরার চেয়ে **একটা wave ছেড়ে দেওয়া** ভালো।"
+     },
+     {
+      "en": "If you cannot see the enemy Jungler or Roamer, stay **close to your turret**.",
+      "bn": "Enemy Jungler বা Roamer-কে দেখা না গেলে নিজের **turret-এর কাছে থাকো**।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Trade well",
+     "bn": "ঠিকভাবে trade করো"
+    },
+    "points": [
+     {
+      "en": "Hit the enemy marksman when they **step up to take a minion**. They must choose between the minion and hitting back.",
+      "bn": "Enemy marksman **minion নিতে এগোলে** তাকে মারো। তাকে তখন minion আর তোমার মধ্যে একটা বেছে নিতে হবে।"
+     },
+     {
+      "en": "Keep your dash to **escape**, not to chase.",
+      "bn": "Dash রাখো **পালানোর জন্য**, তাড়া করার জন্য নয়।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "In team fights",
+     "bn": "Team fight-এ"
+    },
+    "points": [
+     {
+      "en": "Attack the **closest enemy you can hit safely**. Do not walk past their tank to reach the mage.",
+      "bn": "**সবচেয়ে কাছের যাকে নিরাপদে মারা যায়**, তাকে মারো। Mage-কে ধরতে গিয়ে তাদের tank পার হয়ে যেয়ো না।"
+     },
+     {
+      "en": "Enter **after** the enemy has used their big crowd control.",
+      "bn": "Enemy তাদের বড় crowd control ব্যবহার করার **পরে** fight-এ ঢোকো।"
+     },
+     {
+      "en": "Late in the match, never walk alone. Your death can cost the Lord.",
+      "bn": "ম্যাচের শেষ দিকে কখনো একা হাঁটবে না। তুমি মরলে Lord হারাতে হতে পারে।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "Finish the first 5 minutes without dying.",
+   "bn": "প্রথম 5 মিনিট একবারও না মরে শেষ করো।"
+  },
+  "link": "LANE"
+ },
+ {
+  "id": "exp-lane",
+  "topic": "LANE",
+  "title": {
+   "en": "Exp lane: win your side",
+   "bn": "Exp lane: নিজের পাশ জেতো"
+  },
+  "summary": {
+   "en": "Reach the level lead, then use it at the Turtle.",
+   "bn": "Level-এ এগিয়ে যাও, তারপর Turtle-এ সেটা কাজে লাগাও।"
+  },
+  "lane": "EXP",
+  "moments": [
+   {
+    "time": "0:00",
+    "text": {
+     "en": "Take every wave and watch the enemy's main skill.",
+     "bn": "প্রতিটা wave নাও, আর enemy-র মূল skill খেয়াল করো।"
+    }
+   },
+   {
+    "time": "2:00",
+    "text": {
+     "en": "First Turtle, next to your lane. Be there with a cleared wave.",
+     "bn": "প্রথম Turtle, তোমার lane-এর পাশে। Wave clear করে সেখানে যাও।"
+    }
+   },
+   {
+    "time": "8:00",
+    "text": {
+     "en": "Push a side lane before the Lord fight, then join it.",
+     "bn": "Lord fight-এর আগে side lane push করো, তারপর fight-এ যোগ দাও।"
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": {
+     "en": "The early lane",
+     "bn": "শুরুর lane"
+    },
+    "points": [
+     {
+      "en": "Levels matter more than kills here. **Do not miss waves**, because each one is EXP.",
+      "bn": "এখানে kill-এর চেয়ে level বেশি জরুরি। **Wave miss কোরো না**, কারণ প্রতিটা wave মানে EXP।"
+     },
+     {
+      "en": "Fight when the enemy's **main skill is on cooldown**, not when both of you are ready.",
+      "bn": "Enemy-র **মূল skill cooldown-এ থাকলে** fight করো, দুইজনই ready থাকলে নয়।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "The Turtle is next to you",
+     "bn": "Turtle তোমার পাশেই"
+    },
+    "points": [
+     {
+      "en": "The first Turtle comes on **your side**. Clear your wave first, then you can arrive before the enemy.",
+      "bn": "প্রথম Turtle **তোমার পাশেই** আসে। আগে wave clear করো, তাহলে enemy-র আগে পৌঁছাতে পারবে।"
+     },
+     {
+      "en": "If your lane is losing, ask for help **before** the Turtle, not during the fight.",
+      "bn": "Lane-এ হারতে থাকলে Turtle-এর **আগেই** help চাও, fight-এর মাঝে নয়।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Your job in team fights",
+     "bn": "Team fight-এ তোমার কাজ"
+    },
+    "points": [
+     {
+      "en": "A tanky fighter stands in front with the tank. A diving fighter waits, then attacks the **mage or marksman from the side**.",
+      "bn": "Tanky fighter সামনে tank-এর সাথে থাকে। Dive করা fighter অপেক্ষা করে, তারপর **পাশ থেকে mage বা marksman-কে** ধরে।"
+     },
+     {
+      "en": "When nothing is happening, **push a side lane**. If two enemies come to stop you, your team has more players elsewhere.",
+      "bn": "কিছু না ঘটলে **side lane push করো**। তোমাকে থামাতে দুইজন enemy এলে অন্য জায়গায় তোমার team-এ লোক বেশি থাকবে।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "Clear your wave just before 2:00, then walk to the Turtle.",
+   "bn": "2:00-এর ঠিক আগে wave clear করো, তারপর Turtle-এ যাও।"
+  },
+  "link": "LANE"
+ },
+ {
+  "id": "jungle",
+  "topic": "LANE",
+  "title": {
+   "en": "Jungle: control the match",
+   "bn": "Jungle: ম্যাচ নিয়ন্ত্রণ করো"
+  },
+  "summary": {
+   "en": "Farm fast, help the right lane, and secure the objectives.",
+   "bn": "দ্রুত farm করো, সঠিক lane-এ help করো, objective নিশ্চিত করো।"
+  },
+  "lane": "JUNGLE",
+  "moments": [
+   {
+    "time": "0:00",
+    "text": {
+     "en": "Clear your camps without stopping. Gank only if it is on your way.",
+     "bn": "না থেমে camp clear করো। পথে পড়লেই শুধু gank করো।"
+    }
+   },
+   {
+    "time": "2:00",
+    "text": {
+     "en": "Be at the first Turtle with Retribution ready.",
+     "bn": "Retribution ready রেখে প্রথম Turtle-এ থাকো।"
+    }
+   },
+   {
+    "time": "8:00",
+    "text": {
+     "en": "The Lord can come now. Stop any camp that keeps you far from it.",
+     "bn": "এখন Lord আসতে পারে। যে camp তোমাকে দূরে রাখে, সেটা ছেড়ে দাও।"
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": {
+     "en": "Your farm",
+     "bn": "তোমার farm"
+    },
+    "points": [
+     {
+      "en": "Retribution gives you **60% more from creeps**. Live on creeps early, because you cannot share your teammates' minion gold for the first 5 minutes.",
+      "bn": "Retribution থাকলে **creep থেকে 60% বেশি** পাও। শুরুতে creep-ই তোমার ভরসা, কারণ প্রথম 5 মিনিট টিমমেটদের minion-এর gold-এ ভাগ পাও না।"
+     },
+     {
+      "en": "Always know your **next camp**. Walking with no target is lost gold.",
+      "bn": "**পরের camp** কোনটা, সবসময় জেনে রাখো। উদ্দেশ্য ছাড়া হাঁটা মানে gold হারানো।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "When to gank",
+     "bn": "কখন gank করবে"
+    },
+    "points": [
+     {
+      "en": "Gank a lane where the enemy is **far from their turret** and your teammate can stun or slow.",
+      "bn": "যে lane-এ enemy **নিজের turret থেকে দূরে** আর তোমার টিমমেট stun বা slow করতে পারে, সেখানে gank করো।"
+     },
+     {
+      "en": "If a gank will not work, leave quickly. **Time wasted** at a lane can cost you a camp.",
+      "bn": "Gank কাজ না করলে দ্রুত চলে যাও। Lane-এ **অকারণে সময় নষ্ট** করলে একটা camp হারাতে পারো।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Turtle and Lord",
+     "bn": "Turtle আর Lord"
+    },
+    "points": [
+     {
+      "en": "Keep Retribution for the **last hit**. Do not use it on a camp just before an objective.",
+      "bn": "**শেষ আঘাতের জন্য** Retribution রেখে দাও। Objective-এর ঠিক আগে camp-এ ব্যবহার কোরো না।"
+     },
+     {
+      "en": "If the enemy Jungler is dead, that is the **best time to start** the Turtle or Lord.",
+      "bn": "Enemy Jungler মরে গেলে সেটাই Turtle বা Lord **শুরু করার সেরা সময়**।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "Have Retribution ready every time a Turtle or Lord fight starts.",
+   "bn": "প্রতিটা Turtle বা Lord fight শুরুর সময় Retribution ready রাখো।"
+  },
+  "link": "LANE"
+ },
+ {
+  "id": "mid-lane",
+  "topic": "LANE",
+  "title": {
+   "en": "Mid lane: clear and help",
+   "bn": "Mid lane: clear করে help করো"
+  },
+  "summary": {
+   "en": "Clear fast, then make the side lanes stronger.",
+   "bn": "দ্রুত clear করো, তারপর side lane-কে শক্তিশালী করো।"
+  },
+  "lane": "MID",
+  "moments": [
+   {
+    "time": "0:00",
+    "text": {
+     "en": "Clear the wave, then look at both side lanes.",
+     "bn": "Wave clear করো, তারপর দুই পাশের lane দেখো।"
+    }
+   },
+   {
+    "time": "1:40",
+    "text": {
+     "en": "Clear once more and walk to the Turtle with your Roamer.",
+     "bn": "আরেকবার clear করে Roamer-এর সাথে Turtle-এর দিকে যাও।"
+    }
+   },
+   {
+    "time": "8:00",
+    "text": {
+     "en": "Clear waves from a distance, and never check a bush first.",
+     "bn": "দূর থেকে wave clear করো, আর কখনো সবার আগে bush check কোরো না।"
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": {
+     "en": "Clear first",
+     "bn": "আগে clear"
+    },
+    "points": [
+     {
+      "en": "Use your skills on the **whole wave**, then leave at once. The mid lane is short, so you can reach any lane.",
+      "bn": "**পুরো wave-এ** skill মারো, তারপর সাথে সাথে বের হও। Mid lane ছোট, তাই যেকোনো lane-এ যেতে পারো।"
+     },
+     {
+      "en": "If the enemy mage leaves first, **warn your team**. Follow, or push the turret.",
+      "bn": "Enemy mage আগে বের হলে **team-কে জানাও**। তার পিছনে যাও, অথবা turret push করো।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Move with your Roamer",
+     "bn": "Roamer-এর সাথে move"
+    },
+    "points": [
+     {
+      "en": "Two of you arriving together often wins a lane. Do not walk through dark bushes **alone**.",
+      "bn": "দুইজন একসাথে গেলে অনেক সময় lane জেতা যায়। অন্ধকার bush দিয়ে **একা** যেয়ো না।"
+     },
+     {
+      "en": "Go back when the next wave comes. A missed gank **and** a missed wave is a double loss.",
+      "bn": "পরের wave এলে ফিরে যাও। Gank **আর** wave দুটোই miss হলে দ্বিগুণ ক্ষতি।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "In team fights",
+     "bn": "Team fight-এ"
+    },
+    "points": [
+     {
+      "en": "Stay behind your tank and throw skills at **enemies standing together**.",
+      "bn": "Tank-এর পিছনে থাকো, আর **একসাথে দাঁড়ানো enemy-দের** উপর skill মারো।"
+     },
+     {
+      "en": "If your skill can stun or slow, keep it until an enemy **jumps in**.",
+      "bn": "তোমার skill stun বা slow করতে পারলে, enemy **ঝাঁপ না দেওয়া পর্যন্ত** রেখে দাও।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "After each cleared wave, decide: help a lane, or stay for the next one.",
+   "bn": "প্রতিটা wave clear করে ঠিক করো: কোনো lane-এ help করবে, নাকি পরের wave-এর জন্য থাকবে।"
+  },
+  "link": "LANE"
+ },
+ {
+  "id": "turtle",
+  "topic": "OBJECTIVE",
+  "title": {
+   "en": "Turtle: the early prize",
+   "bn": "Turtle: শুরুর পুরস্কার"
+  },
+  "summary": {
+   "en": "Gold, EXP and a shield for your whole team.",
+   "bn": "পুরো team-এর জন্য gold, EXP আর shield।"
+  },
+  "moments": [
+   {
+    "time": "1:40",
+    "text": {
+     "en": "Clear your wave and start walking.",
+     "bn": "Wave clear করে রওনা দাও।"
+    }
+   },
+   {
+    "time": "2:00",
+    "text": {
+     "en": "The first Turtle spawns on the Exp lane side.",
+     "bn": "প্রথম Turtle আসে Exp lane-এর পাশে।"
+    }
+   },
+   {
+    "time": "+2:00",
+    "text": {
+     "en": "After a Turtle dies, the next one comes about 2 minutes later.",
+     "bn": "একটা Turtle মরার প্রায় 2 মিনিট পর পরেরটা আসে।"
+    }
+   },
+   {
+    "time": "8:00",
+    "text": {
+     "en": "Turtles end and the Lord takes over.",
+     "bn": "Turtle শেষ, এবার Lord-এর পালা।"
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": {
+     "en": "Go when",
+     "bn": "কখন যাবে"
+    },
+    "points": [
+     {
+      "en": "Your Jungler is **alive with Retribution ready**, and your nearby lanes have cleared their waves.",
+      "bn": "তোমার Jungler **বেঁচে আছে আর Retribution ready**, আর কাছের lane-গুলো wave clear করেছে।"
+     },
+     {
+      "en": "The enemy Jungler is dead or seen **on the far side**.",
+      "bn": "Enemy Jungler মরে গেছে, অথবা **ম্যাপের অন্য পাশে** দেখা গেছে।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Leave it when",
+     "bn": "কখন ছেড়ে দেবে"
+    },
+    "points": [
+     {
+      "en": "Two or more of your team are dead, or your Jungler is low on HP. **One Turtle is not worth three deaths.**",
+      "bn": "তোমার team-এর দুই বা তার বেশি জন মৃত, অথবা Jungler-এর HP কম। **একটা Turtle-এর জন্য তিনজন মরা ঠিক নয়।**"
+     },
+     {
+      "en": "Take something else instead: **a turret, a wave or enemy creeps** on the other side.",
+      "bn": "বদলে অন্য কিছু নাও: অন্য পাশের **turret, wave বা enemy creep**।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Win the fight first",
+     "bn": "আগে fight জেতো"
+    },
+    "points": [
+     {
+      "en": "If the enemy is near, **fight them first**. Hitting the Turtle while they hit you loses both.",
+      "bn": "Enemy কাছে থাকলে **আগে তাদের সাথে fight করো**। তারা তোমাকে মারছে আর তুমি Turtle মারছ, এতে দুটোই হারাবে।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "Before each Turtle, check whether your Jungler is alive and ready.",
+   "bn": "প্রতিটা Turtle-এর আগে দেখো তোমার Jungler বেঁচে আছে আর ready কি না।"
+  }
+ },
+ {
+  "id": "lord",
+  "topic": "OBJECTIVE",
+  "title": {
+   "en": "Lord: end the match",
+   "bn": "Lord: ম্যাচ শেষ করো"
+  },
+  "summary": {
+   "en": "The Lord walks down a lane and breaks turrets for you.",
+   "bn": "Lord একটা lane ধরে এগিয়ে তোমার হয়ে turret ভাঙে।"
+  },
+  "moments": [
+   {
+    "time": "8:00",
+    "text": {
+     "en": "The first Lord can spawn. It comes later if a Turtle died after 6:00.",
+     "bn": "প্রথম Lord আসতে পারে। 6:00-এর পর Turtle মরলে Lord আরও পরে আসে।"
+    }
+   },
+   {
+    "time": "+3:00",
+    "text": {
+     "en": "After the Lord dies, the next one comes about 3 minutes later.",
+     "bn": "Lord মরার প্রায় 3 মিনিট পর পরেরটা আসে।"
+    }
+   },
+   {
+    "time": "18:00",
+    "text": {
+     "en": "The Lord becomes much stronger. One lost fight can now end the match.",
+     "bn": "Lord অনেক শক্তিশালী হয়ে যায়। এখন একটা fight হারলেই ম্যাচ শেষ হতে পারে।"
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": {
+     "en": "Before you start it",
+     "bn": "শুরু করার আগে"
+    },
+    "points": [
+     {
+      "en": "**Push the side lanes** first. The enemy must then choose between their turrets and the Lord.",
+      "bn": "আগে **side lane push করো**। Enemy-কে তখন turret আর Lord-এর মধ্যে একটা বেছে নিতে হবে।"
+     },
+     {
+      "en": "The best time is right after you **kill two or more enemies**, or their Jungler.",
+      "bn": "সেরা সময় হলো **দুই বা তার বেশি enemy** অথবা তাদের Jungler-কে মারার ঠিক পরে।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Do not start it when",
+     "bn": "কখন শুরু করবে না"
+    },
+    "points": [
+     {
+      "en": "All five enemies are alive and you **cannot see them**. They may be waiting to steal it.",
+      "bn": "পাঁচজন enemy-ই বেঁচে আছে আর তাদের **দেখা যাচ্ছে না**। তারা হয়তো steal করার জন্য অপেক্ষা করছে।"
+     },
+     {
+      "en": "Your marksman or Jungler is dead.",
+      "bn": "তোমার marksman বা Jungler মৃত।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "After you get it",
+     "bn": "Lord পাওয়ার পর"
+    },
+    "points": [
+     {
+      "en": "Do not fight at once. **Heal, buy items**, then push together with the Lord.",
+      "bn": "সাথে সাথে fight কোরো না। **HP ভরো, item কেনো**, তারপর Lord-এর সাথে একসাথে push করো।"
+     },
+     {
+      "en": "Let the Lord **take the turret's hits**. Walk behind him, not in front.",
+      "bn": "Turret-এর আঘাত **Lord-কে নিতে দাও**। তার পিছনে হাঁটো, সামনে নয়।"
+     },
+     {
+      "en": "If the base is open and enemies are dead, **hit the base**, not the last hero.",
+      "bn": "Base খোলা আর enemy মৃত থাকলে **base মারো**, শেষ hero-কে নয়।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "Push at least one side lane before your team starts the Lord.",
+   "bn": "Team Lord শুরু করার আগে অন্তত একটা side lane push করো।"
+  }
+ },
+ {
+  "id": "who-to-hit",
+  "topic": "FIGHT",
+  "title": {
+   "en": "Who to hit",
+   "bn": "কাকে মারবে"
+  },
+  "summary": {
+   "en": "The right target is the one you can reach and survive.",
+   "bn": "সঠিক target সে-ই, যাকে মেরে তুমি বেঁচে ফিরতে পারবে।"
+  },
+  "parts": [
+   {
+    "title": {
+     "en": "Choose by your role",
+     "bn": "Role অনুযায়ী target"
+    },
+    "points": [
+     {
+      "en": "**Marksman and mage:** the closest enemy you can hit safely.",
+      "bn": "**Marksman আর mage:** সবচেয়ে কাছের যাকে নিরাপদে মারা যায়।"
+     },
+     {
+      "en": "**Assassin:** the enemy marksman or mage, but only after their escape or crowd control is used.",
+      "bn": "**Assassin:** enemy marksman বা mage, তবে তাদের পালানোর skill বা crowd control শেষ হওয়ার পরে।"
+     },
+     {
+      "en": "**Tank and support:** hold the enemy who is attacking your marksman.",
+      "bn": "**Tank আর support:** যে enemy তোমার marksman-কে মারছে, তাকে আটকাও।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Kill one at a time",
+     "bn": "একজন একজন করে"
+    },
+    "points": [
+     {
+      "en": "Five players on one target win faster than five separate fights. **Follow your tank's stun.**",
+      "bn": "পাঁচজন আলাদা লড়ার চেয়ে সবাই একজনকে মারলে দ্রুত জেতা যায়। **Tank যাকে stun করে, তাকেই মারো।**"
+     },
+     {
+      "en": "Do not chase a low-HP enemy away from the fight. Your team is then **four against four, or worse**.",
+      "bn": "কম HP-র enemy-কে তাড়া করে fight থেকে দূরে যেয়ো না। তখন তোমার team-এ **একজন কম থাকে**।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "In each team fight, hit the same target your teammates are hitting.",
+   "bn": "প্রতিটা team fight-এ টিমমেটরা যাকে মারছে, তাকেই মারো।"
+  },
+  "link": "COUNTER"
+ },
+ {
+  "id": "where-to-stand",
+  "topic": "FIGHT",
+  "title": {
+   "en": "Where to stand",
+   "bn": "কোথায় দাঁড়াবে"
+  },
+  "summary": {
+   "en": "Good position keeps you alive longer than good items.",
+   "bn": "ভালো item-এর চেয়ে ভালো position তোমাকে বেশি বাঁচায়।"
+  },
+  "parts": [
+   {
+    "title": {
+     "en": "Front, back and side",
+     "bn": "সামনে, পিছনে আর পাশে"
+    },
+    "points": [
+     {
+      "en": "**Front:** tank and tanky fighter. They see the enemy first.",
+      "bn": "**সামনে:** tank আর tanky fighter। তারা আগে enemy-কে দেখে।"
+     },
+     {
+      "en": "**Back:** marksman, mage and healer, close enough to hit but behind the front.",
+      "bn": "**পিছনে:** marksman, mage আর healer। সামনের জনদের পিছনে, তবে আঘাত করার মতো কাছে।"
+     },
+     {
+      "en": "**Side:** assassin and diving fighter, hidden until the fight starts.",
+      "bn": "**পাশে:** assassin আর dive করা fighter, fight শুরু না হওয়া পর্যন্ত লুকিয়ে।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Do not stand together",
+     "bn": "একসাথে জড়ো হয়ো না"
+    },
+    "points": [
+     {
+      "en": "One area stun can catch your whole team. **Leave some space** between you and your teammates.",
+      "bn": "একটা area stun পুরো team-কে ধরতে পারে। টিমমেটদের থেকে **একটু ফাঁকা রেখে** দাঁড়াও।"
+     },
+     {
+      "en": "Against pulls and grabs, keep a **minion or your tank** between you and that enemy when their skill can be blocked.",
+      "bn": "Pull বা টেনে নেওয়া skill যদি আটকানো যায়, তাহলে সেই enemy আর তোমার মাঝে **minion বা tank** রাখো।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Know when to leave",
+     "bn": "কখন সরে যাবে"
+    },
+    "points": [
+     {
+      "en": "If your tank and one more teammate are dead, **leave**. Losing one fight is better than losing the whole team.",
+      "bn": "তোমার tank আর আরেকজন টিমমেট মরে গেলে **সরে যাও**। একটা fight হারা পুরো team মরার চেয়ে ভালো।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "Before each fight, check that your tank is in front of you, or that you are in front if you are the tank.",
+   "bn": "প্রতিটা fight-এর আগে দেখো tank তোমার সামনে আছে কি না। তুমি tank হলে নিজে সামনে থাকো।"
+  }
+ },
+ {
+  "id": "draft",
+  "topic": "DRAFT",
+  "title": {
+   "en": "Ban and pick",
+   "bn": "Ban আর pick"
+  },
+  "summary": {
+   "en": "A clear plan beats five favourite heroes.",
+   "bn": "পাঁচটা প্রিয় hero-র চেয়ে একটা পরিষ্কার plan ভালো।"
+  },
+  "parts": [
+   {
+    "title": {
+     "en": "Ban",
+     "bn": "Ban"
+    },
+    "points": [
+     {
+      "en": "Ban a hero who **hurts the hero you will play**, or one who is very strong now and still open.",
+      "bn": "এমন hero ban করো যে **তোমার hero-র জন্য সবচেয়ে বড় সমস্যা**, অথবা যে এখন খুব strong আর এখনো খোলা আছে।"
+     },
+     {
+      "en": "Do not ban a hero your teammate wants to play. Look at what they **show before the bans**.",
+      "bn": "টিমমেট যে hero খেলতে চায়, তাকে ban কোরো না। তারা **ban-এর আগে কাকে দেখাচ্ছে**, খেয়াল করো।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Pick",
+     "bn": "Pick"
+    },
+    "points": [
+     {
+      "en": "**Picking early:** choose a hero who is safe in most matches. The enemy can answer you.",
+      "bn": "**আগে pick করলে:** এমন hero নাও যে বেশিরভাগ ম্যাচে নিরাপদ। Enemy এরপর তোমার counter নিতে পারবে।"
+     },
+     {
+      "en": "**Picking late:** choose a hero who is good against the enemies you can already see.",
+      "bn": "**পরে pick করলে:** যেসব enemy দেখা যাচ্ছে, তাদের বিরুদ্ধে ভালো এমন hero নাও।"
+     },
+     {
+      "en": "A hero you know well is better than a strong hero you have **never practised**.",
+      "bn": "**কখনো practice করোনি** এমন strong hero-র চেয়ে ভালো জানা hero বেশি কাজের।"
+     }
+    ]
+   },
+   {
+    "title": {
+     "en": "Check the team",
+     "bn": "Team মিলিয়ে দেখো"
+    },
+    "points": [
+     {
+      "en": "You need someone to **stand in front**, some **crowd control**, and both **physical and magic damage**.",
+      "bn": "দরকার **সামনে দাঁড়ানোর** একজন, কিছু **crowd control**, আর **physical আর magic damage** দুটোই।"
+     },
+     {
+      "en": "If all your damage is one type, the enemy needs only **one kind of defense item**.",
+      "bn": "সবার damage এক ধরনের হলে enemy-র **এক ধরনের defense item** কিনলেই চলে।"
+     }
+    ]
+   }
+  ],
+  "practice": {
+   "en": "Before the draft, know two heroes for your lane, in case one is banned.",
+   "bn": "Draft-এর আগে নিজের lane-এর দুইটা hero ঠিক রাখো, একটা ban হলে অন্যটা নেবে।"
+  },
+  "link": "MINE"
+ }
+]

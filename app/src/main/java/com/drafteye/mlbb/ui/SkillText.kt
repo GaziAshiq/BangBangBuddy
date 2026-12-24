@@ -23,7 +23,7 @@ private val keywords = Regex(
         """|((?i:\b(?:stun(?:s|ned|ning)?|slow(?:s|ed|ing)?|airborne|immobiliz(?:e|es|ed|ing)|suppress(?:es|ed|ing)?""" +
         """|silenc(?:e|es|ed|ing)|taunt(?:s|ed|ing)?|fr(?:eeze|eezes|eezing|ozen)|knock(?:s|ed|ing)? ?back|crowd control|CC|Control Immunity)\b))""" +
         """|((?i:\b(?:shield(?:s|ed|ing)?|heal(?:s|ed|ing)?|HP Regen|recover(?:s|ed|ing)?)\b)|HP ফিরে)""" +
-        """|(\d+(?:\.\d+)?(?:%|s\b| সেকেন্ড[\u0980-\u09FF]*))""",
+        """|(\d+(?:\.\d+)?(?:%|s\b| (?:second|minute)s?\b| (?:সেকেন্ড|মিনিট)[\u0980-\u09FF]*))""",
 )
 
 /** Which button to press, what holds an enemy, and what keeps someone alive. */
@@ -67,4 +67,11 @@ fun skillText(source: String): AnnotatedString = buildAnnotatedString {
         if (hex.isNotEmpty()) open.addLast(readable(hex)) else open.removeLastOrNull()
     }
     emit(source.substring(position))
+}
+
+/** Lesson text: `**words**` are bold, and [Keyword]s keep the colours they have in skills. */
+fun lessonText(source: String): AnnotatedString = buildAnnotatedString {
+    source.split("**").forEachIndexed { index, part ->
+        if (index % 2 == 0) append(skillText(part)) else withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(skillText(part)) }
+    }
 }
