@@ -1,6 +1,25 @@
-# DraftEye
+# BangBangBuddy
 
-An Android app for Mobile Legends: Bang Bang that shows which heroes are strong now and helps you learn them.
+A free Android app that helps you choose, build and learn heroes in Mobile Legends: Bang Bang, in English or in Bangla mixed with the game's own English words.
+
+> **Unofficial fan project.** BangBangBuddy is not made, endorsed or supported by Moonton. Mobile Legends: Bang Bang and its heroes, items, names, text and pictures belong to Moonton. The app is free, has no ads and earns no money.
+
+| My heroes | Build | Counter items | Learn, in Bangla |
+|---|---|---|---|
+| ![My heroes with the best bans](docs/my-heroes.png) | ![Floryn's most used items](docs/build.png) | ![Items against five enemies](docs/counter.png) | ![Lessons in Bangla](docs/learn.png) |
+
+## Install
+
+You need Android 8 or newer. There is no iPhone version.
+
+1. On your phone, open **Releases** on this page and download the newest `.apk` file.
+2. Open the file. If Android asks, allow installs from your browser or file app.
+3. Tap **Install**. Play Protect may warn you because the app is not from the Play Store.
+4. Open the app **with the internet on**. The first start downloads the hero data; after that it also works offline.
+
+To update, install the newer APK over the old one. Your stars stay.
+
+## What it does
 
 - **Heroes:** the best pick for your rank and lane, then every hero from S to D tier. Sort by win, pick or ban rate, or by who is rising. Search by name.
 - **My heroes:** star heroes on their page to see your best bans for the lane you are playing, then each hero's trend, threats and which of your other heroes to pick instead. A swap is only shown when it clearly helps. Lanes you have not covered get a suggestion.
@@ -21,11 +40,17 @@ Needs JDK 17 or newer and Android SDK 36.
 ./gradlew :app:installRelease
 ```
 
-Judge speed on the release build; debug builds of Compose apps are much slower. Release is signed with the debug key, for personal installs only.
+Judge speed on the release build; debug builds of Compose apps are much slower. Release builds use your debug key unless `keystore.properties` exists, so an APK you build cannot update one from Releases.
+
+Many tests check this project's text and rules against the official data, which is not in this repository. They are skipped until you download it once into `official-data`, which git ignores:
+
+```
+UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun
+```
 
 ## Where things are
 
-| Path in `app/src/main/java/com/drafteye/mlbb` | What it does |
+| Path in `app/src/main/java/io/github/gaziashiq/buddy` | What it does |
 |---|---|
 | `data/Dataset.kt` | The official requests |
 | `data/OfficialParser.kt` | Reads replies and rejects incomplete ones |
@@ -36,8 +61,8 @@ Judge speed on the release build; debug builds of Compose apps are much slower. 
 | `ui/SkillText.kt` | The keywords highlighted in skill, combo and item text |
 | `ui/home`, `ui/counter`, `ui/items`, `ui/learn`, `ui/detail` | The screens |
 | `ui/Say.kt` | `tr("English", "Bangla")` picks the text for the chosen language |
-| `assets/text/official-bn.json` | Bangla for official item, spell and talent text, keyed by the exact English line. A line changed by a patch shows in English until it is added here; `GearTest` lists what is missing |
-| `assets/text/heroes-bn.json` | The same for skills, combos, tips and hero introductions |
+| `assets/text/bangla-items.json` | Bangla for official item, spell and talent text, stored under a hash of the English line (`BanglaText.key`). A line changed by a patch shows in English until it is added here; `GearTest` lists what is missing |
+| `assets/text/bangla-heroes.json` | The same for skills, combos, tips and hero introductions |
 | `assets/text/counters.json` | Each hero's traits as letters, and which items answer them. `data/Counters.kt` explains the letters. Add new heroes here; `CountersTest` lists what is missing |
 | `assets/text/lessons.json` | The lessons in both languages. `**words**` are shown bold. `LessonsTest` checks the Roam and Jungle numbers against the official item text; check the Turtle and Lord times by hand after a big patch |
 | `assets/text/item-advice.json` | The app's own item tips in both languages |
@@ -46,13 +71,16 @@ Judge speed on the release build; debug builds of Compose apps are much slower. 
 
 - The service is undocumented and has no published reuse licence. It can change or close.
 - It blocks busy clients with HTTP 405 for a while. The app sends one request at a time, at most every 12 hours per rank unless you pull to refresh.
-- `assets/seed` holds a snapshot, so the app opens with data offline. Update it with
-  `UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun`
+- The app ships without official data. It downloads what it needs from the service and keeps it on the phone.
 - Builds are three to four core items without boots. The app asks for one hero when their Build tab opens, because the service often fails (HTTP 500) when asked for a whole rank. Mythical Honor and Mythical Glory show the Mythic builds, labelled as such (`Rank.buildRank`).
 - Android backs up only the player's own choices, such as stars and practised lessons (`res/xml/backup_rules.xml`).
 - Pick rate is a hero's share of all picks, so an average hero has about 0.75%.
 - The dated rates are not daily values. Each is the average from that date to the newest day. Single weeks cannot be worked out from them, because the number of games is not given.
 - Matchup numbers are the change in the hero's own win rate. The service lists only the five best and five worst.
 - Images load from the official site and are kept on the phone after the first view.
+
+## Licence
+
+The code and the app's own advice are under the [MIT licence](LICENSE). It does not cover anything of Moonton's: the official data and pictures the app downloads, the game's names, the pictures in `docs`, or the official text behind the Bangla translations in `assets/text/bangla-*.json`.
 
 The fonts are Sofia Sans and Sofia Sans Extra Condensed, under the [Open Font License](licenses/SofiaSans-OFL.txt).
