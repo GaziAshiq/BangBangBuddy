@@ -49,6 +49,7 @@ import io.github.gaziashiq.buddy.data.Language
 import io.github.gaziashiq.buddy.data.Lesson
 import io.github.gaziashiq.buddy.data.LessonLink
 import io.github.gaziashiq.buddy.data.Preferences
+import io.github.gaziashiq.buddy.data.Updates
 import io.github.gaziashiq.buddy.data.Words
 import io.github.gaziashiq.buddy.ui.AppIcon
 import io.github.gaziashiq.buddy.ui.LanguageButton
@@ -64,7 +65,7 @@ private val RowTitle = Type.Text.copy(fontWeight = FontWeight.Bold)
 
 /** Short lessons on playing the game. [onLink] opens the part of the app a lesson points to. */
 @Composable
-fun LearnScreen(repository: HeroRepository, preferences: Preferences, onLink: (Lesson) -> Unit) {
+fun LearnScreen(repository: HeroRepository, preferences: Preferences, updates: Updates, onLink: (Lesson) -> Unit) {
     val lessons by produceState(emptyList<Lesson>()) { value = repository.lessons() }
     val lanes by preferences.laneOrder.collectAsStateWithLifecycle()
     val practised by preferences.practised.collectAsStateWithLifecycle()
@@ -113,7 +114,7 @@ fun LearnScreen(repository: HeroRepository, preferences: Preferences, onLink: (L
                         LessonRow(lesson, lesson.id in practised) { openId = lesson.id }
                     }
                 }
-                if (ordered.isNotEmpty()) item("about") { About(share) }
+                if (ordered.isNotEmpty()) item("about") { About(updates, share) }
             }
         } else key(open.id) {
             LessonPage(
@@ -233,7 +234,7 @@ private fun Practice(practice: Words, done: Boolean, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun Go(label: String, onClick: () -> Unit) = Text(
+internal fun Go(label: String, onClick: () -> Unit) = Text(
     label, style = Type.Label, color = Palette.Sunrise,
     modifier = Modifier.fillMaxWidth().clip(PortraitShape).clickable(role = Role.Button, onClick = onClick)
         .heightIn(min = 48.dp).padding(vertical = 14.dp),

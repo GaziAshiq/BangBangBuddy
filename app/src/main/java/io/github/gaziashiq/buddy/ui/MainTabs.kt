@@ -34,9 +34,10 @@ enum class MainTab(val label: String, val icon: Int) {
     LEARN("Learn", R.drawable.ic_learn),
 }
 
-/** The main screens. Each keeps its place while another is open. [learn] can open the others. */
+/** The main screens. Each keeps its place while another is open. [learn] can open the others. [notice] sits above the tabs. */
 @Composable
 fun MainTabs(
+    notice: @Composable () -> Unit,
     heroes: @Composable () -> Unit,
     counter: @Composable () -> Unit,
     items: @Composable () -> Unit,
@@ -56,6 +57,7 @@ fun MainTabs(
                 }
             }
         }
+        notice()
         Row(
             Modifier.fillMaxWidth()
                 .drawBehind { drawRect(Palette.Line, size = Size(size.width, 1.dp.toPx())) }

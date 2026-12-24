@@ -90,6 +90,24 @@ class Preferences(context: Context) {
         prefs.edit { putStringSet("practised", next) }
     }
 
+    /** The newest release seen on GitHub, and when that was checked. */
+    var latestRelease: Release?
+        get() = prefs.getString("latestVersion", null)?.let { Release(it, prefs.getString("latestUrl", null) ?: return null) }
+        set(value) = prefs.edit { putString("latestVersion", value?.version); putString("latestUrl", value?.url) }
+
+    var updateCheckedAt: Long
+        get() = prefs.getLong("updateCheckedAt", 0)
+        set(value) = prefs.edit { putLong("updateCheckedAt", value) }
+
+    /** The version whose notice the player closed. */
+    private val _closedUpdate = MutableStateFlow(prefs.getString("closedUpdate", null))
+    val closedUpdate: StateFlow<String?> = _closedUpdate.asStateFlow()
+
+    fun closeUpdate(version: String) {
+        _closedUpdate.value = version
+        prefs.edit { putString("closedUpdate", version) }
+    }
+
     private companion object {
         val DEFAULT_ORDER = listOf(Lane.ROAM, Lane.GOLD, Lane.EXP, Lane.JUNGLE, Lane.MID)
     }

@@ -26,9 +26,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.gaziashiq.buddy.data.Updates
 import io.github.gaziashiq.buddy.ui.Palette
 import io.github.gaziashiq.buddy.ui.PortraitShape
 import io.github.gaziashiq.buddy.ui.Type
+import io.github.gaziashiq.buddy.ui.download
 import io.github.gaziashiq.buddy.ui.tr
 import java.io.File
 import java.io.IOException
@@ -41,8 +44,9 @@ private const val EMAIL = "gaziashiq.dev@gmail.com"
 
 /** Sharing the app, who made it, and who did not. */
 @Composable
-internal fun About(onShare: () -> Unit) {
+internal fun About(updates: Updates, onShare: () -> Unit) {
     val context = LocalContext.current
+    val update by updates.available.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Heading(tr("Share with friends", "বন্ধুদের সাথে share করো"))
         Text(
@@ -56,6 +60,8 @@ internal fun About(onShare: () -> Unit) {
             Text(tr("Share app", "App share করো"), style = Type.Label)
         }
         Heading(tr("About", "App সম্পর্কে"))
+        Text("Version ${updates.installed}", style = Type.Text, color = Palette.Moonlight)
+        update?.let { Go(tr("Download version ${it.version}", "Version ${it.version} download করো")) { download(context, it) } }
         Text(tr("Developed by $DEVELOPER", "তৈরি করেছেন $DEVELOPER"), style = Type.Text, color = Palette.Moonlight)
         Text(
             EMAIL, style = Type.Label, color = Palette.Sunrise,

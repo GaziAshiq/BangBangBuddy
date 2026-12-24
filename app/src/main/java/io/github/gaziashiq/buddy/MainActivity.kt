@@ -13,6 +13,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -24,6 +26,7 @@ import io.github.gaziashiq.buddy.ui.BuddyTheme
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.MainTab
 import io.github.gaziashiq.buddy.ui.MainTabs
+import io.github.gaziashiq.buddy.ui.UpdateNotice
 import io.github.gaziashiq.buddy.ui.counter.CounterScreen
 import io.github.gaziashiq.buddy.ui.detail.DetailScreen
 import io.github.gaziashiq.buddy.ui.detail.DetailViewModel
@@ -31,6 +34,7 @@ import io.github.gaziashiq.buddy.ui.home.HomeScreen
 import io.github.gaziashiq.buddy.ui.home.HomeViewModel
 import io.github.gaziashiq.buddy.ui.items.ItemsScreen
 import io.github.gaziashiq.buddy.ui.learn.LearnScreen
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 class MainActivity : ComponentActivity() {
@@ -54,6 +58,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Screens(app: BuddyApp) {
     val nav = rememberNavController()
+    val scope = rememberCoroutineScope()
+    LifecycleStartEffect(Unit) {
+        val check = scope.launch { app.updates.check() }
+        onStopOrDispose { check.cancel() }
+    }
     NavHost(
         navController = nav,
         startDestination = HomeRoute,
@@ -64,7 +73,12 @@ private fun Screens(app: BuddyApp) {
     ) {
         composable<HomeRoute> {
             val home = viewModel { HomeViewModel(app.repository, app.preferences) }
+            val update by app.updates.available.collectAsStateWithLifecycle()
+            val closed by app.preferences.closedUpdate.collectAsStateWithLifecycle()
             MainTabs(
+                notice = {
+                    update?.takeIf { it.version != closed }?.let { UpdateNotice(it) { app.preferences.closeUpdate(it.version) } }
+                },
                 heroes = {
                     HomeScreen(
                         viewModel = home,
@@ -75,7 +89,7 @@ private fun Screens(app: BuddyApp) {
                 counter = { CounterScreen(app.repository, app.preferences) },
                 items = { ItemsScreen(app.repository::armory, app.preferences::setLanguage) },
                 learn = { open ->
-                    LearnScreen(app.repository, app.preferences) { lesson ->
+                    LearnScreen(app.repository, app.preferences, app.updates) { lesson ->
                         when (lesson.link) {
                             LessonLink.LANE -> { home.onLane(lesson.lane); open(MainTab.HEROES) }
                             LessonLink.MINE -> { home.onMine(); open(MainTab.HEROES) }

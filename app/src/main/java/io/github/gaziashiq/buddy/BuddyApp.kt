@@ -12,6 +12,7 @@ import io.github.gaziashiq.buddy.data.DatasetStore
 import io.github.gaziashiq.buddy.data.HeroRepository
 import io.github.gaziashiq.buddy.data.OfficialApi
 import io.github.gaziashiq.buddy.data.Preferences
+import io.github.gaziashiq.buddy.data.Updates
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -22,6 +23,10 @@ class BuddyApp : Application(), SingletonImageLoader.Factory {
     }
 
     val preferences by lazy { Preferences(this) }
+
+    val updates by lazy {
+        Updates(http, preferences, packageManager.getPackageInfo(packageName, 0).versionName.orEmpty())
+    }
 
     val repository by lazy {
         HeroRepository(
