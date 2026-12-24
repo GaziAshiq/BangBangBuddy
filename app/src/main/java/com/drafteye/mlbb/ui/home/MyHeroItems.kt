@@ -100,10 +100,15 @@ fun BestBans(
                 style = sectionStyle, color = Palette.Sunrise, modifier = Modifier.semantics { heading() },
             )
             Text(
-                if (starred == 1) tr("For your ${lane.label} hero", "তোমার ${lane.label} hero-র জন্য")
+                if (starred == 1) tr(
+                    "Ordered by how much they hurt your ${lane.label} hero and how often they are picked.",
+                    "তোমার ${lane.label} hero-কে কতটা ভোগায় আর কত বেশি pick হয়, তা দেখে সাজানো।",
+                )
                 else tr(
-                    "How many of your $starred ${lane.label} heroes they hurt",
-                    "তোমার $starred জন ${lane.label} hero-র মধ্যে কতজনকে এরা ভোগায়",
+                    "Ordered by how much they hurt your heroes and how often they are picked. " +
+                        "The number is how many of your $starred ${lane.label} heroes they hurt.",
+                    "তোমার hero-দের কতটা ভোগায় আর কত বেশি pick হয়, তা দেখে সাজানো। " +
+                        "সংখ্যাটা হলো তোমার $starred জন ${lane.label} hero-র মধ্যে কতজনকে এরা ভোগায়।",
                 ),
                 style = Type.Small, color = Palette.Haze,
             )

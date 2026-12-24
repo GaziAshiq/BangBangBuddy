@@ -29,6 +29,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -76,6 +78,8 @@ fun CounterScreen(repository: HeroRepository, preferences: Preferences) {
     val rules by produceState<Pair<Counters, Armory>?>(null) { value = repository.counters() to repository.armory() }
     var chosen by rememberSaveable { mutableStateOf(listOf<Int>()) }
     var picking by rememberSaveable { mutableStateOf(true) }
+    /** Counts the matches, so that a new one also starts with an empty search. */
+    var match by rememberSaveable { mutableIntStateOf(0) }
     val enemies = remember(meta, chosen) { chosen.mapNotNull { meta?.get(it)?.hero } }
 
     BackHandler(enabled = picking && chosen.isNotEmpty()) { picking = false }
@@ -85,23 +89,42 @@ fun CounterScreen(repository: HeroRepository, preferences: Preferences) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Counter items", style = Type.Title, color = Palette.Moonlight, modifier = Modifier.weight(1f).semantics { heading() })
+            if (chosen.isNotEmpty()) {
+                NewMatchButton {
+                    chosen = emptyList()
+                    picking = true
+                    match++
+                }
+            }
             LanguageButton(preferences::setLanguage)
         }
         EnemySlots(enemies, onRemove = { id -> chosen = chosen - id; if (chosen.isEmpty()) picking = true }, onAdd = { picking = true })
         if (picking) {
             // The most picked heroes first: they are the likeliest enemies.
             val heroes = remember(meta) { meta?.standings.orEmpty().sortedByDescending { it.rates.pick }.map { it.hero } }
-            Picker(heroes, chosen, onDone = { picking = false }) { id ->
-                if (id in chosen) chosen = chosen - id
-                else if (chosen.size < Counters.MAX_ENEMIES) {
-                    chosen = chosen + id
-                    if (chosen.size == Counters.MAX_ENEMIES) picking = false
+            key(match) {
+                Picker(heroes, chosen, onDone = { picking = false }) { id ->
+                    if (id in chosen) chosen = chosen - id
+                    else if (chosen.size < Counters.MAX_ENEMIES) {
+                        chosen = chosen + id
+                        if (chosen.size == Counters.MAX_ENEMIES) picking = false
+                    }
                 }
             }
         } else {
             rules?.let { (counters, armory) -> Results(enemies, role, counters, armory, preferences::setRole) }
         }
     }
+}
+
+@Composable
+private fun NewMatchButton(onClick: () -> Unit) {
+    Box(
+        Modifier.clip(PortraitShape)
+            .clickable(onClickLabel = tr("Remove all enemies", "সব enemy বাদ দাও"), role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp).padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(tr("New match", "নতুন match"), style = Type.Label, color = Palette.Sunrise, maxLines = 1) }
 }
 
 @Composable
