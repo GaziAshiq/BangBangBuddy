@@ -15,7 +15,7 @@ You need Android 8 or newer. There is no iPhone version.
 1. On your phone, open **Releases** on this page and download the newest `.apk` file.
 2. Open the file. If Android asks, allow installs from your browser or file app.
 3. Tap **Install**. Play Protect may warn you because the app is not from the Play Store.
-4. Open the app **with the internet on**. The first start downloads the hero data; after that it also works offline.
+4. Open the app **with the internet on**. The first start downloads the hero data. After that, everything you have opened before also works offline.
 
 To update, install the newer APK over the old one. Your stars stay.
 

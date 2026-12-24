@@ -48,6 +48,12 @@ android {
     buildFeatures { compose = true }
 }
 
+// The tests read these files, so results must not be reused when they change or are missing.
+tasks.withType<Test>().configureEach {
+    inputs.files(rootProject.fileTree("official-data")).withPropertyName("officialData")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
