@@ -19,6 +19,8 @@ You need Android 8 or newer. There is no iPhone version.
 
 To update, install the newer APK over the old one. Your stars stay.
 
+To pass the app to someone nearby, open **Learn**, tap the share button and choose Quick Share.
+
 ## What it does
 
 - **Heroes:** the best pick for your rank and lane, then every hero from S to D tier. Sort by win, pick or ban rate, or by who is rising. Search by name.
@@ -78,6 +80,10 @@ UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun
 - The dated rates are not daily values. Each is the average from that date to the newest day. Single weeks cannot be worked out from them, because the number of games is not given.
 - Matchup numbers are the change in the hero's own win rate. The service lists only the five best and five worst.
 - Images load from the official site and are kept on the phone after the first view.
+
+## Developer
+
+Developed by Gazi Ashiq, [gaziashiq.dev@gmail.com](mailto:gaziashiq.dev@gmail.com).
 
 ## Licence
 
