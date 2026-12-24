@@ -1,8 +1,11 @@
 package com.drafteye.mlbb.ui
 
+import com.drafteye.mlbb.data.Advice
 import com.drafteye.mlbb.data.Hero
 import com.drafteye.mlbb.data.HeroStanding
+import com.drafteye.mlbb.data.PairEffect
 import com.drafteye.mlbb.data.Rank
+import com.drafteye.mlbb.data.RankMeta
 import com.drafteye.mlbb.data.Tier
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -21,6 +24,10 @@ fun reason(standing: HeroStanding): String? {
         else -> null
     }
 }
+
+/** Someone else may spend their ban on this hero, so it is worth waiting to see. */
+fun oftenBanned(standing: HeroStanding): String? =
+    standing.rates.ban.takeIf { it >= 25 }?.let { "${it.roundToInt()}% banned" }
 
 /** Under half a point is treated as noise. */
 fun isMoving(momentum: Double): Boolean = abs(momentum) >= 0.5
@@ -52,6 +59,29 @@ fun verdict(standing: HeroStanding, rank: Rank): String {
         else -> "The matchup and your skill matter more than the meta here."
     }
     return "$strength $detail"
+}
+
+/** Fewer points than this between ranks is not worth a warning. */
+private const val RANK_GAP = 3.0
+
+/** Warns when a hero does clearly worse, or better, at a rank above [rank]. Null when it holds up. */
+fun climbing(win: Double, rank: Rank, winByRank: List<Pair<Rank, Double>>): String? {
+    val above = winByRank.filter { it.first > rank }
+    val lowest = above.minByOrNull { it.second } ?: return null
+    val highest = above.maxBy { it.second }
+    return when {
+        lowest.second <= win - RANK_GAP -> "Drops to ${percent(lowest.second)} in ${lowest.first.label}."
+        highest.second >= win + RANK_GAP -> "Rises to ${percent(highest.second)} in ${highest.first.label}."
+        else -> null
+    }
+}
+
+/** The official advice, or null when it names a hero for whom this week's numbers, [opposite], say the reverse. */
+fun adviceUnless(opposite: List<PairEffect>, advice: Advice, meta: RankMeta): String? = advice.text.takeIf { text ->
+    text.isNotBlank() && opposite.none { pair ->
+        val name = meta[pair.heroId]?.hero?.name
+        pair.heroId in advice.heroIds || (name != null && Regex("\\b${Regex.escape(name)}\\b").containsMatchIn(text))
+    }
 }
 
 fun popularity(pick: Double): String {

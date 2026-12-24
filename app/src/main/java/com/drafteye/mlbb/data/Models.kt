@@ -55,12 +55,12 @@ data class HeroPairs(val best: List<PairEffect>, val worst: List<PairEffect>)
 @Immutable
 data class HeroStats(val rates: Rates, val pairs: HeroPairs)
 
-/** Average [rates] over the last [days] days. */
+/** Average win rate over the last [days] days. */
 @Immutable
-data class WindowRates(val days: Int, val rates: Rates)
+data class WindowWin(val days: Int, val win: Double)
 
-/** Windows by hero id, all ending on [lastDay]. */
-class RateWindows(val lastDay: LocalDate, val byHero: Map<Int, List<WindowRates>>)
+/** Averages by hero id, longest first, all ending on [lastDay]. */
+class WinHistory(val lastDay: LocalDate, val byHero: Map<Int, List<WindowWin>>)
 
 @Immutable
 data class Skill(val name: String, val iconUrl: String, val cost: String, val description: String)

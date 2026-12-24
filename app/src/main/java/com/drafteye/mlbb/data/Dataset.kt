@@ -16,7 +16,7 @@ class Dataset private constructor(val key: String, val sourceId: String, val bod
         private const val HEROES = "2756564"
         private const val COMBOS = "2674711"
         private const val STATS_7_DAYS = "2756569"
-        private const val RATE_WINDOWS = "2687909"
+        private const val WINDOWS_30_DAYS = "2690860"
 
         private const val AGAINST = 0
         private const val TOGETHER = 1
@@ -48,8 +48,8 @@ class Dataset private constructor(val key: String, val sourceId: String, val bod
         fun synergy(rank: Rank) = pairs("synergy", rank, TOGETHER)
 
         fun windows(rank: Rank) = Dataset(
-            "windows-${rank.wire}", RATE_WINDOWS,
-            body("main_heroid", "win_rate", rank = rank, matchType = AGAINST),
+            "windows-${rank.wire}", WINDOWS_30_DAYS,
+            body("main_heroid", "win_rate.date", "win_rate.win_rate", rank = rank, matchType = AGAINST),
         )
 
         val all: List<Dataset>

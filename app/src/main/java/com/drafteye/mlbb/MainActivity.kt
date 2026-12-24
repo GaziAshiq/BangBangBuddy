@@ -61,9 +61,9 @@ private fun Screens(app: DraftEyeApp) {
             val heroId = entry.toRoute<DetailRoute>().heroId
             val starred by app.preferences.starred.collectAsStateWithLifecycle()
             DetailScreen(
-                viewModel = viewModel { DetailViewModel(app.repository, app.preferences.rank, heroId) },
+                viewModel = viewModel { DetailViewModel(app.repository, app.preferences, heroId) },
                 starred = heroId in starred,
-                onStar = { app.preferences.toggleStar(heroId) },
+                onStar = app.preferences::toggleStar,
                 onBack = { nav.popBackStack() },
                 onHeroClick = { nav.navigate(DetailRoute(it)) },
             )

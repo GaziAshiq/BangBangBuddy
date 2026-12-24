@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
@@ -77,6 +78,7 @@ import com.drafteye.mlbb.data.Tier
 import com.drafteye.mlbb.ui.AppIcon
 import com.drafteye.mlbb.ui.Centered
 import com.drafteye.mlbb.ui.Palette
+import com.drafteye.mlbb.ui.SuggestionRow
 import com.drafteye.mlbb.ui.Type
 import kotlinx.coroutines.launch
 
@@ -150,7 +152,7 @@ private fun HeroGrid(
                 is HomeContent.Tiers -> tiers(content, filter, onHeroClick)
                 is HomeContent.Mine -> mine(
                     content, openHero, { openHero = if (openHero == it) null else it },
-                    viewModel::onMoveLane, removeStar, viewModel::onStar, onHeroClick,
+                    viewModel::onBanLane, viewModel::onMoveLane, removeStar, viewModel::onStar, onHeroClick,
                 )
                 is HomeContent.Ranked -> {
                     if (content.heroes.isEmpty()) {
@@ -200,17 +202,23 @@ private fun LazyGridScope.mine(
     content: HomeContent.Mine,
     openHero: Int?,
     onToggle: (Int) -> Unit,
+    onBanLane: (Lane) -> Unit,
     onMoveLane: (Lane, Lane) -> Unit,
     onRemove: (Hero) -> Unit,
     onStar: (Int) -> Unit,
     onHeroClick: (Int) -> Unit,
 ) {
-    if (content.starred == 0) full("intro") { MineIntro() }
-    // With one hero, its own card already says this.
-    if (content.starred > 1 && content.bans.isNotEmpty()) {
-        full("bans") { BestBans(content.bans, content.starred, onHeroClick) }
-    }
     val played = content.pools.filter { it.heroes.isNotEmpty() }
+    if (played.isEmpty()) full("intro") { MineIntro() }
+    val banLane = content.banLane
+    if (banLane != null) {
+        full("bans") {
+            BestBans(
+                content.bans, banLane, played.map { it.lane },
+                starred = played.first { it.lane == banLane }.heroes.size, onBanLane, onHeroClick,
+            )
+        }
+    }
     played.forEachIndexed { index, pool ->
         item("lane-${pool.lane.name}", span = { GridItemSpan(maxLineSpan) }, contentType = "lane") {
             val above = played.getOrNull(index - 1)?.lane
@@ -230,7 +238,7 @@ private fun LazyGridScope.mine(
         }
     }
     val open = content.pools.filter { it.suggestion != null }
-    if (open.isNotEmpty() && content.starred > 0) full("open", type = "lane") { MineHeading("Lanes still open") }
+    if (open.isNotEmpty() && played.isNotEmpty()) full("open", type = "lane") { MineHeading("Lanes still open") }
     for (pool in open) {
         full("start-${pool.lane.name}", type = "suggestion") {
             SuggestionRow(pool.suggestion!!, pool.lane, onStar, onHeroClick)
@@ -251,7 +259,7 @@ private fun TopRow(filter: HomeFilter, onRank: (Rank) -> Unit, onQuery: (String)
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (searching) {
-            SearchField(filter.query, onQuery, Modifier.weight(1f))
+            SearchField(onQuery, Modifier.weight(1f))
             IconButton(close) { AppIcon(R.drawable.ic_close, "Close search") }
         } else {
             Picker(
@@ -269,13 +277,15 @@ private fun TopRow(filter: HomeFilter, onRank: (Rank) -> Unit, onQuery: (String)
 }
 
 @Composable
-private fun SearchField(query: String, onQuery: (String) -> Unit, modifier: Modifier) {
+private fun SearchField(onQuery: (String) -> Unit, modifier: Modifier) {
+    // Kept here because the filter comes back a moment later, which scrambles fast typing.
+    var text by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(Unit) { focus.requestFocus() }
     BasicTextField(
-        value = query,
-        onValueChange = onQuery,
+        value = text,
+        onValueChange = { text = it; onQuery(it) },
         singleLine = true,
         textStyle = Type.Title.copy(color = Palette.Moonlight),
         cursorBrush = SolidColor(Palette.Sunrise),
@@ -284,7 +294,7 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, modifier: Modi
         modifier = modifier.focusRequester(focus),
         decorationBox = { field ->
             Box(contentAlignment = Alignment.CenterStart) {
-                if (query.isEmpty()) Text("Hero name", style = Type.Title, color = Palette.Haze)
+                if (text.isEmpty()) Text("Hero name", style = Type.Title, color = Palette.Haze)
                 field()
             }
         },
@@ -304,11 +314,11 @@ private fun LaneRow(filter: HomeFilter, onMine: () -> Unit, onLane: (Lane?) -> U
 }
 
 @Composable
-private fun LaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun LaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.selectable(selected, role = Role.Tab, onClick = onClick)
             .heightIn(min = 48.dp).padding(vertical = 5.dp)
-            .background(if (selected) Palette.Moonlight else Palette.Night, RoundedCornerShape(19.dp))
+            .background(if (selected) Palette.Moonlight else Color.Transparent, RoundedCornerShape(19.dp))
             .heightIn(min = 38.dp).padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -323,8 +333,8 @@ private fun StatusRow(dataDay: String, updateFailed: Boolean, filter: HomeFilter
         Text(
             text = when {
                 updateFailed -> "Could not update. Week to $dataDay"
-                mine -> "Week to $dataDay. Trend: last 3 days vs last 15"
-                filter.sort == Sort.RISING -> "Win rate, last 3 days against last 15"
+                mine -> "Week to $dataDay. Trend: this week vs the month"
+                filter.sort == Sort.RISING -> "Win rate, this week against the last 30 days"
                 else -> "Week to $dataDay"
             },
             style = Type.Small,

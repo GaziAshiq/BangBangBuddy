@@ -14,31 +14,87 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.drafteye.mlbb.data.Ban
 import com.drafteye.mlbb.data.PairEffect
 import com.drafteye.mlbb.data.RankMeta
 import com.drafteye.mlbb.ui.Change
+import com.drafteye.mlbb.ui.InsteadRow
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Portrait
 import com.drafteye.mlbb.ui.PortraitShape
+import com.drafteye.mlbb.ui.SuggestionRow
 import com.drafteye.mlbb.ui.Type
+import com.drafteye.mlbb.ui.adviceUnless
+import com.drafteye.mlbb.ui.oftenBanned
+import com.drafteye.mlbb.ui.popularity
 
-internal fun LazyListScope.matchupsPage(state: DetailState, onHeroClick: (Int) -> Unit) {
+internal fun LazyListScope.matchupsPage(state: DetailState, onStar: (Int) -> Unit, onHeroClick: (Int) -> Unit) {
     val name = state.standing.hero.name
-    val learning = state.learning
-    val pairs = state.standing.pairs
+    val guide = state.learning?.guide
+    val together = state.learning?.together
+    val worst = state.standing.pairs.worst.filter { it.change < 0 }
+    val best = state.standing.pairs.best.filter { it.change > 0 }
+    if (state.bans.isNotEmpty()) {
+        item("bans") {
+            Section("Best bans", "Enemies who hurt $name and are picked often enough to matter.") {
+                Column { state.bans.forEach { BanRow(it, onHeroClick) } }
+            }
+        }
+    }
     pairSection(
         "weak", "Avoid against", "Change in $name\u2019s win rate, in points, when facing them.",
-        learning?.guide?.weak?.text, pairs.worst.filter { it.change < 0 }, state.meta, onHeroClick,
+        guide?.let { adviceUnless(best, it.weak, state.meta) }, worst, state.meta, onHeroClick,
     )
+    item("instead") { PickInstead(state, onStar, onHeroClick) }
     pairSection(
         "strong", "Pick into", "Change in $name\u2019s win rate, in points, when facing them.",
-        learning?.guide?.strong?.text, pairs.best.filter { it.change > 0 }, state.meta, onHeroClick,
+        guide?.let { adviceUnless(worst, it.strong, state.meta) }, best, state.meta, onHeroClick,
     )
-    if (learning != null) {
+    if (guide != null && together != null) {
         pairSection(
             "partners", "Play with", "Change in $name\u2019s win rate, in points, on the same team.",
-            learning.guide.partners.text, learning.teammates, state.meta, onHeroClick,
+            adviceUnless(together.worst.filter { it.change < 0 }, guide.partners, state.meta),
+            together.best.filter { it.change > 0 }, state.meta, onHeroClick,
         )
+    }
+}
+
+@Composable
+private fun BanRow(ban: Ban, onHeroClick: (Int) -> Unit) {
+    val enemy = ban.enemy
+    Row(
+        Modifier.fillMaxWidth().clip(PortraitShape).clickable { onHeroClick(enemy.hero.id) }
+            .heightIn(min = 60.dp).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Portrait(enemy.hero, 48.dp)
+        Column(Modifier.weight(1f)) {
+            Text(enemy.hero.name, style = Type.Name, color = Palette.Moonlight)
+            Text("Picks: ${popularity(enemy.rates.pick).lowercase()}", style = Type.Small, color = Palette.Haze)
+        }
+        oftenBanned(enemy)?.let { Text(it, style = Type.Label, color = Palette.Haze) }
+    }
+}
+
+/** The same advice as the card in My heroes, for any hero. */
+@Composable
+private fun PickInstead(state: DetailState, onStar: (Int) -> Unit, onHeroClick: (Int) -> Unit) {
+    val plan = state.plan
+    val hero = state.standing.hero
+    val lane = hero.lanes.first().label
+    Section(
+        "Pick instead",
+        if (plan.backup != null) "From your starred $lane heroes." else "You have no other $lane hero starred. One to learn:",
+    ) {
+        Column {
+            plan.backup?.let { InsteadRow(it, "If ${hero.name} is banned", null, onHeroClick) }
+            plan.answers.forEach { answer ->
+                val threat = state.meta[answer.threatId]?.hero ?: return@forEach
+                InsteadRow(answer.pick, "Against ${threat.name}", answer.change, onHeroClick)
+            }
+            plan.suggestion?.let { SuggestionRow(it, null, onStar, onHeroClick) }
+        }
     }
 }
 

@@ -3,6 +3,7 @@ package com.drafteye.mlbb.ui.home
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
@@ -40,8 +43,10 @@ import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Portrait
 import com.drafteye.mlbb.ui.PortraitShape
 import com.drafteye.mlbb.ui.Type
-import com.drafteye.mlbb.ui.difficulty
+import com.drafteye.mlbb.ui.InsteadRow
+import com.drafteye.mlbb.ui.SuggestionRow
 import com.drafteye.mlbb.ui.isMoving
+import com.drafteye.mlbb.ui.oftenBanned
 import com.drafteye.mlbb.ui.percent
 import com.drafteye.mlbb.ui.trend
 
@@ -71,32 +76,62 @@ fun MineHeading(text: String, modifier: Modifier = Modifier, onMoveUp: (() -> Un
     }
 }
 
+/** [starred] is how many starred heroes mainly play [lane]; [lanes] are the ones to choose from. */
 @Composable
-fun BestBans(bans: List<Ban>, starred: Int, onHeroClick: (Int) -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(CardShape).background(Palette.Raised).padding(horizontal = 16.dp, vertical = 14.dp)) {
-        Text("Best bans for you", style = Type.Section, color = Palette.Sunrise, modifier = Modifier.semantics { heading() })
-        Text("How many of your $starred heroes they hurt", style = Type.Small, color = Palette.Haze)
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            bans.forEach { ban ->
-                Column(
-                    Modifier.weight(1f).clip(PortraitShape).clickable { onHeroClick(ban.hero.id) }.padding(vertical = 4.dp)
-                        .semantics(mergeDescendants = true) {},
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Portrait(ban.hero, 56.dp)
-                        Text(ban.hurts.toString(), style = Type.FigureLarge, color = Palette.Moonlight)
-                    }
-                    Text(
-                        ban.hero.name,
-                        style = Type.Label,
-                        color = Palette.Moonlight,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-            }
+fun BestBans(
+    bans: List<Ban>,
+    lane: Lane,
+    lanes: List<Lane>,
+    starred: Int,
+    onLane: (Lane) -> Unit,
+    onHeroClick: (Int) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().clip(CardShape).background(Palette.Raised).padding(vertical = 14.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            Text(
+                "Best bans when you play ${lane.label}",
+                style = Type.Section, color = Palette.Sunrise, modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                if (starred == 1) "For your ${lane.label} hero" else "How many of your $starred ${lane.label} heroes they hurt",
+                style = Type.Small, color = Palette.Haze,
+            )
         }
+        if (lanes.size > 1) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp)
+                    .padding(top = 6.dp).selectableGroup(),
+            ) { lanes.forEach { LaneTab(it.label, it == lane) { onLane(it) } } }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            bans.forEach { ban -> BanTile(ban, showHurts = starred > 1, onHeroClick, Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+private fun BanTile(ban: Ban, showHurts: Boolean, onHeroClick: (Int) -> Unit, modifier: Modifier) {
+    val hero = ban.enemy.hero
+    Column(
+        modifier.clip(PortraitShape).clickable { onHeroClick(hero.id) }.padding(vertical = 4.dp)
+            .semantics(mergeDescendants = true) {},
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Portrait(hero, 56.dp)
+            if (showHurts) Text(ban.hurts.toString(), style = Type.FigureLarge, color = Palette.Moonlight)
+        }
+        Text(
+            hero.name,
+            style = Type.Label,
+            color = Palette.Moonlight,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        oftenBanned(ban.enemy)?.let { Text(it, style = Type.Small, color = Palette.Haze) }
     }
 }
 
@@ -240,44 +275,5 @@ private fun Threat(pair: PairEffect, meta: RankMeta, onHeroClick: (Int) -> Unit,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 4.dp),
         )
-    }
-}
-
-@Composable
-private fun InsteadRow(pick: HeroStanding, whenText: String, change: Double?, onHeroClick: (Int) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(PortraitShape).clickable { onHeroClick(pick.hero.id) }.heightIn(min = 52.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Portrait(pick.hero, 40.dp)
-        Column(Modifier.weight(1f)) {
-            Text(pick.hero.name, style = Type.Name, color = Palette.Moonlight, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(whenText, style = Type.Small, color = Palette.Haze)
-        }
-        if (change != null) Change(change, Type.Figure)
-        else Text(percent(pick.rates.win), style = Type.Figure, color = Palette.Moonlight)
-    }
-}
-
-/** [lane] is named when the row stands for an open lane. */
-@Composable
-fun SuggestionRow(standing: HeroStanding, lane: Lane?, onStar: (Int) -> Unit, onHeroClick: (Int) -> Unit) {
-    val hero = standing.hero
-    Row(
-        Modifier.fillMaxWidth().clip(PortraitShape).clickable { onHeroClick(hero.id) }.heightIn(min = 64.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Portrait(hero, 52.dp)
-        Column(Modifier.weight(1f)) {
-            Text(hero.name, style = Type.Name, color = Palette.Moonlight, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val effort = difficulty(hero.abilities.difficulty)
-            Text(if (lane == null) effort else "${lane.label}. $effort", style = Type.Small, color = Palette.Haze)
-        }
-        Text(percent(standing.rates.win), style = Type.Figure, color = Palette.Moonlight)
-        IconButton({ onStar(hero.id) }) {
-            AppIcon(R.drawable.ic_star_outline, "Add ${hero.name} to My heroes", Palette.Sunrise)
-        }
     }
 }

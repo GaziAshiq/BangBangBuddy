@@ -22,7 +22,7 @@ class MyHeroesTest {
         rank,
         read(Dataset.catalog, OfficialParser::catalog),
         read(Dataset.stats(rank), OfficialParser::stats),
-        read(Dataset.windows(rank), OfficialParser::windows),
+        read(Dataset.windows(rank), OfficialParser::winHistory),
     )
 
     private val all = meta(Rank.ALL)
@@ -104,16 +104,39 @@ class MyHeroesTest {
     }
 
     @Test
-    fun bansAreCommonEnemiesAndNeverYourOwnHeroes() {
+    fun bansFollowTheLaneBeingPlayed() {
         val legend = meta(Rank.LEGEND)
-        val starred = listOf("Edith", "Cyclops", "Chang'e", "Natan", "Hanabi", "Gloo", "Miya").map { legend.id(it) }.toSet()
-        val bans = MyHeroes.bans(legend, starred)
-        // Lolita hurts more of these heroes, but almost nobody picks her.
-        assertEquals("Karina", bans.first().hero.name)
-        assertEquals(3, bans.first().hurts)
-        assertTrue(bans.none { it.hero.name == "Lolita" })
-        assertTrue(bans.none { it.hero.id in starred })
-        assertTrue(MyHeroes.bans(legend, emptySet()).isEmpty())
+        val gold = listOf("Natan", "Hanabi", "Clint", "Lesley").map { legend.id(it) }
+        val roam = listOf("Rafaela", "Floryn", "Estes", "Minotaur").map { legend.id(it) }
+        val starred = (gold + roam).toSet()
+        val goldBans = MyHeroes.bans(legend, starred, Lane.GOLD)
+        val roamBans = MyHeroes.bans(legend, starred, Lane.ROAM)
+        assertEquals(3, goldBans.size)
+        assertTrue(goldBans != roamBans)
+        // Lolita hurts Natan most, but almost nobody picks her.
+        assertTrue(goldBans.none { it.enemy.hero.name == "Lolita" })
+        assertTrue(goldBans.none { it.enemy.hero.id in gold } && roamBans.none { it.enemy.hero.id in roam })
+        assertEquals(goldBans, MyHeroes.bans(legend, gold.toSet(), Lane.GOLD))
+        assertTrue(MyHeroes.bans(legend, starred, Lane.MID).isEmpty())
+    }
+
+    @Test
+    fun aHeroStarredForAnotherLaneCanBeBanned() {
+        val legend = meta(Rank.LEGEND)
+        val starred = legend.standings.map { it.hero.id }.toSet()
+        assertTrue(Lane.entries.any { lane -> MyHeroes.bans(legend, starred, lane).any { it.enemy.hero.id in starred } })
+    }
+
+    @Test
+    fun everyHeroPageHasBansAndAReplacement() {
+        for (rank in Rank.entries) {
+            val meta = meta(rank)
+            for (own in meta.standings) {
+                assertTrue(own.hero.name, MyHeroes.bans(meta, listOf(own)).none { it.enemy.hero.id == own.hero.id })
+                val plan = MyHeroes.plan(meta, emptySet(), own)
+                assertTrue(own.hero.name, assertPresent(plan.suggestion).hero.id != own.hero.id)
+            }
+        }
     }
 
     @Test

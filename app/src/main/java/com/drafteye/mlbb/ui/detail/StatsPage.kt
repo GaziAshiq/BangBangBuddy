@@ -28,12 +28,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.drafteye.mlbb.data.Hero
 import com.drafteye.mlbb.data.Rank
-import com.drafteye.mlbb.data.WindowRates
+import com.drafteye.mlbb.data.WindowWin
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Type
 import com.drafteye.mlbb.ui.difficulty
 import com.drafteye.mlbb.ui.percent
 import com.drafteye.mlbb.ui.popularity
+import com.drafteye.mlbb.ui.trend
 import java.util.Locale
 import kotlin.math.abs
 
@@ -46,11 +47,11 @@ internal fun LazyListScope.statsPage(state: DetailState) {
             RateLine("Ban rate", percent(standing.rates.ban), "Share of games")
         }
     }
-    val windows = listOf(15, 7, 3, 1).mapNotNull { days -> standing.windows.firstOrNull { it.days == days } }
-    if (windows.size > 1) {
+    if (standing.history.size > 1) {
         item("form") {
-            Section("Is the win rate moving?", "Average over shorter and shorter periods, all ending ${state.dataDay}.") {
-                WindowChart(windows)
+            val title = trend(standing.momentum).ifEmpty { "Win rate lately" }
+            Section(title, "Average win rate over the last month and shorter periods, all ending ${state.dataDay}.") {
+                HistoryChart(standing.history)
             }
         }
     }
@@ -108,8 +109,8 @@ private fun RateLine(label: String, value: String, note: String) {
 }
 
 @Composable
-private fun WindowChart(windows: List<WindowRates>) {
-    val wins = windows.map { it.rates.win }
+private fun HistoryChart(history: List<WindowWin>) {
+    val wins = history.map { it.win }
     val low = wins.min()
     // At least two points of range, so a tiny wobble does not look like a swing.
     val range = (wins.max() - low).coerceAtLeast(2.0)
@@ -135,11 +136,8 @@ private fun WindowChart(windows: List<WindowRates>) {
             }
         }
         Row {
-            windows.forEach {
-                Text(
-                    if (it.days == 1) "Last day" else "${it.days} days",
-                    Modifier.weight(1f), Palette.Haze, style = Type.Small, textAlign = TextAlign.Center,
-                )
+            history.forEach {
+                Text("${it.days} days", Modifier.weight(1f), Palette.Haze, style = Type.Small, textAlign = TextAlign.Center)
             }
         }
     }

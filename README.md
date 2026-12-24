@@ -3,8 +3,8 @@
 An Android app for Mobile Legends: Bang Bang that shows which heroes are strong now and helps you learn them.
 
 - **Heroes:** the best pick for your rank and lane, then every hero from S to D tier. Sort by win, pick or ban rate, or by who is rising. Search by name.
-- **My heroes:** star heroes on their page to see your best bans, then each hero's trend, threats and which of your other heroes to pick instead. A swap is only shown when it clearly helps. Lanes you have not covered get a suggestion.
-- **Hero page:** win rate over time and by rank, who to avoid, who to pick into, who to play with, skills and combos.
+- **My heroes:** star heroes on their page to see your best bans for the lane you are playing, then each hero's trend, threats and which of your other heroes to pick instead. A swap is only shown when it clearly helps. Lanes you have not covered get a suggestion.
+- **Hero page:** win rate over the last month and by rank, who to ban, who to avoid, who to pick instead, who to pick into, who to play with, skills and combos.
 
 All hero data comes from the service behind the official [hero rankings](https://www.mobilelegends.com/rank). The tiers are the app's own rating, calculated from the official rates.
 
@@ -37,7 +37,7 @@ Judge speed on the release build; debug builds of Compose apps are much slower. 
 - `assets/seed` holds a snapshot, so the app opens with data offline. Update it with
   `UPDATE_SEED=1 ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun`
 - Pick rate is a hero's share of all picks, so an average hero has about 0.75%.
-- The dated rates are not daily values. Each is the average from that date to the newest day.
+- The dated rates are not daily values. Each is the average from that date to the newest day. Single weeks cannot be worked out from them, because the number of games is not given.
 - Matchup numbers are the change in the hero's own win rate. The service lists only the five best and five worst.
 - Images load from the official site and are kept on the phone after the first view.
 

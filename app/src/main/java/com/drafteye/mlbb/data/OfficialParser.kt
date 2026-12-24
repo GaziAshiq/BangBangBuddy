@@ -20,6 +20,7 @@ class BadDataException(message: String, cause: Throwable? = null) : IOException(
 object OfficialParser {
     /** The game has over 130 heroes, so a much shorter list means a broken reply. */
     private const val MIN_HEROES = 100
+    private val WINDOWS = listOf(30, 15, 7, 3)
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -65,20 +66,27 @@ object OfficialParser {
     /**
      * Each entry is dated with the first day of a window that ends on the newest day, so the
      * n-th newest entry is the average of the last n days. It is not that single day's rate.
+     * Single days or weeks cannot be worked out from them: that needs the number of games played,
+     * which the service does not give and which changes a lot when a season starts.
      */
-    fun windows(text: String): RateWindows {
+    fun winHistory(text: String): WinHistory {
         val dtos = records<WindowsDto>(text)
         val lastDay = dtos.flatMap { it.windows }.maxOfOrNull { it.date }
             ?: throw BadDataException("No dated rates")
-        return RateWindows(
+        // Also drops the 15-day files that older versions of the app saved.
+        if (dtos.maxOf { it.windows.size } < WINDOWS.first()) throw BadDataException("Less than a month of rates")
+        return WinHistory(
             lastDay = parseDate(lastDay),
-            byHero = complete(
-                dtos.associate { dto ->
-                    dto.id to dto.windows.sortedByDescending { it.date }
-                        .mapIndexed { index, w -> WindowRates(index + 1, rates(w.win, w.pick, w.ban)) }
-                },
-            ),
+            byHero = complete(dtos.associate { dto -> dto.id to history(dto.windows.sortedByDescending { it.date }) }),
         )
+    }
+
+    private fun history(newestFirst: List<WindowDto>): List<WindowWin> {
+        val week = newestFirst.getOrNull(6)?.win
+        return WINDOWS.mapNotNull { days -> newestFirst.getOrNull(days - 1)?.let { WindowWin(days, it.win * 100) to it.win } }
+            // The service repeats the same average for the time before a new hero was out.
+            .filterNot { (window, raw) -> window.days > 7 && raw == week }
+            .map { it.first }
     }
 
     fun guides(text: String): Map<Int, Guide> = complete(
@@ -186,8 +194,6 @@ private class WindowsDto(
 private class WindowDto(
     val date: String,
     @SerialName("win_rate") val win: Double,
-    @SerialName("app_rate") val pick: Double,
-    @SerialName("ban_rate") val ban: Double,
 )
 
 @Serializable

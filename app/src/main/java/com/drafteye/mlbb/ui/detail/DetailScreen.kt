@@ -54,6 +54,7 @@ import com.drafteye.mlbb.data.Hero
 import com.drafteye.mlbb.ui.AppIcon
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Type
+import com.drafteye.mlbb.ui.climbing
 import com.drafteye.mlbb.ui.playedAs
 import com.drafteye.mlbb.ui.verdict
 import kotlinx.coroutines.launch
@@ -71,7 +72,7 @@ private const val TABS_INDEX = 2
 fun DetailScreen(
     viewModel: DetailViewModel,
     starred: Boolean,
-    onStar: () -> Unit,
+    onStar: (Int) -> Unit,
     onBack: () -> Unit,
     onHeroClick: (Int) -> Unit,
 ) {
@@ -107,7 +108,10 @@ fun DetailScreen(
                 item("art") { Art(shown.standing.hero) }
                 item("verdict") {
                     Text(
-                        verdict(shown.standing, shown.meta.rank),
+                        listOfNotNull(
+                            verdict(shown.standing, shown.meta.rank),
+                            shown.learning?.let { climbing(shown.standing.rates.win, shown.meta.rank, it.winByRank) },
+                        ).joinToString(" "),
                         style = Type.Text,
                         color = Palette.Moonlight,
                         modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp),
@@ -116,7 +120,7 @@ fun DetailScreen(
                 item("tabs") { Tabs(page, onPage) }
                 when (page) {
                     Page.STATS -> statsPage(shown)
-                    Page.MATCHUPS -> matchupsPage(shown, onHeroClick)
+                    Page.MATCHUPS -> matchupsPage(shown, onStar, onHeroClick)
                     Page.SKILLS -> skillsPage(shown)
                 }
             }
@@ -142,7 +146,7 @@ fun DetailScreen(
         if (shown != null) {
             val name = shown.standing.hero.name
             IconButton(
-                onStar,
+                { onStar(shown.standing.hero.id) },
                 Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp)
                     .background(Palette.Night.copy(alpha = 0.6f), CircleShape),
             ) {

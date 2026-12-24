@@ -56,11 +56,27 @@ class OfficialDataTest {
     /** Guards the reading of the dated series as windows: day 7 must equal the official 7-day rate. */
     @Test
     fun sevenDayWindowMatchesOfficialSevenDayRate() {
-        val stats = OfficialParser.stats(seed(Dataset.stats(Rank.MYTHIC)))
-        val windows = OfficialParser.windows(seed(Dataset.windows(Rank.MYTHIC)))
-        for ((id, own) in stats) {
-            assertEquals(own.rates.win, windows.byHero.getValue(id).first { it.days == 7 }.rates.win, 1e-6)
+        for (rank in Rank.entries) {
+            val stats = OfficialParser.stats(seed(Dataset.stats(rank)))
+            val history = OfficialParser.winHistory(seed(Dataset.windows(rank)))
+            for ((id, own) in stats) {
+                assertEquals(own.rates.win, history.byHero.getValue(id).first { it.days == 7 }.win, 1e-6)
+            }
         }
+    }
+
+    @Test
+    fun aNewHeroHasNoMadeUpHistory() {
+        val history = OfficialParser.winHistory(seed(Dataset.windows(Rank.LEGEND))).byHero
+        assertEquals("Dori", listOf(7, 3), history.getValue(134).map { it.days })
+        assertTrue((history - 134).values.all { windows -> windows.map { it.days } == listOf(30, 15, 7, 3) })
+    }
+
+    @Test
+    fun rejectsTheOldFifteenDayFile() {
+        val entries = (1..15).joinToString(",") { """{"date":"2026-12-${10 + it}","win_rate":0.5}""" }
+        val records = (1..120).joinToString(",") { """{"data":{"main_heroid":$it,"win_rate":[$entries]}}""" }
+        assertThrows(BadDataException::class.java) { OfficialParser.winHistory("""{"code":0,"data":{"records":[$records]}}""") }
     }
 
     @Test

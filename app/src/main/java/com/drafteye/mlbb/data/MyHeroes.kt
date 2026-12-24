@@ -28,9 +28,9 @@ data class LanePool(
     val suggestion: HeroStanding?,
 )
 
-/** An enemy who lowers the win rate of [hurts] starred heroes. */
+/** An enemy who lowers the win rate of [hurts] of the player's heroes. */
 @Immutable
-data class Ban(val hero: Hero, val hurts: Int)
+data class Ban(val enemy: HeroStanding, val hurts: Int)
 
 object MyHeroes {
     private const val THREATS_SHOWN = 3
@@ -55,18 +55,28 @@ object MyHeroes {
         }
     }
 
+    /** The enemies to ban when playing [lane] with the starred heroes who mainly play it. Those heroes are never banned. */
+    fun bans(meta: RankMeta, starred: Set<Int>, lane: Lane): List<Ban> =
+        bans(meta, meta.standings.filter { it.hero.id in starred && it.hero.lanes.first() == lane })
+
     /**
-     * The enemies who cost the starred heroes most: their total effect times how often they are picked,
-     * so a ban is not spent on a strong counter nobody plays. Starred heroes are left out, because you would rather play them.
+     * The enemies who cost [own] most: their total effect times how often they are picked,
+     * so a ban is not spent on a strong counter nobody plays.
      */
-    fun bans(meta: RankMeta, starred: Set<Int>): List<Ban> = meta.standings
-        .filter { it.hero.id in starred }
-        .flatMap { own -> own.pairs.worst.filter { it.change < 0 } }
-        .groupBy { it.heroId }
-        .mapNotNull { (id, losses) -> meta[id]?.takeIf { id !in starred }?.let { it to losses } }
-        .sortedBy { (enemy, losses) -> losses.sumOf { it.change } * enemy.rates.pick }
-        .map { (enemy, losses) -> Ban(enemy.hero, losses.size) }
-        .take(BANS_SHOWN)
+    fun bans(meta: RankMeta, own: List<HeroStanding>): List<Ban> {
+        val ownIds = own.map { it.hero.id }.toSet()
+        return own.flatMap { it.pairs.worst }
+            .filter { it.change < 0 && it.heroId !in ownIds }
+            .groupBy { it.heroId }
+            .mapNotNull { (id, losses) -> meta[id]?.let { it to losses } }
+            .sortedBy { (enemy, losses) -> losses.sumOf { it.change } * enemy.rates.pick }
+            .map { (enemy, losses) -> Ban(enemy, losses.size) }
+            .take(BANS_SHOWN)
+    }
+
+    /** Threats and replacements for any hero, starred or not. */
+    fun plan(meta: RankMeta, starred: Set<Int>, own: HeroStanding): MyHero =
+        myHero(own, meta.standings.filter { it.hero.id in starred }, meta, starred + own.hero.id)
 
     private fun myHero(own: HeroStanding, mine: List<HeroStanding>, meta: RankMeta, starred: Set<Int>): MyHero {
         val threats = own.pairs.worst.filter { it.change < 0 }.sortedBy { it.change }.take(THREATS_SHOWN)

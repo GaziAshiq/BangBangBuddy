@@ -37,6 +37,17 @@ class Preferences(context: Context) {
         prefs.edit { putString("laneOrder", next.joinToString(",") { it.name }) }
     }
 
+    /** The lane whose bans are shown; null until the player chooses one. */
+    private val _banLane = MutableStateFlow(
+        prefs.getString("banLane", null).let { saved -> Lane.entries.firstOrNull { it.name == saved } },
+    )
+    val banLane: StateFlow<Lane?> = _banLane.asStateFlow()
+
+    fun setBanLane(lane: Lane) {
+        _banLane.value = lane
+        prefs.edit { putString("banLane", lane.name) }
+    }
+
     private val _starred = MutableStateFlow(
         prefs.getStringSet("starred", null).orEmpty().mapNotNull(String::toIntOrNull).toSet(),
     )

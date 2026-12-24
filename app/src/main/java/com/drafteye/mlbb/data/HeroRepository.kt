@@ -21,16 +21,13 @@ data class HeroStanding(
     val hero: Hero,
     val rates: Rates,
     val pairs: HeroPairs,
-    val windows: List<WindowRates>,
+    /** Longest first. New heroes have no long ones. */
+    val history: List<WindowWin>,
     val score: Double,
     val tier: Tier,
 ) {
-    /** Win rate over the last 3 days minus the last 15 days, in percentage points. */
-    val momentum: Double? = run {
-        val recent = windows.firstOrNull { it.days == 3 } ?: return@run null
-        val longer = windows.firstOrNull { it.days == 15 } ?: return@run null
-        recent.rates.win - longer.rates.win
-    }
+    /** Win rate over the last 7 days minus the last 30 days, in percentage points. */
+    val momentum: Double? = history.firstOrNull { it.days == 30 }?.let { month -> rates.win - month.win }
 }
 
 /** Everything the app knows about one rank, strongest hero first. */
@@ -44,7 +41,8 @@ class RankMeta(val rank: Rank, val lastDay: LocalDate, val standings: List<HeroS
 data class HeroLearning(
     val guide: Guide,
     val combos: List<Combo>,
-    val teammates: List<PairEffect>,
+    /** Heroes on the same team. */
+    val together: HeroPairs,
     val winByRank: List<Pair<Rank, Double>>,
 )
 
@@ -68,7 +66,7 @@ class HeroRepository(
             coroutineScope {
                 val catalog = async { store.read(Dataset.catalog, OfficialParser::catalog) }
                 val stats = async { store.read(Dataset.stats(rank), OfficialParser::stats) }
-                val windows = async { store.read(Dataset.windows(rank), OfficialParser::windows) }
+                val windows = async { store.read(Dataset.windows(rank), OfficialParser::winHistory) }
                 combine(rank, catalog.await(), stats.await(), windows.await())
             }
         }
@@ -111,7 +109,7 @@ class HeroRepository(
             HeroLearning(
                 guide = guide.await() ?: return@coroutineScope null,
                 combos = combo.await().orEmpty(),
-                teammates = together.await()?.pairs?.best.orEmpty().filter { it.change > 0 },
+                together = together.await()?.pairs ?: HeroPairs(emptyList(), emptyList()),
                 winByRank = byRank.awaitAll().filterNotNull(),
             )
         }
@@ -144,18 +142,18 @@ class HeroRepository(
                 "catalog" -> OfficialParser.catalog(text)
                 "guides" -> OfficialParser.guides(text)
                 "combos" -> OfficialParser.combos(text)
-                "windows" -> OfficialParser.windows(text)
+                "windows" -> OfficialParser.winHistory(text)
                 else -> OfficialParser.stats(text)
             }
         }
 
-        fun combine(rank: Rank, catalog: List<Hero>, stats: Map<Int, HeroStats>, windows: RateWindows): RankMeta {
+        fun combine(rank: Rank, catalog: List<Hero>, stats: Map<Int, HeroStats>, history: WinHistory): RankMeta {
             val standings = catalog.mapNotNull { hero ->
                 val own = stats[hero.id] ?: return@mapNotNull null
                 val score = MetaScore.score(own.rates, stats.size)
-                HeroStanding(hero, own.rates, own.pairs, windows.byHero[hero.id].orEmpty(), score, MetaScore.tier(score))
+                HeroStanding(hero, own.rates, own.pairs, history.byHero[hero.id].orEmpty(), score, MetaScore.tier(score))
             }
-            return RankMeta(rank, windows.lastDay, standings.sortedByDescending { it.score })
+            return RankMeta(rank, history.lastDay, standings.sortedByDescending { it.score })
         }
     }
 }
