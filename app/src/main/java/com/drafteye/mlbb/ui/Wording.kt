@@ -4,6 +4,7 @@ import com.drafteye.mlbb.data.Hero
 import com.drafteye.mlbb.data.HeroStanding
 import com.drafteye.mlbb.data.Rank
 import com.drafteye.mlbb.data.Tier
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val AVERAGE_PICK = 0.75
@@ -21,12 +22,15 @@ fun reason(standing: HeroStanding): String? {
     }
 }
 
-/** How a hero's win rate is moving; under half a point is treated as noise. */
+/** Under half a point is treated as noise. */
+fun isMoving(momentum: Double): Boolean = abs(momentum) >= 0.5
+
+/** How a hero's win rate is moving. */
 fun trend(momentum: Double?): String = when {
     momentum == null -> ""
-    momentum >= 0.5 -> "Getting stronger"
-    momentum <= -0.5 -> "Getting weaker"
-    else -> "Holding steady"
+    !isMoving(momentum) -> "Holding steady"
+    momentum > 0 -> "Getting stronger"
+    else -> "Getting weaker"
 }
 
 fun lanes(hero: Hero): String = hero.lanes.joinToString(" or ") { it.officialTitle }

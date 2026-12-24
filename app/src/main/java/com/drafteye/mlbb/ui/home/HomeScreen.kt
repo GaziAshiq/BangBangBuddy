@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -38,6 +39,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -45,6 +50,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,6 +70,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drafteye.mlbb.R
+import com.drafteye.mlbb.data.Hero
 import com.drafteye.mlbb.data.Lane
 import com.drafteye.mlbb.data.Rank
 import com.drafteye.mlbb.data.Tier
@@ -71,6 +78,7 @@ import com.drafteye.mlbb.ui.AppIcon
 import com.drafteye.mlbb.ui.Centered
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Type
+import kotlinx.coroutines.launch
 
 /** Divides evenly into the three S portraits, the four A portraits and full-width rows. */
 private const val COLUMNS = 12
@@ -114,38 +122,56 @@ private fun HeroGrid(
             grid.scrollToItem(0)
         }
     }
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(COLUMNS),
-        state = grid,
-        contentPadding = PaddingValues(
-            start = Edge, end = Edge,
-            bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-        ),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        full("status") { StatusRow(state.dataDay, updateFailed, filter, viewModel::onSort) }
-        when (content) {
-            is HomeContent.Tiers -> tiers(content, filter, onHeroClick)
-            is HomeContent.Mine -> mine(content, viewModel::onStar, onHeroClick)
-            is HomeContent.Ranked -> {
-                if (content.heroes.isEmpty()) {
-                    full("empty") {
-                        Text("No hero called \u201c${filter.query.trim()}\u201d. Check the spelling.", style = Type.Text, color = Palette.Haze)
+    var openHero by rememberSaveable { mutableStateOf<Int?>(null) }
+    val messages = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val removeStar: (Hero) -> Unit = { hero ->
+        viewModel.onStar(hero.id)
+        openHero = null
+        scope.launch {
+            messages.currentSnackbarData?.dismiss()
+            val result = messages.showSnackbar("Removed ${hero.name}", "Undo", duration = SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) viewModel.onStar(hero.id)
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(COLUMNS),
+            state = grid,
+            contentPadding = PaddingValues(
+                start = Edge, end = Edge,
+                bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+            ),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            full("status") { StatusRow(state.dataDay, updateFailed, filter, viewModel::onSort) }
+            when (content) {
+                is HomeContent.Tiers -> tiers(content, filter, onHeroClick)
+                is HomeContent.Mine -> mine(
+                    content, openHero, { openHero = if (openHero == it) null else it },
+                    viewModel::onMoveLane, removeStar, viewModel::onStar, onHeroClick,
+                )
+                is HomeContent.Ranked -> {
+                    if (content.heroes.isEmpty()) {
+                        full("empty") {
+                            Text("No hero called \u201c${filter.query.trim()}\u201d. Check the spelling.", style = Type.Text, color = Palette.Haze)
+                        }
+                    }
+                    val showPlace = filter.query.isBlank()
+                    itemsIndexed(
+                        content.heroes,
+                        key = { _, it -> it.hero.id },
+                        span = { _, _ -> GridItemSpan(maxLineSpan) },
+                        contentType = { _, _ -> "row" },
+                    ) { index, standing ->
+                        HeroRow(standing, filter.sort, place = if (showPlace) index + 1 else null, onHeroClick)
                     }
                 }
-                val showPlace = filter.query.isBlank()
-                itemsIndexed(
-                    content.heroes,
-                    key = { _, it -> it.hero.id },
-                    span = { _, _ -> GridItemSpan(maxLineSpan) },
-                    contentType = { _, _ -> "row" },
-                ) { index, standing ->
-                    HeroRow(standing, filter.sort, place = if (showPlace) index + 1 else null, onHeroClick)
-                }
+                HomeContent.Loading -> Unit
             }
-            HomeContent.Loading -> Unit
         }
+        SnackbarHost(messages, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
 }
 
@@ -170,19 +196,41 @@ private fun LazyGridScope.tiers(content: HomeContent.Tiers, filter: HomeFilter, 
     }
 }
 
-private fun LazyGridScope.mine(content: HomeContent.Mine, onStar: (Int) -> Unit, onHeroClick: (Int) -> Unit) {
-    if (content.noneStarred) full("intro") { MineIntro() }
-    for (pool in content.pools.filter { it.heroes.isNotEmpty() }) {
-        full("lane-${pool.lane.name}", type = "lane") { MineHeading(pool.lane.officialTitle) }
+private fun LazyGridScope.mine(
+    content: HomeContent.Mine,
+    openHero: Int?,
+    onToggle: (Int) -> Unit,
+    onMoveLane: (Lane, Lane) -> Unit,
+    onRemove: (Hero) -> Unit,
+    onStar: (Int) -> Unit,
+    onHeroClick: (Int) -> Unit,
+) {
+    if (content.starred == 0) full("intro") { MineIntro() }
+    // With one hero, its own card already says this.
+    if (content.starred > 1 && content.bans.isNotEmpty()) {
+        full("bans") { BestBans(content.bans, content.starred, onHeroClick) }
+    }
+    val played = content.pools.filter { it.heroes.isNotEmpty() }
+    played.forEachIndexed { index, pool ->
+        item("lane-${pool.lane.name}", span = { GridItemSpan(maxLineSpan) }, contentType = "lane") {
+            val above = played.getOrNull(index - 1)?.lane
+            MineHeading(pool.lane.officialTitle, Modifier.animateItem(), above?.let { { onMoveLane(pool.lane, it) } })
+        }
         items(
             pool.heroes,
             key = { it.standing.hero.id },
             span = { GridItemSpan(maxLineSpan) },
             contentType = { "mine" },
-        ) { MyHeroCard(it, content.meta, onStar, onHeroClick) }
+        ) { mine ->
+            val id = mine.standing.hero.id
+            MyHeroItem(
+                mine, content.meta, open = id == openHero, onToggle = { onToggle(id) },
+                onRemove = { onRemove(mine.standing.hero) }, onStar, onHeroClick, Modifier.animateItem(),
+            )
+        }
     }
     val open = content.pools.filter { it.suggestion != null }
-    if (open.isNotEmpty() && !content.noneStarred) full("open", type = "lane") { MineHeading("Lanes still open") }
+    if (open.isNotEmpty() && content.starred > 0) full("open", type = "lane") { MineHeading("Lanes still open") }
     for (pool in open) {
         full("start-${pool.lane.name}", type = "suggestion") {
             SuggestionRow(pool.suggestion!!, pool.lane, onStar, onHeroClick)

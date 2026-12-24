@@ -74,6 +74,9 @@ private val Colors = darkColorScheme(
     surfaceContainerHigh = Palette.Raised,
     onSurfaceVariant = Palette.Haze,
     outline = Palette.Line,
+    inverseSurface = Palette.Line,
+    inverseOnSurface = Palette.Moonlight,
+    inversePrimary = Palette.Sunrise,
 )
 
 private val Typography = Typography(bodyLarge = Type.Text, bodyMedium = Type.Small, labelLarge = Type.Label)

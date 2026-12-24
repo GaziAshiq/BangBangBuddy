@@ -26,6 +26,8 @@ class WordingTest {
     @Test
     fun signsChanges() {
         assertEquals("+1.3", signed(1.26))
+        assertEquals("0.0", signed(-0.04))
+        assertEquals("0.0", signed(0.0))
         assertEquals("\u22120.4", signed(-0.42))
     }
 }

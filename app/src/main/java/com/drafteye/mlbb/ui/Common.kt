@@ -46,11 +46,13 @@ fun AppIcon(@DrawableRes id: Int, description: String?, tint: Color = Palette.Mo
 /** A signed change, coloured by direction and never by colour alone. */
 @Composable
 fun Change(points: Double, style: TextStyle = Type.Label, modifier: Modifier = Modifier) {
-    val spoken = "${if (points < 0) "down" else "up"} ${"%.1f".format(Locale.ENGLISH, abs(points))} points"
+    val none = roundsToZero(points)
+    val spoken = if (none) "no change"
+    else "${if (points < 0) "down" else "up"} ${"%.1f".format(Locale.ENGLISH, abs(points))} points"
     Text(
         text = signed(points),
         style = style,
-        color = if (points < 0) Palette.Down else Palette.Up,
+        color = if (none) Palette.Haze else if (points < 0) Palette.Down else Palette.Up,
         modifier = modifier.clearAndSetSemantics { contentDescription = spoken },
     )
 }
@@ -59,8 +61,11 @@ fun Change(points: Double, style: TextStyle = Type.Label, modifier: Modifier = M
 fun Centered(modifier: Modifier = Modifier, content: @Composable () -> Unit) =
     Box(modifier, contentAlignment = Alignment.Center) { content() }
 
+private fun roundsToZero(points: Double) = abs(points) < 0.05
+
 fun signed(points: Double): String =
-    (if (points < 0) "\u2212" else "+") + "%.1f".format(Locale.ENGLISH, abs(points))
+    if (roundsToZero(points)) "0.0"
+    else (if (points < 0) "\u2212" else "+") + "%.1f".format(Locale.ENGLISH, abs(points))
 
 fun percent(value: Double): String = "%.1f%%".format(Locale.ENGLISH, value)
 
