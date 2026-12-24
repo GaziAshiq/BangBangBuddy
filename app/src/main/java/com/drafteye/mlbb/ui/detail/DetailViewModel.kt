@@ -1,0 +1,44 @@
+package com.drafteye.mlbb.ui.detail
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.drafteye.mlbb.data.HeroLearning
+import com.drafteye.mlbb.data.HeroRepository
+import com.drafteye.mlbb.data.HeroStanding
+import com.drafteye.mlbb.data.Rank
+import com.drafteye.mlbb.data.RankMeta
+import com.drafteye.mlbb.ui.day
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+@Immutable
+class DetailState(
+    val standing: HeroStanding,
+    val meta: RankMeta,
+    val dataDay: String,
+    /** Null for the moment it takes to read the guide. */
+    val learning: HeroLearning?,
+)
+
+class DetailViewModel(repository: HeroRepository, rank: Rank, heroId: Int) : ViewModel() {
+
+    private val learning = MutableStateFlow<HeroLearning?>(null)
+
+    val state: StateFlow<DetailState?> = combine(repository.meta.filterNotNull(), learning) { meta, learning ->
+        meta[heroId]?.let { DetailState(it, meta, day(meta.lastDay), learning) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    init {
+        viewModelScope.launch {
+            // Null after Android restores this screen in a new process.
+            if (repository.meta.value == null) repository.load(rank)
+            learning.value = repository.learning(heroId, rank)
+        }
+    }
+}

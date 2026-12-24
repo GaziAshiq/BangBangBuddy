@@ -1,0 +1,138 @@
+package com.drafteye.mlbb.ui.home
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.drafteye.mlbb.data.HeroRepository
+import com.drafteye.mlbb.data.HeroStanding
+import com.drafteye.mlbb.data.Lane
+import com.drafteye.mlbb.data.Preferences
+import com.drafteye.mlbb.data.Rank
+import com.drafteye.mlbb.data.RankMeta
+import com.drafteye.mlbb.data.Tier
+import com.drafteye.mlbb.ui.day
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.io.IOException
+
+enum class Sort(val label: String) {
+    TIER("Strongest"),
+    WIN("Win rate"),
+    PICK("Pick rate"),
+    BAN("Ban rate"),
+    RISING("Rising"),
+}
+
+data class HomeFilter(val rank: Rank, val lane: Lane?, val sort: Sort = Sort.TIER, val query: String = "")
+
+@Immutable
+sealed interface HomeContent {
+    data object Loading : HomeContent
+    /** The best hero for the chosen lane, then everyone else grouped by strength. */
+    data class Tiers(val top: HeroStanding, val groups: List<Pair<Tier, List<HeroStanding>>>) : HomeContent
+    data class Ranked(val heroes: List<HeroStanding>) : HomeContent
+}
+
+@Immutable
+data class HomeState(
+    val filter: HomeFilter,
+    val content: HomeContent = HomeContent.Loading,
+    val dataDay: String = "",
+)
+
+class HomeViewModel(private val repository: HeroRepository, private val preferences: Preferences) : ViewModel() {
+
+    private val filter = MutableStateFlow(HomeFilter(preferences.rank, preferences.lane))
+    private val _refreshing = MutableStateFlow(false)
+    private val _updateFailed = MutableStateFlow(false)
+    private var job: Job? = null
+
+    val refreshing: StateFlow<Boolean> = _refreshing
+    val updateFailed: StateFlow<Boolean> = _updateFailed
+
+    val state: StateFlow<HomeState> = combine(repository.meta, filter) { meta, filter ->
+        if (meta == null) HomeState(filter) else HomeState(filter, content(meta, filter), day(meta.lastDay))
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState(filter.value))
+
+    init {
+        // The hero page may have been restored first; do not reload what is there.
+        job = viewModelScope.launch {
+            if (repository.meta.value?.rank != filter.value.rank) repository.load(filter.value.rank)
+            update(force = false)
+        }
+    }
+
+    /** Called whenever the screen comes to the front; does nothing while the data is fresh. */
+    fun onShown() = refresh(force = false)
+
+    fun onPullToRefresh() = refresh(force = true)
+
+    fun onRank(rank: Rank) {
+        if (rank == filter.value.rank) return
+        preferences.rank = rank
+        filter.update { it.copy(rank = rank) }
+        job?.cancel()
+        job = viewModelScope.launch {
+            repository.load(rank)
+            update(force = false)
+        }
+    }
+
+    fun onLane(lane: Lane?) {
+        preferences.lane = lane
+        filter.update { it.copy(lane = lane) }
+    }
+
+    fun onSort(sort: Sort) = filter.update { it.copy(sort = sort) }
+
+    fun onQuery(query: String) = filter.update { it.copy(query = query) }
+
+    private fun refresh(force: Boolean) {
+        if (job?.isActive == true && !force) return
+        job?.cancel()
+        job = viewModelScope.launch { update(force) }
+    }
+
+    private suspend fun update(force: Boolean) {
+        _refreshing.value = force
+        try {
+            repository.refresh(filter.value.rank, force)
+            _updateFailed.value = false
+            _refreshing.value = false
+            repository.refreshLearning()
+        } catch (_: IOException) {
+            // The saved data stays on screen; say so only if the main numbers are the old ones.
+            _updateFailed.value = !repository.isFresh(filter.value.rank)
+        } finally {
+            _refreshing.value = false
+        }
+    }
+
+    private fun content(meta: RankMeta, filter: HomeFilter): HomeContent {
+        val query = filter.query.trim()
+        if (query.isNotEmpty()) {
+            return HomeContent.Ranked(meta.standings.filter { it.hero.name.contains(query, ignoreCase = true) })
+        }
+        val inLane = meta.standings.filter { filter.lane == null || filter.lane in it.hero.lanes }
+        return when (filter.sort) {
+            Sort.TIER -> HomeContent.Tiers(
+                top = inLane.first(),
+                groups = inLane.drop(1).groupBy { it.tier }.toList().sortedBy { it.first },
+            )
+            Sort.WIN -> HomeContent.Ranked(inLane.sortedByDescending { it.rates.win })
+            Sort.PICK -> HomeContent.Ranked(inLane.sortedByDescending { it.rates.pick })
+            Sort.BAN -> HomeContent.Ranked(inLane.sortedByDescending { it.rates.ban })
+            Sort.RISING -> HomeContent.Ranked(inLane.sortedByDescending { it.momentum ?: Double.NEGATIVE_INFINITY })
+        }
+    }
+}

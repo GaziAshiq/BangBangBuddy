@@ -1,0 +1,308 @@
+package com.drafteye.mlbb.ui.home
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drafteye.mlbb.R
+import com.drafteye.mlbb.data.Lane
+import com.drafteye.mlbb.data.Rank
+import com.drafteye.mlbb.data.Tier
+import com.drafteye.mlbb.ui.AppIcon
+import com.drafteye.mlbb.ui.Centered
+import com.drafteye.mlbb.ui.Palette
+import com.drafteye.mlbb.ui.Type
+
+/** Divides evenly into the three S portraits, the four A portraits and full-width rows. */
+private const val COLUMNS = 12
+private val Edge = 16.dp
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(viewModel: HomeViewModel, onHeroClick: (Int) -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val updateFailed by viewModel.updateFailed.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onShown() }
+
+    Column(Modifier.fillMaxSize().background(Palette.Night).statusBarsPadding()) {
+        TopRow(state.filter, viewModel::onRank, viewModel::onQuery)
+        LaneRow(state.filter.lane, viewModel::onLane)
+        PullToRefreshBox(refreshing, viewModel::onPullToRefresh, Modifier.fillMaxSize()) {
+            when (val content = state.content) {
+                HomeContent.Loading -> Centered(Modifier.fillMaxSize()) { CircularProgressIndicator() }
+                else -> HeroGrid(state, content, updateFailed, viewModel, onHeroClick)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroGrid(
+    state: HomeState,
+    content: HomeContent,
+    updateFailed: Boolean,
+    viewModel: HomeViewModel,
+    onHeroClick: (Int) -> Unit,
+) {
+    val filter = state.filter
+    val grid = rememberLazyGridState()
+    // A new list starts at its top, but coming back from a hero keeps the place.
+    var shown by rememberSaveable { mutableStateOf(filter.toString()) }
+    LaunchedEffect(filter) {
+        if (shown != filter.toString()) {
+            shown = filter.toString()
+            grid.scrollToItem(0)
+        }
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(COLUMNS),
+        state = grid,
+        contentPadding = PaddingValues(
+            start = Edge, end = Edge,
+            bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+        ),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        full("status") { StatusRow(state.dataDay, updateFailed, filter.sort, viewModel::onSort) }
+        when (content) {
+            is HomeContent.Tiers -> tiers(content, filter, onHeroClick)
+            is HomeContent.Ranked -> {
+                if (content.heroes.isEmpty()) {
+                    full("empty") {
+                        Text("No hero called \u201c${filter.query.trim()}\u201d. Check the spelling.", style = Type.Text, color = Palette.Haze)
+                    }
+                }
+                val showPlace = filter.query.isBlank()
+                itemsIndexed(
+                    content.heroes,
+                    key = { _, it -> it.hero.id },
+                    span = { _, _ -> GridItemSpan(maxLineSpan) },
+                    contentType = { _, _ -> "row" },
+                ) { index, standing ->
+                    HeroRow(standing, filter.sort, place = if (showPlace) index + 1 else null, onHeroClick)
+                }
+            }
+            HomeContent.Loading -> Unit
+        }
+    }
+}
+
+private fun LazyGridScope.tiers(content: HomeContent.Tiers, filter: HomeFilter, onHeroClick: (Int) -> Unit) {
+    full("top") { TopPick(content.top, filter.lane, onHeroClick) }
+    for ((tier, heroes) in content.groups) {
+        full("tier-${tier.name}", type = "tier") { TierHeading(tier) }
+        val perRow = when (tier) {
+            Tier.S -> 3
+            Tier.A -> 4
+            else -> 1
+        }
+        items(
+            heroes,
+            key = { it.hero.id },
+            span = { GridItemSpan(COLUMNS / perRow) },
+            contentType = { "x$perRow" },
+        ) { standing ->
+            if (perRow == 1) HeroRow(standing, Sort.TIER, place = null, onHeroClick)
+            else HeroTile(standing, large = tier == Tier.S, onHeroClick)
+        }
+    }
+}
+
+private fun LazyGridScope.full(key: String, type: String = key, content: @Composable () -> Unit) =
+    item(key, span = { GridItemSpan(maxLineSpan) }, contentType = type) { content() }
+
+@Composable
+private fun TopRow(filter: HomeFilter, onRank: (Rank) -> Unit, onQuery: (String) -> Unit) {
+    var searching by rememberSaveable { mutableStateOf(false) }
+    val close = { searching = false; onQuery("") }
+    BackHandler(enabled = searching, onBack = close)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = Edge, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (searching) {
+            SearchField(filter.query, onQuery, Modifier.weight(1f))
+            IconButton(close) { AppIcon(R.drawable.ic_close, "Close search") }
+        } else {
+            Picker(
+                label = filter.rank.label,
+                options = Rank.entries,
+                name = { it.label },
+                onPick = onRank,
+                style = Type.Title,
+                action = "Change rank",
+            )
+            Spacer(Modifier.weight(1f))
+            IconButton({ searching = true }) { AppIcon(R.drawable.ic_search, "Search heroes") }
+        }
+    }
+}
+
+@Composable
+private fun SearchField(query: String, onQuery: (String) -> Unit, modifier: Modifier) {
+    val focus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    BasicTextField(
+        value = query,
+        onValueChange = onQuery,
+        singleLine = true,
+        textStyle = Type.Title.copy(color = Palette.Moonlight),
+        cursorBrush = SolidColor(Palette.Sunrise),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions { focusManager.clearFocus() },
+        modifier = modifier.focusRequester(focus),
+        decorationBox = { field ->
+            Box(contentAlignment = Alignment.CenterStart) {
+                if (query.isEmpty()) Text("Hero name", style = Type.Title, color = Palette.Haze)
+                field()
+            }
+        },
+    )
+}
+
+@Composable
+private fun LaneRow(selected: Lane?, onLane: (Lane?) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp).selectableGroup(),
+    ) {
+        LaneTab("All lanes", selected == null) { onLane(null) }
+        Lane.entries.forEach { lane -> LaneTab(lane.label, selected == lane) { onLane(lane) } }
+    }
+}
+
+@Composable
+private fun LaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.selectable(selected, role = Role.Tab, onClick = onClick)
+            .heightIn(min = 48.dp).padding(vertical = 5.dp)
+            .background(if (selected) Palette.Moonlight else Palette.Night, RoundedCornerShape(19.dp))
+            .heightIn(min = 38.dp).padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = Type.Label, color = if (selected) Palette.Night else Palette.Haze, maxLines = 1)
+    }
+}
+
+@Composable
+private fun StatusRow(dataDay: String, updateFailed: Boolean, sort: Sort, onSort: (Sort) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = when {
+                updateFailed -> "Could not update. Week to $dataDay"
+                sort == Sort.RISING -> "Win rate, last 3 days against last 15"
+                else -> "Week to $dataDay"
+            },
+            style = Type.Small,
+            color = if (updateFailed) Palette.Down else Palette.Haze,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(12.dp))
+        Picker(sort.label, Sort.entries, { it.label }, onSort, Type.Label, "Change order")
+    }
+}
+
+@Composable
+private fun <T> Picker(
+    label: String,
+    options: List<T>,
+    name: (T) -> String,
+    onPick: (T) -> Unit,
+    style: TextStyle,
+    action: String,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.clip(RoundedCornerShape(8.dp))
+                .clickable(onClickLabel = action, role = Role.DropdownList) { open = true }
+                .heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, style = style, color = Palette.Moonlight)
+            AppIcon(R.drawable.ic_down, null, Palette.Sunrise)
+        }
+        DropdownMenu(open, { open = false }) {
+            options.forEach { option ->
+                val current = name(option) == label
+                DropdownMenuItem(
+                    text = { Text(name(option), style = Type.Label, color = if (current) Palette.Sunrise else Palette.Moonlight) },
+                    onClick = { open = false; onPick(option) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TierHeading(tier: Tier) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 10.dp).semantics(mergeDescendants = true) { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(tier.name, style = Type.Title, color = Palette.tier(tier))
+        Text(tier.meaning, style = Type.Text, color = Palette.Haze)
+    }
+}

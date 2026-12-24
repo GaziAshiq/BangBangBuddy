@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A sun rising over a horizon, after the Land of Dawn. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFC98B" android:pathData="M36,60 A18,18 0 0 1 72,60 Z" />
+    <path android:fillColor="#F2A3A0" android:pathData="M30,64 H78 V68 H30 Z" />
+    <path android:fillColor="#B99AD8" android:pathData="M37,72 H71 V76 H37 Z" />
+</vector>
