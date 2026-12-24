@@ -67,10 +67,11 @@ class MyHeroesTest {
         for (mine in everyone) {
             val lanes = mine.standing.hero.lanes
             assertNull(mine.suggestion)
-            assertTrue(assertPresent(mine.backup).hero.lanes.any { it in lanes })
+            assertTrue(lanes.first() in assertPresent(mine.backup).hero.lanes)
             for (answer in mine.answers) {
-                assertTrue(answer.pick.hero.lanes.any { it in lanes })
-                assertTrue(answer.change > 0 && mine.threats.any { it.heroId == answer.threatId })
+                assertTrue(lanes.first() in answer.pick.hero.lanes)
+                val staying = mine.standing.rates.win + mine.threats.first { it.heroId == answer.threatId }.change
+                assertTrue(answer.change > 0 && answer.pick.rates.win + answer.change >= staying + 1)
             }
         }
         assertTrue(everyone.any { it.answers.isNotEmpty() })
@@ -82,6 +83,45 @@ class MyHeroesTest {
         val open = MyHeroes.pools(all, setOf(flex.id)).filter { it.suggestion != null }.map { it.lane }
         assertEquals(Lane.entries - flex.lanes.toSet(), open)
     }
+
+    @Test
+    fun aJunglerIsNotReplacedByARoamer() {
+        val legend = meta(Rank.LEGEND)
+        val saber = legend.id("Saber")
+        val mine = MyHeroes.pools(legend, setOf(saber, legend.id("Floryn"), legend.id("Angela"), legend.id("Belerick")))
+            .flatMap { it.heroes }.first { it.standing.hero.id == saber }
+        assertNull(mine.backup)
+        assertTrue(mine.answers.isEmpty())
+        assertEquals(Lane.JUNGLE, assertPresent(mine.suggestion).hero.lanes.first())
+    }
+
+    @Test
+    fun aSwapMustBeatStaying() {
+        val legend = meta(Rank.LEGEND)
+        val edith = legend.id("Edith")
+        val mine = MyHeroes.pools(legend, setOf(edith, legend.id("Zilong"))).flatMap { it.heroes }
+        assertTrue(mine.first { it.standing.hero.id == edith }.answers.isEmpty())
+    }
+
+    @Test
+    fun bansAreCommonEnemiesAndNeverYourOwnHeroes() {
+        val legend = meta(Rank.LEGEND)
+        val starred = listOf("Edith", "Cyclops", "Chang'e", "Natan", "Hanabi", "Gloo", "Miya").map { legend.id(it) }.toSet()
+        val bans = MyHeroes.bans(legend, starred)
+        // Lolita hurts more of these heroes, but almost nobody picks her.
+        assertEquals("Karina", bans.first().hero.name)
+        assertEquals(3, bans.first().hurts)
+        assertTrue(bans.none { it.hero.name == "Lolita" })
+        assertTrue(bans.none { it.hero.id in starred })
+        assertTrue(MyHeroes.bans(legend, emptySet()).isEmpty())
+    }
+
+    @Test
+    fun lanesFollowTheChosenOrder() {
+        assertEquals(Lane.entries.reversed(), MyHeroes.pools(all, emptySet(), Lane.entries.reversed()).map { it.lane })
+    }
+
+    private fun RankMeta.id(name: String) = standings.first { it.hero.name == name }.hero.id
 
     @Test
     fun ignoresHeroesThatNoLongerExist() {
