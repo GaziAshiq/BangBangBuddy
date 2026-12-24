@@ -3,6 +3,7 @@
 An Android app for Mobile Legends: Bang Bang that shows which heroes are strong now and helps you learn them.
 
 - **Heroes:** the best pick for your rank and lane, then every hero from S to D tier. Sort by win, pick or ban rate, or by who is rising. Search by name.
+- **My heroes:** star heroes on their page to see their trend, who to ban or avoid, and which of your other heroes to pick instead. Lanes you have not covered get a suggestion.
 - **Hero page:** win rate over time and by rank, who to avoid, who to pick into, who to play with, skills and combos.
 
 All hero data comes from the service behind the official [hero rankings](https://www.mobilelegends.com/rank). The tiers are the app's own rating, calculated from the official rates.
@@ -26,6 +27,7 @@ Judge speed on the release build; debug builds of Compose apps are much slower. 
 | `data/OfficialParser.kt` | Reads replies and rejects incomplete ones |
 | `data/HeroRepository.kt` | Loads saved data, refreshes it |
 | `data/MetaScore.kt` | The tier rating. Change the numbers here to change what counts as strong |
+| `data/MyHeroes.kt` | Threats, backups and suggestions for starred heroes |
 | `ui/home`, `ui/detail` | The two screens |
 
 ## About the data
