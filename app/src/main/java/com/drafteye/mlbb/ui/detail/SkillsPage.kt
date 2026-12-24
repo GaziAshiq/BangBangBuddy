@@ -28,12 +28,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.drafteye.mlbb.data.Combo
 import com.drafteye.mlbb.data.HeroLearning
 import com.drafteye.mlbb.data.Skill
+import com.drafteye.mlbb.ui.Keyword
 import com.drafteye.mlbb.ui.LocalLanguage
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Type
@@ -43,6 +45,7 @@ import com.drafteye.mlbb.ui.tr
 internal fun LazyListScope.skillsPage(state: DetailState) {
     val learning = state.learning ?: return
     val forms = learning.guide.forms
+    item("legend") { Legend() }
     forms.forEachIndexed { index, skills ->
         item("skills-$index") {
             Section(
@@ -55,6 +58,20 @@ internal fun LazyListScope.skillsPage(state: DetailState) {
     }
     learning.combos.forEachIndexed { index, combo ->
         item("combo-$index") { ComboSection(combo, learning) }
+    }
+}
+
+/** What the highlight colours mean. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Legend() {
+    FlowRow(
+        Modifier.padding(horizontal = 20.dp).padding(top = 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(tr("Skill to use", "কোন skill"), style = Type.Small, fontWeight = FontWeight.Bold, color = Keyword.Press)
+        Text("Crowd control", style = Type.Small, fontWeight = FontWeight.Bold, color = Keyword.Control)
+        Text(tr("Healing, shield", "Heal, shield"), style = Type.Small, fontWeight = FontWeight.Bold, color = Keyword.Save)
     }
 }
 
@@ -113,7 +130,8 @@ private fun ComboSection(combo: Combo, learning: HeroLearning) {
                     }
                 }
             }
-            Text(learning.say(combo.description, LocalLanguage.current), style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 12.dp))
+            val language = LocalLanguage.current
+            Text(remember(combo, language) { skillText(learning.say(combo.description, language)) }, style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 12.dp))
         }
     }
 }

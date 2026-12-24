@@ -94,7 +94,7 @@ fun ItemSheet(armory: Armory, itemId: Int, onItem: (Int) -> Unit, onDismiss: () 
             armory.advice(item.id, language)?.let { advice ->
                 // A hero's own item is never bought.
                 Heading(if (item.type == null) tr("How to use it", "কীভাবে ব্যবহার করবে") else tr("When to buy it", "কখন কিনবে"))
-                Text(advice, style = Type.Text, color = Palette.Moonlight)
+                Text(remember(advice) { skillText(advice) }, style = Type.Text, color = Palette.Moonlight)
                 Text(tr("DraftEye's tip, not official", "এটা DraftEye-এর পরামর্শ, official নয়"), style = Type.Small, color = Palette.Haze)
             }
             Heading(tr("What it does", "এটা কী করে"))
