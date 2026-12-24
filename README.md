@@ -17,7 +17,7 @@ You need Android 8 or newer. There is no iPhone version.
 3. Tap **Install**. Play Protect may warn you because the app is not from the Play Store.
 4. Open the app **with the internet on**. The first start downloads the hero data. After that, everything you have opened before also works offline.
 
-To update, install the newer APK over the old one. Your stars stay.
+The app checks this page once a day and shows a notice when a new version is out. To update, install the newer APK over the old one. Your stars stay.
 
 To pass the app to someone nearby, open **Learn**, tap the share button and choose Quick Share.
 
@@ -75,6 +75,7 @@ UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun
 - It blocks busy clients with HTTP 405 for a while. The app sends one request at a time, at most every 12 hours per rank unless you pull to refresh.
 - The app ships without official data. It downloads what it needs from the service and keeps it on the phone.
 - Builds are three to four core items without boots. The app asks for one hero when their Build tab opens, because the service often fails (HTTP 500) when asked for a whole rank. Mythical Honor and Mythical Glory show the Mythic builds, labelled as such (`Rank.buildRank`).
+- The update check is the only request that does not go to Moonton. It asks GitHub for the newest release, at most once a day.
 - Android backs up only the player's own choices, such as stars and practised lessons (`res/xml/backup_rules.xml`).
 - Pick rate is a hero's share of all picks, so an average hero has about 0.75%.
 - The dated rates are not daily values. Each is the average from that date to the newest day. Single weeks cannot be worked out from them, because the number of games is not given.
