@@ -1,0 +1,124 @@
+package io.github.gaziashiq.buddy.ui.learn
+
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import io.github.gaziashiq.buddy.ui.Palette
+import io.github.gaziashiq.buddy.ui.PortraitShape
+import io.github.gaziashiq.buddy.ui.Type
+import io.github.gaziashiq.buddy.ui.tr
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val DEVELOPER = "Gazi Ashiq"
+private const val EMAIL = "gaziashiq.dev@gmail.com"
+
+/** Sharing the app, who made it, and who did not. */
+@Composable
+internal fun About(onShare: () -> Unit) {
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Heading(tr("Share with friends", "বন্ধুদের সাথে share করো"))
+        Text(
+            tr(
+                "Sends the app itself, so Quick Share works without internet. Your friend opens the file to install it, and needs internet the first time they use the app.",
+                "App-টাই পাঠানো হয়, তাই Quick Share-এ internet লাগে না। বন্ধু file-টা খুলে install করবে, তবে প্রথমবার app চালাতে তার internet লাগবে।",
+            ),
+            style = Type.Text, color = Palette.Haze,
+        )
+        Button(onShare, Modifier.heightIn(min = 50.dp), shape = PortraitShape) {
+            Text(tr("Share app", "App share করো"), style = Type.Label)
+        }
+        Heading(tr("About", "App সম্পর্কে"))
+        Text(tr("Developed by $DEVELOPER", "তৈরি করেছেন $DEVELOPER"), style = Type.Text, color = Palette.Moonlight)
+        Text(
+            EMAIL, style = Type.Label, color = Palette.Sunrise,
+            modifier = Modifier.clip(PortraitShape)
+                .clickable(onClickLabel = tr("Write an email", "Email লেখো"), role = Role.Button) { writeEmail(context) }
+                .heightIn(min = 48.dp).padding(vertical = 14.dp),
+        )
+        Text(
+            tr(
+                "BangBangBuddy is a free fan app. It is not made, checked or supported by Moonton. " +
+                    "Heroes, items, names and pictures belong to Moonton.",
+                "BangBangBuddy একটা free fan app। এটা Moonton বানায়নি, দেখেও দেয়নি। " +
+                    "Hero, item, নাম আর ছবি সবই Moonton-এর।",
+            ),
+            style = Type.Small, color = Palette.Haze,
+        )
+    }
+}
+
+/** Opens Android's share menu with this app's own APK. Further taps are ignored until the file is ready. */
+@Composable
+internal fun rememberShareApp(): () -> Unit {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val failed = tr("Could not prepare the app. Free some space, then try again.", "App তৈরি করা গেল না। Phone-এ জায়গা খালি করে আবার চেষ্টা করো।")
+    var busy by remember { mutableStateOf(false) }
+    return {
+        if (!busy) {
+            busy = true
+            scope.launch {
+                try {
+                    context.startActivity(shareIntent(context, withContext(Dispatchers.IO) { copyOfApp(context) }))
+                } catch (_: IOException) {
+                    Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+                } finally {
+                    busy = false
+                }
+            }
+        }
+    }
+}
+
+/** Android names the installed file `base.apk` and keeps it where other apps may not look. */
+private fun copyOfApp(context: Context): File {
+    val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    val folder = File(context.cacheDir, "share").apply { mkdirs() }
+    val copy = File(folder, "BangBangBuddy-$version.apk")
+    folder.listFiles()?.filter { it != copy }?.forEach { it.delete() }
+    return File(context.applicationInfo.sourceDir).copyTo(copy, overwrite = true)
+}
+
+private fun shareIntent(context: Context, app: File): Intent {
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", app)
+    val send = Intent(Intent.ACTION_SEND)
+        .setType("application/vnd.android.package-archive")
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    send.clipData = ClipData.newRawUri(app.name, uri)
+    return Intent.createChooser(send, null)
+}
+
+private fun writeEmail(context: Context) = try {
+    context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$EMAIL?subject=BangBangBuddy")))
+} catch (_: ActivityNotFoundException) {
+    Toast.makeText(context, EMAIL, Toast.LENGTH_LONG).show()
+}

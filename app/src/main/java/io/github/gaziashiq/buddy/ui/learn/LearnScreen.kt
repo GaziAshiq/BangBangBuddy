@@ -72,6 +72,7 @@ fun LearnScreen(repository: HeroRepository, preferences: Preferences, onLink: (L
     val ordered = remember(lessons, lanes) { Lesson.ordered(lessons, lanes) }
     val open = ordered.firstOrNull { it.id == openId }
     val list = rememberLazyListState()
+    val share = rememberShareApp()
 
     BackHandler(enabled = open != null) { openId = null }
     Column(Modifier.fillMaxSize().background(Palette.Night).statusBarsPadding()) {
@@ -89,6 +90,10 @@ fun LearnScreen(repository: HeroRepository, preferences: Preferences, onLink: (L
                 Box(Modifier.weight(1f))
             }
             LanguageButton(preferences::setLanguage)
+            if (open == null) Box(
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = share),
+                contentAlignment = Alignment.Center,
+            ) { AppIcon(R.drawable.ic_share, tr("Share this app", "এই app share করো")) }
         }
         if (open == null) {
             LazyColumn(state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
@@ -108,17 +113,7 @@ fun LearnScreen(repository: HeroRepository, preferences: Preferences, onLink: (L
                         LessonRow(lesson, lesson.id in practised) { openId = lesson.id }
                     }
                 }
-                if (ordered.isNotEmpty()) item("unofficial") {
-                    Text(
-                        tr(
-                            "BangBangBuddy is a free fan app. It is not made, checked or supported by Moonton. " +
-                                "Heroes, items, names and pictures belong to Moonton.",
-                            "BangBangBuddy একটা free fan app। এটা Moonton বানায়নি, দেখেও দেয়নি। " +
-                                "Hero, item, নাম আর ছবি সবই Moonton-এর।",
-                        ),
-                        style = Type.Small, color = Palette.Haze, modifier = Modifier.padding(top = 24.dp),
-                    )
-                }
+                if (ordered.isNotEmpty()) item("about") { About(share) }
             }
         } else key(open.id) {
             LessonPage(
@@ -245,7 +240,7 @@ private fun Go(label: String, onClick: () -> Unit) = Text(
 )
 
 @Composable
-private fun Heading(text: String) = Text(
+internal fun Heading(text: String) = Text(
     text, style = sectionStyle, color = Palette.Moonlight,
     modifier = Modifier.padding(top = 22.dp, bottom = 6.dp).semantics { heading() },
 )
