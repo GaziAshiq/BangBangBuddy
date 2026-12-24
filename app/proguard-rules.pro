@@ -1,1 +1,0 @@
-# Keep default proguard rules.

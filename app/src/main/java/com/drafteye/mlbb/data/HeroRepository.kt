@@ -1,0 +1,161 @@
+package com.drafteye.mlbb.data
+
+import androidx.compose.runtime.Immutable
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.time.LocalDate
+
+/** One hero's standing at a rank. */
+@Immutable
+data class HeroStanding(
+    val hero: Hero,
+    val rates: Rates,
+    val pairs: HeroPairs,
+    val windows: List<WindowRates>,
+    val score: Double,
+    val tier: Tier,
+) {
+    /** Win rate over the last 3 days minus the last 15 days, in percentage points. */
+    val momentum: Double? = run {
+        val recent = windows.firstOrNull { it.days == 3 } ?: return@run null
+        val longer = windows.firstOrNull { it.days == 15 } ?: return@run null
+        recent.rates.win - longer.rates.win
+    }
+}
+
+/** Everything the app knows about one rank, strongest hero first. */
+@Immutable
+class RankMeta(val rank: Rank, val lastDay: LocalDate, val standings: List<HeroStanding>) {
+    private val byId = standings.associateBy { it.hero.id }
+    operator fun get(heroId: Int): HeroStanding? = byId[heroId]
+}
+
+@Immutable
+data class HeroLearning(
+    val guide: Guide,
+    val combos: List<Combo>,
+    val teammates: List<PairEffect>,
+    val winByRank: List<Pair<Rank, Double>>,
+)
+
+class HeroRepository(
+    private val store: DatasetStore,
+    private val source: StatsSource,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) {
+    private val _meta = MutableStateFlow<RankMeta?>(null)
+    val meta: StateFlow<RankMeta?> = _meta.asStateFlow()
+
+    private val refreshLock = Mutex()
+
+    @Volatile private var guides: Map<Int, Guide>? = null
+    @Volatile private var combos: Map<Int, List<Combo>>? = null
+
+    /** Shows what is already on the phone. */
+    suspend fun load(rank: Rank) {
+        _meta.value = withContext(io) {
+            coroutineScope {
+                val catalog = async { store.read(Dataset.catalog, OfficialParser::catalog) }
+                val stats = async { store.read(Dataset.stats(rank), OfficialParser::stats) }
+                val windows = async { store.read(Dataset.windows(rank), OfficialParser::windows) }
+                combine(rank, catalog.await(), stats.await(), windows.await())
+            }
+        }
+    }
+
+    /**
+     * Downloads anything older than [REFRESH_AFTER_MS], or [FORCE_AFTER_MS] when [force]d.
+     * Each reply is checked before it replaces the saved copy, so a failure loses nothing.
+     */
+    @Throws(IOException::class)
+    suspend fun refresh(rank: Rank, force: Boolean) = refreshLock.withLock {
+        val forRank = listOf(Dataset.catalog, Dataset.stats(rank), Dataset.windows(rank), Dataset.synergy(rank))
+        val age = if (force) FORCE_AFTER_MS else REFRESH_AFTER_MS
+        if (download(forRank.filter { isOlderThan(it, age) })) load(rank)
+    }
+
+    /** Refreshes what only the hero page shows. Call after [refresh]; failures can be ignored. */
+    @Throws(IOException::class)
+    suspend fun refreshLearning() = refreshLock.withLock {
+        download(Rank.entries.map(Dataset::stats).filter { isOlderThan(it, OTHER_RANKS_AFTER_MS) })
+        // Skills change with patches, not daily, and these are the largest replies.
+        if (download(listOf(Dataset.guides, Dataset.combos).filter { isOlderThan(it, GUIDES_AFTER_MS) })) {
+            guides = null
+            combos = null
+        }
+    }
+
+    suspend fun learning(heroId: Int, rank: Rank): HeroLearning? = withContext(io) {
+        coroutineScope {
+            val guide = async {
+                (guides ?: store.read(Dataset.guides, OfficialParser::guides).also { guides = it })[heroId]
+            }
+            val combo = async {
+                (combos ?: store.read(Dataset.combos, OfficialParser::combos).also { combos = it })[heroId]
+            }
+            val together = async { store.read(Dataset.synergy(rank), OfficialParser::stats)[heroId] }
+            val byRank = Rank.entries.filter { it != Rank.ALL }.map { r ->
+                async { store.read(Dataset.stats(r), OfficialParser::stats)[heroId]?.let { r to it.rates.win } }
+            }
+            HeroLearning(
+                guide = guide.await() ?: return@coroutineScope null,
+                combos = combo.await().orEmpty(),
+                teammates = together.await()?.pairs?.best.orEmpty().filter { it.change > 0 },
+                winByRank = byRank.awaitAll().filterNotNull(),
+            )
+        }
+    }
+
+    fun isFresh(rank: Rank): Boolean = !isOlderThan(Dataset.stats(rank), REFRESH_AFTER_MS)
+
+    /** One request at a time, stopping at the first failure: the service blocks busy clients. */
+    private suspend fun download(datasets: List<Dataset>): Boolean {
+        if (datasets.isEmpty()) return false
+        withContext(io) {
+            datasets.map { dataset -> dataset to source.fetch(dataset).also { check(dataset, it) } }
+                .forEach { (dataset, text) -> store.write(dataset, text) }
+        }
+        return true
+    }
+
+    private fun isOlderThan(dataset: Dataset, age: Long) = clock() - store.savedAt(dataset) > age
+
+    companion object {
+        /** The official numbers change once a day. */
+        const val REFRESH_AFTER_MS = 12 * 60 * 60 * 1000L
+        const val OTHER_RANKS_AFTER_MS = 24 * 60 * 60 * 1000L
+        const val FORCE_AFTER_MS = 10 * 60 * 1000L
+        const val GUIDES_AFTER_MS = 3 * 24 * 60 * 60 * 1000L
+
+        /** Throws [BadDataException] when [text] is not a usable reply for [dataset]. */
+        fun check(dataset: Dataset, text: String) {
+            when (dataset.key.substringBefore('-')) {
+                "catalog" -> OfficialParser.catalog(text)
+                "guides" -> OfficialParser.guides(text)
+                "combos" -> OfficialParser.combos(text)
+                "windows" -> OfficialParser.windows(text)
+                else -> OfficialParser.stats(text)
+            }
+        }
+
+        fun combine(rank: Rank, catalog: List<Hero>, stats: Map<Int, HeroStats>, windows: RateWindows): RankMeta {
+            val standings = catalog.mapNotNull { hero ->
+                val own = stats[hero.id] ?: return@mapNotNull null
+                val score = MetaScore.score(own.rates, stats.size)
+                HeroStanding(hero, own.rates, own.pairs, windows.byHero[hero.id].orEmpty(), score, MetaScore.tier(score))
+            }
+            return RankMeta(rank, windows.lastDay, standings.sortedByDescending { it.score })
+        }
+    }
+}
