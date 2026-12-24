@@ -29,18 +29,25 @@ import com.drafteye.mlbb.R
 
 private enum class MainTab(val label: String, val icon: Int) {
     HEROES("Heroes", R.drawable.ic_heroes),
+    COUNTER("Counter", R.drawable.ic_counter),
     ITEMS("Items", R.drawable.ic_items),
 }
 
-/** The two main screens. Each keeps its place while the other is open. */
+/** The main screens. Each keeps its place while the other is open. */
 @Composable
-fun MainTabs(heroes: @Composable () -> Unit, items: @Composable () -> Unit) {
+fun MainTabs(heroes: @Composable () -> Unit, counter: @Composable () -> Unit, items: @Composable () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(MainTab.HEROES) }
     val saved = rememberSaveableStateHolder()
     BackHandler(enabled = tab != MainTab.HEROES) { tab = MainTab.HEROES }
     Column(Modifier.fillMaxSize().background(Palette.Night)) {
         Box(Modifier.weight(1f)) {
-            saved.SaveableStateProvider(tab.name) { if (tab == MainTab.HEROES) heroes() else items() }
+            saved.SaveableStateProvider(tab.name) {
+                when (tab) {
+                    MainTab.HEROES -> heroes()
+                    MainTab.COUNTER -> counter()
+                    MainTab.ITEMS -> items()
+                }
+            }
         }
         Row(
             Modifier.fillMaxWidth()

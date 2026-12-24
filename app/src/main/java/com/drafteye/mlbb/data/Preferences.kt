@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 
-/** Remembers the language, the starred heroes and their lane order, and the rank and tab the player last looked at. */
+/** Remembers the language, the role they play, the starred heroes and their lane order, and the rank and tab the player last looked at. */
 class Preferences(context: Context) {
     private val prefs = context.getSharedPreferences("drafteye", Context.MODE_PRIVATE)
 
@@ -47,6 +47,16 @@ class Preferences(context: Context) {
     fun setBanLane(lane: Lane) {
         _banLane.value = lane
         prefs.edit { putString("banLane", lane.name) }
+    }
+
+    private val _role = MutableStateFlow(
+        prefs.getString("role", null).let { saved -> PlayRole.entries.firstOrNull { it.name == saved } } ?: PlayRole.TANK,
+    )
+    val role: StateFlow<PlayRole> = _role.asStateFlow()
+
+    fun setRole(role: PlayRole) {
+        _role.value = role
+        prefs.edit { putString("role", role.name) }
     }
 
     private val _language = MutableStateFlow(

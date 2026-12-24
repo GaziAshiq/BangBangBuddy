@@ -296,24 +296,24 @@ private fun TopRow(
 }
 
 @Composable
-private fun SearchField(onQuery: (String) -> Unit, modifier: Modifier) {
+internal fun SearchField(onQuery: (String) -> Unit, modifier: Modifier, autoFocus: Boolean = true, style: TextStyle = Type.Title) {
     // Kept here because the filter comes back a moment later, which scrambles fast typing.
     var text by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(Unit) { if (autoFocus) focus.requestFocus() }
     BasicTextField(
         value = text,
         onValueChange = { text = it; onQuery(it) },
         singleLine = true,
-        textStyle = Type.Title.copy(color = Palette.Moonlight),
+        textStyle = style.copy(color = Palette.Moonlight),
         cursorBrush = SolidColor(Palette.Sunrise),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions { focusManager.clearFocus() },
         modifier = modifier.focusRequester(focus),
         decorationBox = { field ->
             Box(contentAlignment = Alignment.CenterStart) {
-                if (text.isEmpty()) Text(tr("Hero name", "Hero-র নাম"), style = Type.Title, color = Palette.Haze)
+                if (text.isEmpty()) Text(tr("Hero name", "Hero-র নাম"), style = style, color = Palette.Haze)
                 field()
             }
         },

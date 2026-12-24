@@ -22,6 +22,7 @@ import androidx.navigation.toRoute
 import com.drafteye.mlbb.ui.DraftEyeTheme
 import com.drafteye.mlbb.ui.LocalLanguage
 import com.drafteye.mlbb.ui.MainTabs
+import com.drafteye.mlbb.ui.counter.CounterScreen
 import com.drafteye.mlbb.ui.detail.DetailScreen
 import com.drafteye.mlbb.ui.detail.DetailViewModel
 import com.drafteye.mlbb.ui.home.HomeScreen
@@ -68,6 +69,7 @@ private fun Screens(app: DraftEyeApp) {
                         onHeroClick = { nav.navigate(DetailRoute(it)) { launchSingleTop = true } },
                     )
                 },
+                counter = { CounterScreen(app.repository, app.preferences) },
                 items = { ItemsScreen(app.repository::armory, app.preferences::setLanguage) },
             )
         }

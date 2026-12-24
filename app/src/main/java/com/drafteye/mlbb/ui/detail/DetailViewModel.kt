@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.drafteye.mlbb.data.Armory
 import com.drafteye.mlbb.data.Ban
 import com.drafteye.mlbb.data.Build
+import com.drafteye.mlbb.data.Counters
 import com.drafteye.mlbb.data.HeroLearning
 import com.drafteye.mlbb.data.HeroRepository
 import com.drafteye.mlbb.data.HeroStanding
@@ -41,7 +42,7 @@ class DetailState(
 
 /** [lane] is the one the player last looked at. */
 @Immutable
-class Gear(val armory: Armory, val builds: Map<Lane, List<Build>>, val lane: Lane?)
+class Gear(val armory: Armory, val counters: Counters, val builds: Map<Lane, List<Build>>, val lane: Lane?)
 
 class DetailViewModel(
     private val repository: HeroRepository,
@@ -75,7 +76,7 @@ class DetailViewModel(
     }
 
     private suspend fun showGear() {
-        gear.value = Gear(repository.armory(), repository.builds(heroId, rank), preferences.lane)
+        gear.value = Gear(repository.armory(), repository.counters(), repository.builds(heroId, rank), preferences.lane)
     }
 
     /** Builds are only downloaded for heroes whose builds someone looks at. */

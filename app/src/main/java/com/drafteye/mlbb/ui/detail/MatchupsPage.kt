@@ -3,19 +3,28 @@ package com.drafteye.mlbb.ui.detail
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.drafteye.mlbb.data.Advice
 import com.drafteye.mlbb.data.Ban
+import com.drafteye.mlbb.data.Hero
 import com.drafteye.mlbb.data.Language
 import com.drafteye.mlbb.data.PairEffect
 import com.drafteye.mlbb.data.RankMeta
@@ -29,7 +38,10 @@ import com.drafteye.mlbb.ui.SuggestionRow
 import com.drafteye.mlbb.ui.Type
 import com.drafteye.mlbb.ui.adviceUnless
 import com.drafteye.mlbb.ui.oftenBanned
+import com.drafteye.mlbb.ui.items.ItemSheet
+import com.drafteye.mlbb.ui.items.ItemTile
 import com.drafteye.mlbb.ui.popularity
+import com.drafteye.mlbb.ui.skillText
 import com.drafteye.mlbb.ui.tr
 
 internal fun LazyListScope.matchupsPage(
@@ -68,6 +80,9 @@ internal fun LazyListScope.matchupsPage(
         "weak", language.say("Avoid against", "এদের এড়িয়ে চলো"), facing,
         tip(best, guide?.weak), worst, state.meta, onHeroClick,
     )
+    state.gear?.takeIf { it.counters.knows(state.standing.hero) }?.let { gear ->
+        item("counter-items") { ItemsAgainst(state.standing.hero, gear) }
+    }
     item("instead") { PickInstead(state, onStar, onHeroClick) }
     pairSection(
         "strong", language.say("Pick into", "এদের বিরুদ্ধে pick করো"), facing,
@@ -107,6 +122,28 @@ private fun BanRow(ban: Ban, onHeroClick: (Int) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ItemsAgainst(hero: Hero, gear: Gear) {
+    var open by rememberSaveable { mutableStateOf<Int?>(null) }
+    val groups = remember(gear, hero) { gear.counters.against(hero) }
+    if (groups.isEmpty()) return
+    Section(
+        tr("Items against ${hero.name}", "${hero.name}-এর বিরুদ্ধে item"),
+        tr("Buy the one that fits your role. DraftEye's advice, not official.", "তোমার role-এর সাথে যেটা মেলে সেটা কেনো। এটা DraftEye-এর পরামর্শ, official নয়।"),
+    ) {
+        Column {
+            groups.forEach { (threat, items) ->
+                Text(threat.say(LocalLanguage.current), style = Type.Label, color = Palette.Sunrise, modifier = Modifier.padding(top = 8.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items.mapNotNull(gear.armory::item).forEach { ItemTile(it, 48.dp, { id -> open = id }, Modifier.width(80.dp)) }
+                }
+            }
+        }
+    }
+    open?.let { id -> ItemSheet(gear.armory, id, { open = it }, { open = null }) }
+}
+
 /** The same advice as the card in My heroes, for any hero. */
 @Composable
 private fun PickInstead(state: DetailState, onStar: (Int) -> Unit, onHeroClick: (Int) -> Unit) {
@@ -144,7 +181,7 @@ private fun LazyListScope.pairSection(
                 pairs.forEach { PairRow(it, meta, onHeroClick) }
                 if (pairs.isEmpty()) Text(tr("No clear result this week.", "এই সপ্তাহে স্পষ্ট কিছু নেই।"), style = Type.Text, color = Palette.Haze)
                 if (!advice.isNullOrBlank()) {
-                    Text(advice, style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 10.dp))
+                    Text(remember(advice) { skillText(advice) }, style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 10.dp))
                 }
             }
         }

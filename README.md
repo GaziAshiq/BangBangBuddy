@@ -5,6 +5,7 @@ An Android app for Mobile Legends: Bang Bang that shows which heroes are strong 
 - **Heroes:** the best pick for your rank and lane, then every hero from S to D tier. Sort by win, pick or ban rate, or by who is rising. Search by name.
 - **My heroes:** star heroes on their page to see your best bans for the lane you are playing, then each hero's trend, threats and which of your other heroes to pick instead. A swap is only shown when it clearly helps. Lanes you have not covered get a suggestion.
 - **Hero page:** win rate over the last month and by rank, who to ban, who to avoid, who to pick instead, who to pick into, who to play with, the most used builds by lane, skills and combos.
+- **Counter:** choose the enemy heroes and your role to see which items answer them, and why. This is the app's own advice.
 - **Items:** what every item does, when to buy it, and what it is made from.
 - **Language:** English, or Bangla with the game's own words kept in English. That covers skills, combos, matchup tips, items and spells.
 
@@ -31,10 +32,12 @@ Judge speed on the release build; debug builds of Compose apps are much slower. 
 | `data/MetaScore.kt` | The tier rating. Change the numbers here to change what counts as strong |
 | `data/MyHeroes.kt` | Bans, threats, backups and suggestions for starred heroes |
 | `data/GearParser.kt`, `data/Gear.kt` | Items, spells, talents and builds |
-| `ui/home`, `ui/items`, `ui/detail` | The screens |
+| `ui/SkillText.kt` | The keywords highlighted in skill, combo and item text |
+| `ui/home`, `ui/counter`, `ui/items`, `ui/detail` | The screens |
 | `ui/Say.kt` | `tr("English", "Bangla")` picks the text for the chosen language |
 | `assets/text/official-bn.json` | Bangla for official item, spell and talent text, keyed by the exact English line. A line changed by a patch shows in English until it is added here; `GearTest` lists what is missing |
 | `assets/text/heroes-bn.json` | The same for skills, combos, tips and hero introductions |
+| `assets/text/counters.json` | Each hero's traits as letters, and which items answer them. `data/Counters.kt` explains the letters. Add new heroes here; `CountersTest` lists what is missing |
 | `assets/text/item-advice.json` | The app's own item tips in both languages |
 
 ## About the data

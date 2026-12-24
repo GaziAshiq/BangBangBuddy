@@ -70,6 +70,7 @@ class HeroRepository(
     @Volatile private var guides: Map<Int, Guide>? = null
     @Volatile private var combos: Map<Int, List<Combo>>? = null
     @Volatile private var armory: Armory? = null
+    @Volatile private var counters: Counters? = null
     @Volatile private var heroText: Map<String, String>? = null
 
     /** Shows what is already on the phone. */
@@ -129,6 +130,8 @@ class HeroRepository(
             )
         }
     }
+
+    suspend fun counters(): Counters = counters ?: withContext(io) { Counters.parse(text("counters")).also { counters = it } }
 
     suspend fun armory(): Armory = armory ?: withContext(io) {
         coroutineScope {
