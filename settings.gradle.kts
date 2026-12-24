@@ -4,5 +4,5 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 
-rootProject.name = "DraftEye MLBB"
+rootProject.name = "BangBangBuddy"
 include(":app")

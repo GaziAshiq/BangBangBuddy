@@ -10,3 +10,12 @@
 local.properties
 **/build/
 .kotlin/
+
+# Moonton's data, downloaded for the tests only. Never commit it.
+/official-data/
+
+# Release signing
+keystore.properties
+*.jks
+*.keystore
+*.apk
