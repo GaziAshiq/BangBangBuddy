@@ -48,7 +48,8 @@ Judge speed on the release build; debug builds of Compose apps are much slower. 
 - It blocks busy clients with HTTP 405 for a while. The app sends one request at a time, at most every 12 hours per rank unless you pull to refresh.
 - `assets/seed` holds a snapshot, so the app opens with data offline. Update it with
   `UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun`
-- Builds are three to four core items without boots. The app asks for one hero when their Build tab opens, because the service often fails (HTTP 500) when asked for a whole rank. Mythical Honor and Mythical Glory have no builds in the snapshot yet.
+- Builds are three to four core items without boots. The app asks for one hero when their Build tab opens, because the service often fails (HTTP 500) when asked for a whole rank. Mythical Honor and Mythical Glory show the Mythic builds, labelled as such (`Rank.buildRank`).
+- Android backs up only the player's own choices, such as stars and practised lessons (`res/xml/backup_rules.xml`).
 - Pick rate is a hero's share of all picks, so an average hero has about 0.75%.
 - The dated rates are not daily values. Each is the average from that date to the newest day. Single weeks cannot be worked out from them, because the number of games is not given.
 - Matchup numbers are the change in the hero's own win rate. The service lists only the five best and five worst.
