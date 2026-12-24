@@ -22,7 +22,7 @@ object OfficialParser {
     private const val MIN_HEROES = 100
     private val WINDOWS = listOf(30, 15, 7, 3)
 
-    private val json = Json {
+    internal val json = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
         isLenient = true
@@ -128,7 +128,7 @@ object OfficialParser {
         return byHero
     }
 
-    private inline fun <reified T> records(text: String): List<T> {
+    internal inline fun <reified T> records(text: String): List<T> {
         val envelope = try {
             json.decodeFromString<Envelope<T>>(text)
         } catch (e: SerializationException) {
@@ -144,9 +144,9 @@ object OfficialParser {
     private fun AdviceDto.toAdvice() = Advice(text.trim(), heroIds.filter { it > 0 })
 }
 
-@Serializable private class Envelope<T>(val code: Int = -1, val data: Page<T>)
-@Serializable private class Page<T>(val records: List<Holder<T>> = emptyList())
-@Serializable private class Holder<T>(val data: T)
+@Serializable internal class Envelope<T>(val code: Int = -1, val data: Page<T>)
+@Serializable internal class Page<T>(val records: List<Holder<T>> = emptyList())
+@Serializable internal class Holder<T>(val data: T)
 
 @Serializable
 private class HeroDto(

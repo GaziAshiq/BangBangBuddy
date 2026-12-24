@@ -13,14 +13,14 @@ fun interface StatsSource {
     suspend fun fetch(dataset: Dataset): String
 }
 
-/** The service behind mobilelegends.com/rank. It is undocumented, so any reply may be unusable. */
+/** The service behind mobilelegends.com/rank and the official Academy. It is undocumented, so any reply may be unusable. */
 class OfficialApi(private val client: OkHttpClient) : StatsSource {
     override suspend fun fetch(dataset: Dataset): String = runInterruptible(Dispatchers.IO) {
         val request = Request.Builder()
-            .url("https://api.gms.moontontech.com/api/gms/source/2669606/${dataset.sourceId}")
+            .url("https://api.gms.moontontech.com/api/gms/source/${dataset.app.id}/${dataset.sourceId}")
             .header("X-Lang", "en")
-            .header("X-AppId", "2669606")
-            .header("X-ActId", "2669607")
+            .header("X-AppId", dataset.app.id)
+            .header("X-ActId", dataset.app.activity)
             .post(dataset.body.toRequestBody("application/json".toMediaType()))
             .build()
         client.newCall(request).execute().use { response ->

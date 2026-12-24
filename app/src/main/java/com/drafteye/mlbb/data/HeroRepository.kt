@@ -13,6 +13,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.io.InputStream
 import java.time.LocalDate
 
 /** One hero's standing at a rank. */
@@ -49,6 +50,8 @@ data class HeroLearning(
 class HeroRepository(
     private val store: DatasetStore,
     private val source: StatsSource,
+    /** Opens a file of this app's own text. */
+    private val openText: (String) -> InputStream,
     private val clock: () -> Long = System::currentTimeMillis,
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -59,6 +62,7 @@ class HeroRepository(
 
     @Volatile private var guides: Map<Int, Guide>? = null
     @Volatile private var combos: Map<Int, List<Combo>>? = null
+    @Volatile private var armory: Armory? = null
 
     /** Shows what is already on the phone. */
     suspend fun load(rank: Rank) {
@@ -92,6 +96,7 @@ class HeroRepository(
             guides = null
             combos = null
         }
+        if (download(Dataset.gear.filter { isOlderThan(it, GUIDES_AFTER_MS) })) armory = null
     }
 
     suspend fun learning(heroId: Int, rank: Rank): HeroLearning? = withContext(io) {
@@ -114,6 +119,38 @@ class HeroRepository(
             )
         }
     }
+
+    suspend fun armory(): Armory = armory ?: withContext(io) {
+        coroutineScope {
+            val items = async { store.read(Dataset.items, GearParser::items) }
+            val names = async { store.read(Dataset.itemNames, GearParser::itemNames) }
+            val spells = async { store.read(Dataset.spells, GearParser::spells) }
+            val talents = async { store.read(Dataset.talents, GearParser::talents) }
+            val described = items.await()
+            val ids = described.map { it.id }.toSet()
+            Armory(
+                described + names.await().filter { it.id !in ids }, spells.await(), talents.await(),
+                GearParser.wordbook(text("official-bn"), text("item-advice")),
+            ).also { armory = it }
+        }
+    }
+
+    /** Empty when this rank's builds are neither shipped nor downloaded yet. */
+    suspend fun builds(heroId: Int, rank: Rank): Map<Lane, List<Build>> = withContext(io) {
+        try {
+            store.read(Dataset.builds(rank, heroId), GearParser::builds)[heroId].orEmpty()
+        } catch (_: IOException) {
+            emptyMap()
+        }
+    }
+
+    /** True when there is something new to read with [builds]. */
+    @Throws(IOException::class)
+    suspend fun refreshBuilds(heroId: Int, rank: Rank): Boolean = refreshLock.withLock {
+        download(listOf(Dataset.builds(rank, heroId)).filter { isOlderThan(it, REFRESH_AFTER_MS) })
+    }
+
+    private fun text(name: String) = openText(name).use { it.readBytes().decodeToString() }
 
     fun isFresh(rank: Rank): Boolean = !isOlderThan(Dataset.stats(rank), REFRESH_AFTER_MS)
 
@@ -143,6 +180,11 @@ class HeroRepository(
                 "guides" -> OfficialParser.guides(text)
                 "combos" -> OfficialParser.combos(text)
                 "windows" -> OfficialParser.winHistory(text)
+                "items" -> GearParser.items(text)
+                "itemnames" -> GearParser.itemNames(text)
+                "spells" -> GearParser.spells(text)
+                "talents" -> GearParser.talents(text)
+                "builds" -> GearParser.builds(text)
                 else -> OfficialParser.stats(text)
             }
         }

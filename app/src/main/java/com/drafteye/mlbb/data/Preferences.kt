@@ -5,8 +5,9 @@ import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.Locale
 
-/** Remembers the starred heroes and their lane order, and the rank and tab the player last looked at. */
+/** Remembers the language, the starred heroes and their lane order, and the rank and tab the player last looked at. */
 class Preferences(context: Context) {
     private val prefs = context.getSharedPreferences("drafteye", Context.MODE_PRIVATE)
 
@@ -46,6 +47,17 @@ class Preferences(context: Context) {
     fun setBanLane(lane: Lane) {
         _banLane.value = lane
         prefs.edit { putString("banLane", lane.name) }
+    }
+
+    private val _language = MutableStateFlow(
+        prefs.getString("language", null).let { saved -> Language.entries.firstOrNull { it.name == saved } }
+            ?: if (Locale.getDefault().language == "bn") Language.BANGLA else Language.ENGLISH,
+    )
+    val language: StateFlow<Language> = _language.asStateFlow()
+
+    fun setLanguage(language: Language) {
+        _language.value = language
+        prefs.edit { putString("language", language.name) }
     }
 
     private val _starred = MutableStateFlow(

@@ -16,7 +16,7 @@ class DatasetStore(private val dir: File, private val openSeed: (String) -> Inpu
                 file.delete()
             }
         }
-        return parse(openSeed(dataset.key).use { it.readBytes().decodeToString() })
+        return parse(openSeed(dataset.shippedAs).use { it.readBytes().decodeToString() })
     }
 
     fun write(dataset: Dataset, text: String) {

@@ -25,7 +25,7 @@ import java.io.IOException
 class OfficialDataTest {
     @get:Rule val temp = TemporaryFolder()
 
-    private fun seed(dataset: Dataset) = File(SEED_DIR, "${dataset.key}.json").readText()
+    private fun seed(dataset: Dataset) = File(SEED_DIR, "${dataset.shippedAs}.json").readText()
     private fun store() = DatasetStore(temp.root) { File(SEED_DIR, "$it.json").inputStream() }
 
     @Test
@@ -90,7 +90,7 @@ class OfficialDataTest {
     @Test
     fun failedRefreshKeepsSavedData() = runBlocking {
         for (source in listOf(StatsSource { throw IOException("offline") }, StatsSource { "{}" })) {
-            val repository = HeroRepository(store(), source)
+            val repository = HeroRepository(store(), source, ::ownText)
             repository.load(Rank.ALL)
             val before = repository.meta.value
             assertThrows(IOException::class.java) { runBlocking { repository.refresh(Rank.ALL, force = true) } }
@@ -106,6 +106,7 @@ class OfficialDataTest {
         val repository = HeroRepository(
             store(),
             { dataset -> synchronized(requested) { requested += dataset.key }; seed(dataset) },
+            ::ownText,
             clock = { now },
         )
         repository.refresh(Rank.EPIC, force = false)
@@ -118,9 +119,26 @@ class OfficialDataTest {
     }
 
     @Test
+    fun buildsAreDownloadedForOneHeroAndSurviveAFailure() = runBlocking {
+        val requested = mutableListOf<String>()
+        var online = false
+        val repository = HeroRepository(
+            store(), { requested += it.key; if (online) seed(it) else throw IOException("offline") }, ::ownText,
+        )
+        val shipped = repository.builds(heroId = 44, rank = Rank.LEGEND)
+        assertThrows(IOException::class.java) { runBlocking { repository.refreshBuilds(44, Rank.LEGEND) } }
+        assertEquals(shipped, repository.builds(44, Rank.LEGEND))
+        online = true
+        assertTrue(repository.refreshBuilds(44, Rank.LEGEND))
+        assertEquals(false, repository.refreshBuilds(44, Rank.LEGEND))
+        assertEquals(listOf("builds-6-44", "builds-6-44"), requested)
+        assertTrue(shipped.isNotEmpty())
+    }
+
+    @Test
     fun brokenSavedFileFallsBackToShippedCopy() = runBlocking {
         File(temp.root, "catalog.json").writeText("{broken")
-        val repository = HeroRepository(store(), { throw IOException() })
+        val repository = HeroRepository(store(), { throw IOException() }, ::ownText)
         repository.load(Rank.MYTHIC)
         assertNotNull(repository.meta.value)
         assertNotNull(repository.learning(heroId = 84, rank = Rank.MYTHIC))
@@ -138,7 +156,7 @@ class OfficialDataTest {
 
     @Test
     fun everyLaneHasAStrongPickAtEveryRank() = runBlocking {
-        val repository = HeroRepository(store(), { throw IOException() })
+        val repository = HeroRepository(store(), { throw IOException() }, ::ownText)
         for (rank in Rank.entries) {
             repository.load(rank)
             for (lane in Lane.entries) {
