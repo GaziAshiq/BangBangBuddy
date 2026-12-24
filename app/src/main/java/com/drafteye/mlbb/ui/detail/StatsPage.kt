@@ -87,9 +87,9 @@ internal fun LazyListScope.statsPage(state: DetailState) {
             Meter("Difficulty", abilities.difficulty)
         }
     }
-    state.learning?.guide?.story?.takeIf { it.isNotBlank() }?.let { story ->
+    state.learning?.takeIf { it.guide.story.isNotBlank() }?.let { learning ->
         item("story") {
-            Section("Story") { Text(story, style = Type.Text, color = Palette.Haze) }
+            Section(tr("Story", "গল্প")) { Text(learning.say(learning.guide.story, LocalLanguage.current), style = Type.Text, color = Palette.Haze) }
         }
     }
 }

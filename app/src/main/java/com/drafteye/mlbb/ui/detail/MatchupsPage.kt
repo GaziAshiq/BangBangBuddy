@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.drafteye.mlbb.data.Advice
 import com.drafteye.mlbb.data.Ban
 import com.drafteye.mlbb.data.Language
 import com.drafteye.mlbb.data.PairEffect
@@ -38,8 +39,12 @@ internal fun LazyListScope.matchupsPage(
     onHeroClick: (Int) -> Unit,
 ) {
     val name = state.standing.hero.name
-    val guide = state.learning?.guide
-    val together = state.learning?.together
+    val learning = state.learning
+    val guide = learning?.guide
+    val together = learning?.together
+    /** Official advice, left out when this week's numbers say the opposite. */
+    fun tip(against: List<PairEffect>, advice: Advice?): String? =
+        advice?.let { adviceUnless(against, it, state.meta) }?.let { learning?.say(it, language) }
     val worst = state.standing.pairs.worst.filter { it.change < 0 }
     val best = state.standing.pairs.best.filter { it.change > 0 }
     val facing = language.say(
@@ -61,12 +66,12 @@ internal fun LazyListScope.matchupsPage(
     }
     pairSection(
         "weak", language.say("Avoid against", "এদের এড়িয়ে চলো"), facing,
-        guide?.let { adviceUnless(best, it.weak, state.meta) }, worst, state.meta, onHeroClick,
+        tip(best, guide?.weak), worst, state.meta, onHeroClick,
     )
     item("instead") { PickInstead(state, onStar, onHeroClick) }
     pairSection(
         "strong", language.say("Pick into", "এদের বিরুদ্ধে pick করো"), facing,
-        guide?.let { adviceUnless(worst, it.strong, state.meta) }, best, state.meta, onHeroClick,
+        tip(worst, guide?.strong), best, state.meta, onHeroClick,
     )
     if (guide != null && together != null) {
         pairSection(
@@ -75,7 +80,7 @@ internal fun LazyListScope.matchupsPage(
                 "Change in $name\u2019s win rate, in points, on the same team.",
                 "এরা একই টিমে থাকলে $name-এর win rate কত point বদলায়।",
             ),
-            adviceUnless(together.worst.filter { it.change < 0 }, guide.partners, state.meta),
+            tip(together.worst.filter { it.change < 0 }, guide.partners),
             together.best.filter { it.change > 0 }, state.meta, onHeroClick,
         )
     }

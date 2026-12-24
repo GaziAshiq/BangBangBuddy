@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.drafteye.mlbb.data.Combo
+import com.drafteye.mlbb.data.HeroLearning
 import com.drafteye.mlbb.data.Skill
+import com.drafteye.mlbb.ui.LocalLanguage
 import com.drafteye.mlbb.ui.Palette
 import com.drafteye.mlbb.ui.Type
 import com.drafteye.mlbb.ui.skillText
@@ -45,21 +47,22 @@ internal fun LazyListScope.skillsPage(state: DetailState) {
         item("skills-$index") {
             Section(
                 if (forms.size == 1) "Skills" else tr("Skills, form ${index + 1}", "Skills, রূপ ${index + 1}"),
-                tr("Tap a skill to read it.", "পড়তে skill-এ tap করো। Skill-এর লেখা এখনো English-এ।"),
+                tr("Tap a skill to read it.", "পড়তে skill-এ tap করো।"),
             ) {
-                SkillReader(skills)
+                SkillReader(skills, learning)
             }
         }
     }
     learning.combos.forEachIndexed { index, combo ->
-        item("combo-$index") { ComboSection(combo) }
+        item("combo-$index") { ComboSection(combo, learning) }
     }
 }
 
 @Composable
-private fun SkillReader(skills: List<Skill>) {
+private fun SkillReader(skills: List<Skill>, learning: HeroLearning) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
     val skill = skills[selected.coerceIn(skills.indices)]
+    val language = LocalLanguage.current
     Column {
         Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             skills.forEachIndexed { index, item ->
@@ -83,7 +86,7 @@ private fun SkillReader(skills: List<Skill>) {
             color = Palette.Haze,
         )
         Text(
-            remember(skill) { skillText(skill.description) },
+            remember(skill, language) { skillText(learning.say(skill.description, language)) },
             style = Type.Text,
             color = Palette.Moonlight,
             modifier = Modifier.padding(top = 8.dp),
@@ -93,7 +96,7 @@ private fun SkillReader(skills: List<Skill>) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ComboSection(combo: Combo) {
+private fun ComboSection(combo: Combo, learning: HeroLearning) {
     Section(combo.title) {
         Column {
             FlowRow(
@@ -110,7 +113,7 @@ private fun ComboSection(combo: Combo) {
                     }
                 }
             }
-            Text(combo.description, style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 12.dp))
+            Text(learning.say(combo.description, LocalLanguage.current), style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 12.dp))
         }
     }
 }

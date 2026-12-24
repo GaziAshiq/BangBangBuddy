@@ -6,7 +6,7 @@ An Android app for Mobile Legends: Bang Bang that shows which heroes are strong 
 - **My heroes:** star heroes on their page to see your best bans for the lane you are playing, then each hero's trend, threats and which of your other heroes to pick instead. A swap is only shown when it clearly helps. Lanes you have not covered get a suggestion.
 - **Hero page:** win rate over the last month and by rank, who to ban, who to avoid, who to pick instead, who to pick into, who to play with, the most used builds by lane, skills and combos.
 - **Items:** what every item does, when to buy it, and what it is made from.
-- **Language:** English, or Bangla with the game's own words kept in English. Skills, combos and official matchup tips are still English only.
+- **Language:** English, or Bangla with the game's own words kept in English. That covers skills, combos, matchup tips, items and spells.
 
 All hero data comes from the service behind the official [hero rankings](https://www.mobilelegends.com/rank), and items and builds from its Academy. The "when to buy" tips are the app's own. The tiers are the app's own rating, calculated from the official rates.
 
@@ -34,6 +34,7 @@ Judge speed on the release build; debug builds of Compose apps are much slower. 
 | `ui/home`, `ui/items`, `ui/detail` | The screens |
 | `ui/Say.kt` | `tr("English", "Bangla")` picks the text for the chosen language |
 | `assets/text/official-bn.json` | Bangla for official item, spell and talent text, keyed by the exact English line. A line changed by a patch shows in English until it is added here; `GearTest` lists what is missing |
+| `assets/text/heroes-bn.json` | The same for skills, combos, tips and hero introductions |
 | `assets/text/item-advice.json` | The app's own item tips in both languages |
 
 ## About the data
