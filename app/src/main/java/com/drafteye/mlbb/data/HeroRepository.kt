@@ -45,7 +45,14 @@ data class HeroLearning(
     /** Heroes on the same team. */
     val together: HeroPairs,
     val winByRank: List<Pair<Rank, Double>>,
-)
+    /** Every hero's text, keyed by the exact official English line. */
+    private val bangla: Map<String, String>,
+) {
+    /** Line by line, so a patch that changes one line leaves only that one in English. */
+    fun say(official: String, language: Language): String =
+        if (language == Language.ENGLISH) official
+        else official.lines().joinToString("\n") { bangla[it.trim()] ?: it }
+}
 
 class HeroRepository(
     private val store: DatasetStore,
@@ -63,6 +70,7 @@ class HeroRepository(
     @Volatile private var guides: Map<Int, Guide>? = null
     @Volatile private var combos: Map<Int, List<Combo>>? = null
     @Volatile private var armory: Armory? = null
+    @Volatile private var heroText: Map<String, String>? = null
 
     /** Shows what is already on the phone. */
     suspend fun load(rank: Rank) {
@@ -107,6 +115,7 @@ class HeroRepository(
             val combo = async {
                 (combos ?: store.read(Dataset.combos, OfficialParser::combos).also { combos = it })[heroId]
             }
+            val bangla = async { heroText ?: GearParser.lines(text("heroes-bn")).also { heroText = it } }
             val together = async { store.read(Dataset.synergy(rank), OfficialParser::stats)[heroId] }
             val byRank = Rank.entries.filter { it != Rank.ALL }.map { r ->
                 async { store.read(Dataset.stats(r), OfficialParser::stats)[heroId]?.let { r to it.rates.win } }
@@ -116,6 +125,7 @@ class HeroRepository(
                 combos = combo.await().orEmpty(),
                 together = together.await()?.pairs ?: HeroPairs(emptyList(), emptyList()),
                 winByRank = byRank.awaitAll().filterNotNull(),
+                bangla = bangla.await(),
             )
         }
     }

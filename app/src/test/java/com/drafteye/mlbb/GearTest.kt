@@ -1,9 +1,13 @@
 package com.drafteye.mlbb
 
+import com.drafteye.mlbb.data.Advice
 import com.drafteye.mlbb.data.Armory
 import com.drafteye.mlbb.data.BadDataException
 import com.drafteye.mlbb.data.Dataset
 import com.drafteye.mlbb.data.GearParser
+import com.drafteye.mlbb.data.Guide
+import com.drafteye.mlbb.data.HeroLearning
+import com.drafteye.mlbb.data.HeroPairs
 import com.drafteye.mlbb.data.ItemType
 import com.drafteye.mlbb.data.Lane
 import com.drafteye.mlbb.data.Language
@@ -41,16 +45,35 @@ class GearTest {
 
     private val lines = (items.flatMap { it.effects } + (spells + talents).flatMap { it.effects }).distinct()
 
+    private val heroText = GearParser.lines(ownText("heroes-bn").reader().readText())
+    private val heroLines = OfficialParser.guides(seed(Dataset.guides)).values.flatMap { guide ->
+        guide.forms.flatten().map { it.description } +
+            listOf(guide.story, guide.strong.text, guide.weak.text, guide.partners.text)
+    }.plus(OfficialParser.combos(seed(Dataset.combos)).values.flatten().map { it.description })
+        .flatMap { it.lines() }.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+
     @Test
-    fun everyOfficialLineHasBangla() =
+    fun everyOfficialLineHasBangla() {
         assertEquals(emptyList<String>(), lines.filter { it !in wordbook.bangla })
+        assertEquals(emptyList<String>(), heroLines.filter { it !in heroText })
+    }
+
+    @Test
+    fun aChangedLineIsTheOnlyOneLeftInEnglish() {
+        val known = heroLines.first()
+        val none = HeroPairs(emptyList(), emptyList())
+        val nothing = Advice("", emptyList())
+        val learning = HeroLearning(Guide("", emptyList(), nothing, nothing, nothing), emptyList(), none, emptyList(), heroText)
+        assertEquals("${heroText[known]}\n\nNew text", learning.say("$known\n\nNew text", Language.BANGLA))
+        assertEquals(known, learning.say(known, Language.ENGLISH))
+    }
 
     /** A wrong number is the worst mistake a translation can make. */
     @Test
     fun banglaKeepsEveryNumberAndColour() {
         val number = Regex("""\d+(?:\.\d+)?""")
         val markup = Regex("<[^>]+>")
-        for ((english, bangla) in wordbook.bangla) {
+        for ((english, bangla) in wordbook.bangla + heroText) {
             fun numbers(text: String) = number.findAll(text.replace(markup, "")).map { it.value }.sorted().toList()
             fun tags(text: String) = markup.findAll(text).map { it.value }.sorted().toList()
             assertEquals(english, numbers(english), numbers(bangla))
@@ -59,7 +82,7 @@ class GearTest {
     }
 
     @Test
-    fun noGameMarkupIsShown() = lines.forEach { assertFalse(it, Regex("[<>]").containsMatchIn(skillText(it).text)) }
+    fun noGameMarkupIsShown() = (lines + heroLines + heroText.values).forEach { assertFalse(it, Regex("[<>]").containsMatchIn(skillText(it).text)) }
 
     @Test
     fun changedOfficialTextStaysEnglish() {

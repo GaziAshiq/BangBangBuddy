@@ -72,8 +72,11 @@ object GearParser {
         .map { it.trim() }
         .filter { line -> line.replace(markup, "").trim().let { it.isNotEmpty() && !it.endsWith(":") } }
 
+    /** Official English lines and their Bangla. */
+    fun lines(text: String): Map<String, String> = Json.decodeFromString(text)
+
     fun wordbook(lines: String, advice: String) = Wordbook(
-        bangla = Json.decodeFromString<Map<String, String>>(lines),
+        bangla = lines(lines),
         advice = Json.decodeFromString<Map<Int, TipDto>>(advice).mapValues { Tip(it.value.en, it.value.bn) },
     )
 }
