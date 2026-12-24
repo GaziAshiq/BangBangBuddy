@@ -131,6 +131,8 @@ class HeroRepository(
         }
     }
 
+    suspend fun lessons(): List<Lesson> = withContext(io) { Lesson.parse(text("lessons")) }
+
     suspend fun counters(): Counters = counters ?: withContext(io) { Counters.parse(text("counters")).also { counters = it } }
 
     suspend fun armory(): Armory = armory ?: withContext(io) {

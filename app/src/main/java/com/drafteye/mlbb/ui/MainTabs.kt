@@ -27,15 +27,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.drafteye.mlbb.R
 
-private enum class MainTab(val label: String, val icon: Int) {
+enum class MainTab(val label: String, val icon: Int) {
     HEROES("Heroes", R.drawable.ic_heroes),
     COUNTER("Counter", R.drawable.ic_counter),
     ITEMS("Items", R.drawable.ic_items),
+    LEARN("Learn", R.drawable.ic_learn),
 }
 
-/** The main screens. Each keeps its place while the other is open. */
+/** The main screens. Each keeps its place while another is open. [learn] can open the others. */
 @Composable
-fun MainTabs(heroes: @Composable () -> Unit, counter: @Composable () -> Unit, items: @Composable () -> Unit) {
+fun MainTabs(
+    heroes: @Composable () -> Unit,
+    counter: @Composable () -> Unit,
+    items: @Composable () -> Unit,
+    learn: @Composable (open: (MainTab) -> Unit) -> Unit,
+) {
     var tab by rememberSaveable { mutableStateOf(MainTab.HEROES) }
     val saved = rememberSaveableStateHolder()
     BackHandler(enabled = tab != MainTab.HEROES) { tab = MainTab.HEROES }
@@ -46,6 +52,7 @@ fun MainTabs(heroes: @Composable () -> Unit, counter: @Composable () -> Unit, it
                     MainTab.HEROES -> heroes()
                     MainTab.COUNTER -> counter()
                     MainTab.ITEMS -> items()
+                    MainTab.LEARN -> learn { tab = it }
                 }
             }
         }

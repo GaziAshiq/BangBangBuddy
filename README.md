@@ -7,6 +7,7 @@ An Android app for Mobile Legends: Bang Bang that shows which heroes are strong 
 - **Hero page:** win rate over the last month and by rank, who to ban, who to avoid, who to pick instead, who to pick into, who to play with, the most used builds by lane, skills and combos.
 - **Counter:** choose the enemy heroes and your role to see which items answer them, and why. This is the app's own advice.
 - **Items:** what every item does, when to buy it, and what it is made from.
+- **Learn:** twelve short lessons on gold, the map, all five lanes, Turtle and Lord, team fights and drafting. Each ends with one thing to practise. These are the app's own advice.
 - **Language:** English, or Bangla with the game's own words kept in English. That covers skills, combos, matchup tips, items and spells.
 
 All hero data comes from the service behind the official [hero rankings](https://www.mobilelegends.com/rank), and items and builds from its Academy. The "when to buy" tips are the app's own. The tiers are the app's own rating, calculated from the official rates.
@@ -33,11 +34,12 @@ Judge speed on the release build; debug builds of Compose apps are much slower. 
 | `data/MyHeroes.kt` | Bans, threats, backups and suggestions for starred heroes |
 | `data/GearParser.kt`, `data/Gear.kt` | Items, spells, talents and builds |
 | `ui/SkillText.kt` | The keywords highlighted in skill, combo and item text |
-| `ui/home`, `ui/counter`, `ui/items`, `ui/detail` | The screens |
+| `ui/home`, `ui/counter`, `ui/items`, `ui/learn`, `ui/detail` | The screens |
 | `ui/Say.kt` | `tr("English", "Bangla")` picks the text for the chosen language |
 | `assets/text/official-bn.json` | Bangla for official item, spell and talent text, keyed by the exact English line. A line changed by a patch shows in English until it is added here; `GearTest` lists what is missing |
 | `assets/text/heroes-bn.json` | The same for skills, combos, tips and hero introductions |
 | `assets/text/counters.json` | Each hero's traits as letters, and which items answer them. `data/Counters.kt` explains the letters. Add new heroes here; `CountersTest` lists what is missing |
+| `assets/text/lessons.json` | The lessons in both languages. `**words**` are shown bold. `LessonsTest` checks the Roam and Jungle numbers against the official item text; check the Turtle and Lord times by hand after a big patch |
 | `assets/text/item-advice.json` | The app's own item tips in both languages |
 
 ## About the data

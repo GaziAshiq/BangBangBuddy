@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 
-/** Remembers the language, the role they play, the starred heroes and their lane order, and the rank and tab the player last looked at. */
+/** Remembers the language, the role they play, the starred heroes and their lane order, the lessons practised, and the rank and tab the player last looked at. */
 class Preferences(context: Context) {
     private val prefs = context.getSharedPreferences("drafteye", Context.MODE_PRIVATE)
 
@@ -79,6 +79,15 @@ class Preferences(context: Context) {
         val next = _starred.value.let { if (heroId in it) it - heroId else it + heroId }
         _starred.value = next
         prefs.edit { putStringSet("starred", next.map(Int::toString).toSet()) }
+    }
+
+    private val _practised = MutableStateFlow(prefs.getStringSet("practised", null).orEmpty().toSet())
+    val practised: StateFlow<Set<String>> = _practised.asStateFlow()
+
+    fun togglePractised(lessonId: String) {
+        val next = _practised.value.let { if (lessonId in it) it - lessonId else it + lessonId }
+        _practised.value = next
+        prefs.edit { putStringSet("practised", next) }
     }
 
     private companion object {
