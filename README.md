@@ -25,6 +25,7 @@ To pass the app to someone nearby, open **Learn**, tap the share button and choo
 
 - **Heroes:** the best pick for your rank and lane, then every hero from S to D tier. Sort by win, pick or ban rate, or by who is rising. Search by name.
 - **My heroes:** star heroes on their page to see your best bans for the lane you are playing, then each hero's trend, threats and which of your other heroes to pick instead. A swap is only shown when it clearly helps. Lanes you have not covered get a suggestion.
+- **What changed:** a short summary of the recent game patches, your starred heroes first, with how each hero's win rate has moved.
 - **Hero page:** win rate over the last month and by rank, who to ban, who to avoid, who to pick instead, who to pick into, who to play with, the most used builds by lane, skills and combos.
 - **Counter:** choose the enemy heroes and your role to see which items answer them, and why. This is the app's own advice.
 - **Items:** what every item does, when to buy it, and what it is made from.
@@ -61,13 +62,27 @@ UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun
 | `data/MyHeroes.kt` | Bans, threats, backups and suggestions for starred heroes |
 | `data/GearParser.kt`, `data/Gear.kt` | Items, spells, talents and builds |
 | `ui/SkillText.kt` | The keywords highlighted in skill, combo and item text |
+| `data/OwnText.kt` | Downloads newer editions of the files in `assets/text` |
+| `data/Patches.kt`, `ui/PatchScreen.kt` | The patch summaries |
 | `ui/home`, `ui/counter`, `ui/items`, `ui/learn`, `ui/detail` | The screens |
 | `ui/Say.kt` | `tr("English", "Bangla")` picks the text for the chosen language |
 | `assets/text/bangla-items.json` | Bangla for official item, spell and talent text, stored under a hash of the English line (`BanglaText.key`). A line changed by a patch shows in English until it is added here; `GearTest` lists what is missing |
 | `assets/text/bangla-heroes.json` | The same for skills, combos, tips and hero introductions |
 | `assets/text/counters.json` | Each hero's traits as letters, and which items answer them. `data/Counters.kt` explains the letters. Add new heroes here; `CountersTest` lists what is missing |
 | `assets/text/lessons.json` | The lessons in both languages. `**words**` are shown bold. `LessonsTest` checks the Roam and Jungle numbers against the official item text; check the Turtle and Lord times by hand after a big patch |
+| `assets/text/patches.json` | What the recent game patches changed, in both languages |
+| `assets/text/index.json` | Version and SHA-256 of the files above. Written by `TextIndexUpdate`, never by hand |
 | `assets/text/item-advice.json` | The app's own item tips in both languages |
+
+## After a game patch
+
+Phones get new lessons, Bangla, tips and patch summaries without a new APK. They ask GitHub for `index.json` on the `main` branch at most once a day, and download only the files that changed.
+
+1. Edit the files in `assets/text`. Put the new patch in `patches.json`, and remove patches from the last season.
+2. Write the index: `UPDATE_INDEX=1 ./gradlew :app:testDebugUnitTest --tests '*TextIndexUpdate*' --rerun`
+3. Run all the tests, then push to `main`. **Pushing publishes the text to every phone.**
+
+If older apps could not read a changed file, raise `TextIndex.FORMAT` in the same release. Those apps then keep the text they have.
 
 ## About the data
 
@@ -75,7 +90,8 @@ UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun
 - It blocks busy clients with HTTP 405 for a while. The app sends one request at a time, at most every 12 hours per rank unless you pull to refresh.
 - The app ships without official data. It downloads what it needs from the service and keeps it on the phone.
 - Builds are three to four core items without boots. The app asks for one hero when their Build tab opens, because the service often fails (HTTP 500) when asked for a whole rank. Mythical Honor and Mythical Glory show the Mythic builds, labelled as such (`Rank.buildRank`).
-- The update check is the only request that does not go to Moonton. It asks GitHub for the newest release, at most once a day.
+- Only two requests do not go to Moonton. Both ask GitHub, at most once a day: one for the newest release, one for newer text.
+- The official skill, item and spell texts can lag behind a patch. In December 2026 the Retribution text still described a bonus the patch had removed.
 - Android backs up only the player's own choices, such as stars and practised lessons (`res/xml/backup_rules.xml`).
 - Pick rate is a hero's share of all picks, so an average hero has about 0.75%.
 - The dated rates are not daily values. Each is the average from that date to the newest day. Single weeks cannot be worked out from them, because the number of games is not given.
