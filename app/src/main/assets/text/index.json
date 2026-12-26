@@ -1,12 +1,12 @@
 {
     "format": 1,
-    "version": 2026122602,
+    "version": 2026122603,
     "files": {
         "patches": "e2a9d864df80aeaf3a3308bf10158664a30e01e24dcff2c553961280d9f73bfc",
         "lessons": "58c9d64c7e6a5e5dce251f62c345f077d62697bd14a1ebcfb504658d4ecaa689",
         "counters": "ed02967b9272ce802d266caa0c0a0ba3026a164203664d0d9367129352d0aa5e",
-        "bangla-heroes": "6bd69dff86b161e249e8c720a4b7bbe97fc683351e8c9133548c0563051fe962",
-        "bangla-items": "3bacedb2f0e6c170ccc6f0b483ab5fd8eb1efa1005d0e7b457af0d93e3d028e5",
-        "item-advice": "139a56365fe5f4aff233a9e32ad1318d01d7f4b43a308f22e3e6aff7c2576759"
+        "bangla-heroes": "f4d9accad4f7e0131c117e0544fe5097eb0c8ab905fb4cd3f090cb929f36ac1b",
+        "bangla-items": "237f577ada0dd4dd2c8d8a2ce2e5902eebb853f986a563aa466cb7640c3bd1da",
+        "item-advice": "63fd57e2ed2f777065e7bb4ec3b3b1bf996c0c6dc27e7644dc6f9a48c23df9f7"
     }
 }
