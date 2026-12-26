@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import io.github.gaziashiq.buddy.R
 import io.github.gaziashiq.buddy.data.Hero
+import io.github.gaziashiq.buddy.data.PatchChange
 import io.github.gaziashiq.buddy.ui.AppIcon
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.Palette
@@ -75,6 +76,8 @@ private const val TABS_INDEX = 2
 fun DetailScreen(
     viewModel: DetailViewModel,
     starred: Boolean,
+    /** What the recent patches did to this hero. */
+    changes: List<PatchChange>,
     onStar: (Int) -> Unit,
     onBack: () -> Unit,
     onHeroClick: (Int) -> Unit,
@@ -125,7 +128,7 @@ fun DetailScreen(
                 }
                 item("tabs") { Tabs(page, onPage) }
                 when (page) {
-                    Page.STATS -> statsPage(shown)
+                    Page.STATS -> statsPage(shown, changes)
                     Page.MATCHUPS -> matchupsPage(shown, language, onStar, onHeroClick)
                     Page.BUILD -> buildPage(shown, viewModel::onRetryTexts, viewModel::onBuildShown)
                     Page.SKILLS -> skillsPage(shown, viewModel::onRetryTexts)

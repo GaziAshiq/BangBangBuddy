@@ -12,7 +12,9 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,10 +24,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.gaziashiq.buddy.data.LessonLink
+import io.github.gaziashiq.buddy.data.byHero
 import io.github.gaziashiq.buddy.ui.BuddyTheme
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.MainTab
 import io.github.gaziashiq.buddy.ui.MainTabs
+import io.github.gaziashiq.buddy.ui.PatchRow
+import io.github.gaziashiq.buddy.ui.PatchScreen
 import io.github.gaziashiq.buddy.ui.UpdateNotice
 import io.github.gaziashiq.buddy.ui.counter.CounterScreen
 import io.github.gaziashiq.buddy.ui.detail.DetailScreen
@@ -53,6 +58,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Serializable private data object HomeRoute
+@Serializable private data object PatchRoute
 @Serializable private data class DetailRoute(val heroId: Int)
 
 @Composable
@@ -60,9 +66,17 @@ private fun Screens(app: BuddyApp) {
     val nav = rememberNavController()
     val scope = rememberCoroutineScope()
     LifecycleStartEffect(Unit) {
-        val check = scope.launch { app.updates.check() }
+        val check = scope.launch {
+            launch { app.updates.check() }
+            if (app.repository.patches.value.isEmpty()) app.repository.readText()
+            app.updateText()
+        }
         onStopOrDispose { check.cancel() }
     }
+    val patches by app.repository.patches.collectAsStateWithLifecycle()
+    val changes = remember(patches) { patches.byHero() }
+    val starred by app.preferences.starred.collectAsStateWithLifecycle()
+    val meta by app.repository.meta.collectAsStateWithLifecycle()
     NavHost(
         navController = nav,
         startDestination = HomeRoute,
@@ -84,6 +98,15 @@ private fun Screens(app: BuddyApp) {
                         viewModel = home,
                         onLanguage = app.preferences::setLanguage,
                         onHeroClick = { nav.navigate(DetailRoute(it)) { launchSingleTop = true } },
+                        patch = {
+                            val seen by app.preferences.seenPatch.collectAsStateWithLifecycle()
+                            PatchRow(
+                                patches,
+                                mine = meta?.standings.orEmpty().filter { it.hero.id in starred }.map { it.hero.name },
+                                seen = seen == patches.firstOrNull()?.version,
+                                onOpen = { nav.navigate(PatchRoute) { launchSingleTop = true } },
+                            )
+                        },
                     )
                 },
                 counter = { CounterScreen(app.repository, app.preferences) },
@@ -101,12 +124,16 @@ private fun Screens(app: BuddyApp) {
                 },
             )
         }
+        composable<PatchRoute> {
+            LaunchedEffect(patches) { patches.firstOrNull()?.let { app.preferences.seePatch(it.version) } }
+            PatchScreen(patches, meta, starred, onBack = { nav.popBackStack() }) { nav.navigate(DetailRoute(it)) { launchSingleTop = true } }
+        }
         composable<DetailRoute> { entry ->
             val heroId = entry.toRoute<DetailRoute>().heroId
-            val starred by app.preferences.starred.collectAsStateWithLifecycle()
             DetailScreen(
                 viewModel = viewModel { DetailViewModel(app.repository, app.preferences, heroId) },
                 starred = heroId in starred,
+                changes = meta?.get(heroId)?.let { changes[it.hero.name] }.orEmpty(),
                 onStar = app.preferences::toggleStar,
                 onBack = { nav.popBackStack() },
                 onHeroClick = { nav.navigate(DetailRoute(it)) },

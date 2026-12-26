@@ -92,7 +92,13 @@ private val Edge = 16.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(viewModel: HomeViewModel, onLanguage: (Language) -> Unit, onHeroClick: (Int) -> Unit) {
+fun HomeScreen(
+    viewModel: HomeViewModel,
+    onLanguage: (Language) -> Unit,
+    onHeroClick: (Int) -> Unit,
+    /** Sits above My heroes and the list of all heroes. */
+    patch: @Composable () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val updateFailed by viewModel.updateFailed.collectAsStateWithLifecycle()
@@ -105,7 +111,7 @@ fun HomeScreen(viewModel: HomeViewModel, onLanguage: (Language) -> Unit, onHeroC
             when (val content = state.content) {
                 HomeContent.Loading ->
                     if (updateFailed) NotDownloaded(onRetry = viewModel::onPullToRefresh) else Waiting()
-                else -> HeroGrid(state, content, updateFailed, viewModel, onHeroClick)
+                else -> HeroGrid(state, content, updateFailed, viewModel, onHeroClick, patch)
             }
         }
     }
@@ -118,6 +124,7 @@ private fun HeroGrid(
     updateFailed: Boolean,
     viewModel: HomeViewModel,
     onHeroClick: (Int) -> Unit,
+    patch: @Composable () -> Unit,
 ) {
     val filter = state.filter
     val grid = rememberLazyGridState()
@@ -157,6 +164,7 @@ private fun HeroGrid(
             modifier = Modifier.fillMaxSize(),
         ) {
             full("status") { StatusRow(state.dataDay, updateFailed, filter, viewModel::onSort) }
+            if (filter.query.isBlank() && (filter.mine || filter.lane == null)) full("patch") { patch() }
             when (content) {
                 is HomeContent.Tiers -> tiers(content, filter, onHeroClick)
                 is HomeContent.Mine -> mine(

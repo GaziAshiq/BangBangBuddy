@@ -28,10 +28,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.gaziashiq.buddy.data.Hero
 import io.github.gaziashiq.buddy.data.Language
+import io.github.gaziashiq.buddy.data.PatchChange
 import io.github.gaziashiq.buddy.data.Rank
 import io.github.gaziashiq.buddy.data.WindowWin
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.Palette
+import io.github.gaziashiq.buddy.ui.PatchChanges
 import io.github.gaziashiq.buddy.ui.Type
 import io.github.gaziashiq.buddy.ui.difficulty
 import io.github.gaziashiq.buddy.ui.percent
@@ -42,7 +44,7 @@ import io.github.gaziashiq.buddy.ui.trend
 import java.util.Locale
 import kotlin.math.abs
 
-internal fun LazyListScope.statsPage(state: DetailState) {
+internal fun LazyListScope.statsPage(state: DetailState, changes: List<PatchChange>) {
     val standing = state.standing
     item("rates") {
         Section(tr("Week to ${state.dataDay}", "${state.dataDay} পর্যন্ত 7 দিন")) {
@@ -50,6 +52,9 @@ internal fun LazyListScope.statsPage(state: DetailState) {
             RateLine("Pick rate", "%.2f%%".format(Locale.ENGLISH, standing.rates.pick), popularity(standing.rates.pick, LocalLanguage.current))
             RateLine("Ban rate", percent(standing.rates.ban), tr("Share of games", "যত ম্যাচে ban হয়"))
         }
+    }
+    if (changes.isNotEmpty()) {
+        item("patch") { Section(tr("Recent patches", "সাম্প্রতিক patch")) { PatchChanges(changes, label = true) } }
     }
     if (standing.history.size > 1) {
         item("form") {
