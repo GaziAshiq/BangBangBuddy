@@ -61,7 +61,7 @@ import io.github.gaziashiq.buddy.ui.lessonText
 import io.github.gaziashiq.buddy.ui.sectionStyle
 import io.github.gaziashiq.buddy.ui.tr
 
-private val RowTitle = Type.Text.copy(fontWeight = FontWeight.Bold)
+private val RowTitle @Composable get() = Type.Text.copy(fontWeight = FontWeight.Bold)
 
 /** Short lessons on playing the game. [onLink] opens the part of the app a lesson points to. */
 @Composable
@@ -142,7 +142,7 @@ private fun LessonRow(lesson: Lesson, practised: Boolean, onOpen: () -> Unit) {
             Text(lesson.title.say(language), style = RowTitle, color = Palette.Moonlight)
             Text(lesson.summary.say(language), style = Type.Small, color = Palette.Haze)
         }
-        if (practised) AppIcon(R.drawable.ic_check, tr("Practised", "Practice করা হয়েছে"), Palette.Up)
+        if (practised) AppIcon(R.drawable.ic_check, tr("Practised", "Practice করেছ"), Palette.Up)
     }
 }
 
@@ -189,7 +189,7 @@ private fun LessonPage(
         Text(
             tr(
                 "BangBangBuddy's advice, not official. Times were checked in December 2026 and can change after a patch.",
-                "এটা BangBangBuddy-এর পরামর্শ, official নয়। সময়গুলো December 2026-এ দেখা হয়েছে, patch-এর পর বদলাতে পারে।",
+                "এটা BangBangBuddy-এর tip, official না। সময়গুলো December 2026-এ দেখা হয়েছে, patch-এর পর বদলাতে পারে।",
             ),
             style = Type.Small, color = Palette.Haze, modifier = Modifier.padding(top = 16.dp),
         )

@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -13,6 +14,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.github.gaziashiq.buddy.R
+import io.github.gaziashiq.buddy.data.Language
 import io.github.gaziashiq.buddy.data.Tier
 
 /** Night over the Land of Dawn. Tiers run from sunrise (S) back down into dusk (D). */
@@ -53,9 +55,16 @@ object Type {
     val Name = display(21, 23, FontWeight.Bold)
     val Figure = display(23, 25, FontWeight.Bold)
     val FigureLarge = display(38, 40, FontWeight.ExtraBold)
-    val Text = body(16, 24, FontWeight.Normal)
+    val Text @Composable @ReadOnlyComposable get() = if (bangla) TextBangla else TextEnglish
     val Label = body(15, 20, FontWeight.Medium)
-    val Small = body(14, 19, FontWeight.Normal)
+    val Small @Composable @ReadOnlyComposable get() = if (bangla) SmallBangla else SmallEnglish
+
+    /** Bangla vowel signs and joined letters reach above and below the line, so its lines sit further apart. */
+    private val TextEnglish = body(16, 24, FontWeight.Normal)
+    private val TextBangla = body(16, 27, FontWeight.Normal)
+    private val SmallEnglish = body(14, 19, FontWeight.Normal)
+    private val SmallBangla = body(14, 22, FontWeight.Normal)
+    private val bangla @Composable @ReadOnlyComposable get() = LocalLanguage.current == Language.BANGLA
 
     private fun display(size: Int, line: Int, weight: FontWeight) = TextStyle(
         fontFamily = Display, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, fontFeatureSettings = "tnum",
@@ -81,8 +90,10 @@ private val Colors = darkColorScheme(
     inversePrimary = Palette.Sunrise,
 )
 
-private val Typography = Typography(bodyLarge = Type.Text, bodyMedium = Type.Small, labelLarge = Type.Label)
-
 @Composable
 fun BuddyTheme(content: @Composable () -> Unit) =
-    MaterialTheme(colorScheme = Colors, typography = Typography, content = content)
+    MaterialTheme(
+        colorScheme = Colors,
+        typography = Typography(bodyLarge = Type.Text, bodyMedium = Type.Small, labelLarge = Type.Label),
+        content = content,
+    )
