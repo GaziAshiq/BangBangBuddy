@@ -61,7 +61,7 @@ UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun
 | `data/MetaScore.kt` | The tier rating. Change the numbers here to change what counts as strong |
 | `data/MyHeroes.kt` | Bans, threats, backups and suggestions for starred heroes |
 | `data/GearParser.kt`, `data/Gear.kt` | Items, spells, talents and builds |
-| `ui/SkillText.kt` | The keywords highlighted in skill, combo and item text |
+| `ui/SkillText.kt` | How text to read looks: keyword colours, the highlighter stroke and combo steps |
 | `data/OwnText.kt` | Downloads newer editions of the files in `assets/text` |
 | `data/Patches.kt`, `ui/PatchScreen.kt` | The patch summaries |
 | `ui/home`, `ui/counter`, `ui/items`, `ui/learn`, `ui/detail` | The screens |
@@ -69,7 +69,7 @@ UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun
 | `assets/text/bangla-items.json` | Bangla for official item, spell and talent text, stored under a hash of the English line (`BanglaText.key`). A line changed by a patch shows in English until it is added here; `GearTest` lists what is missing |
 | `assets/text/bangla-heroes.json` | The same for skills, combos, tips and hero introductions |
 | `assets/text/counters.json` | Each hero's traits as letters, and which items answer them. `data/Counters.kt` explains the letters. Add new heroes here; `CountersTest` lists what is missing |
-| `assets/text/lessons.json` | The lessons in both languages. `**words**` are shown bold. `LessonsTest` checks the Roam and Jungle numbers against the official item text; check the Turtle and Lord times by hand after a big patch |
+| `assets/text/lessons.json` | The lessons in both languages. `**words**` get a highlighter stroke, here and in the other text files. `LessonsTest` checks the Roam and Jungle numbers against the official item text; check the Turtle and Lord times by hand after a big patch |
 | `assets/text/patches.json` | What the recent game patches changed, in both languages |
 | `assets/text/index.json` | Version and SHA-256 of the files above. Written by `TextIndexUpdate`, never by hand |
 | `assets/text/item-advice.json` | The app's own item tips in both languages |
@@ -100,7 +100,12 @@ If older apps could not read a changed file, raise `TextIndex.FORMAT` in the sam
 
 ## Developer
 
-Developed by Gazi Ashiq, [gaziashiq.dev@gmail.com](mailto:gaziashiq.dev@gmail.com).
+Developed by Gazi Ashiq.
+
+- Email: [gaziashiq.dev@gmail.com](mailto:gaziashiq.dev@gmail.com)
+- GitHub: [GaziAshiq](https://github.com/GaziAshiq)
+- Instagram: [gazi__ashiq](https://www.instagram.com/gazi__ashiq/)
+- X (Twitter): [gazi__ashiq](https://x.com/gazi__ashiq)
 
 ## Licence
 

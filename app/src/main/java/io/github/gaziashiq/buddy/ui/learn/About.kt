@@ -9,6 +9,8 @@ import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -41,8 +43,14 @@ import kotlinx.coroutines.withContext
 
 private const val DEVELOPER = "Gazi Ashiq"
 private const val EMAIL = "gaziashiq.dev@gmail.com"
+private val PROFILES = listOf(
+    "GitHub" to "https://github.com/GaziAshiq",
+    "Instagram" to "https://www.instagram.com/gazi__ashiq/",
+    "X (Twitter)" to "https://x.com/gazi__ashiq",
+)
 
 /** Sharing the app, who made it, and who did not. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun About(updates: Updates, onShare: () -> Unit) {
     val context = LocalContext.current
@@ -63,12 +71,10 @@ internal fun About(updates: Updates, onShare: () -> Unit) {
         Text("Version ${updates.installed}", style = Type.Text, color = Palette.Moonlight)
         update?.let { Go(tr("Download version ${it.version}", "Version ${it.version} download করো")) { download(context, it) } }
         Text(tr("Developed by $DEVELOPER", "বানিয়েছে $DEVELOPER"), style = Type.Text, color = Palette.Moonlight)
-        Text(
-            EMAIL, style = Type.Label, color = Palette.Sunrise,
-            modifier = Modifier.clip(PortraitShape)
-                .clickable(onClickLabel = tr("Write an email", "Email লেখো"), role = Role.Button) { writeEmail(context) }
-                .heightIn(min = 48.dp).padding(vertical = 14.dp),
-        )
+        Contact(EMAIL, tr("Write an email", "Email লেখো")) { open(context, "mailto:$EMAIL?subject=BangBangBuddy", EMAIL) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            PROFILES.forEach { (name, url) -> Contact(name, tr("Open $name", "$name খোলো")) { open(context, url, url) } }
+        }
         Text(
             tr(
                 "BangBangBuddy is a free fan app. It is not made, checked or supported by Moonton. " +
@@ -80,6 +86,13 @@ internal fun About(updates: Updates, onShare: () -> Unit) {
         )
     }
 }
+
+@Composable
+private fun Contact(text: String, action: String, onClick: () -> Unit) = Text(
+    text, style = Type.Label, color = Palette.Sunrise,
+    modifier = Modifier.clip(PortraitShape).clickable(onClickLabel = action, role = Role.Button, onClick = onClick)
+        .heightIn(min = 48.dp).padding(vertical = 14.dp),
+)
 
 /** Opens Android's share menu with this app's own APK. Further taps are ignored until the file is ready. */
 @Composable
@@ -123,8 +136,13 @@ private fun shareIntent(context: Context, app: File): Intent {
     return Intent.createChooser(send, null)
 }
 
-private fun writeEmail(context: Context) = try {
-    context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$EMAIL?subject=BangBangBuddy")))
-} catch (_: ActivityNotFoundException) {
-    Toast.makeText(context, EMAIL, Toast.LENGTH_LONG).show()
+/** Opens an address in its own app or the browser, or shows [address] when the phone has neither. */
+private fun open(context: Context, link: String, address: String) {
+    val uri = Uri.parse(link)
+    val action = if (uri.scheme == "mailto") Intent.ACTION_SENDTO else Intent.ACTION_VIEW
+    try {
+        context.startActivity(Intent(action, uri))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, address, Toast.LENGTH_LONG).show()
+    }
 }
