@@ -93,7 +93,7 @@ internal fun LazyListScope.matchupsPage(
             "partners", language.say("Play with", "এদের সাথে ভালো জমে"),
             language.say(
                 "Change in $name\u2019s win rate, in points, on the same team.",
-                "এরা একই টিমে থাকলে $name-এর win rate কত point বদলায়।",
+                "এরা একই team-এ থাকলে $name-এর win rate কত point বদলায়।",
             ),
             tip(together.worst.filter { it.change < 0 }, guide.partners),
             together.best.filter { it.change > 0 }, state.meta, onHeroClick,
