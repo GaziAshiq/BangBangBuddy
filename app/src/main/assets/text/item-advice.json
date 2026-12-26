@@ -1,266 +1,266 @@
 {
  "2006": {
-  "en": "For Basic Attack heroes against high-HP tanks and fighters. The damage follows the target's current HP, so it is strongest at the start of a fight.",
-  "bn": "Basic Attack hero হলে, আর সামনে বেশি HP-র tank বা fighter থাকলে এটা নাও। Damage হয় target-এর এখনকার HP ধরে, তাই fight-এর শুরুতেই সবচেয়ে বেশি লাগে।"
+  "en": "For Basic Attack heroes against high-HP tanks and fighters. The damage follows the target's current HP, so it is **strongest at the start of a fight**.",
+  "bn": "Basic Attack hero হলে, আর সামনে বেশি HP-র tank বা fighter থাকলে এটা নাও। Damage হয় target-এর এখনকার HP ধরে, তাই **fight-এর শুরুতেই সবচেয়ে বেশি** লাগে।"
  },
  "2008": {
-  "en": "For heroes who attack fast. Keep hitting the same target to build stacks and slow them so they cannot run.",
-  "bn": "তোমার hero দ্রুত attack করলে এটা নাও। একজনকেই মারতে থাকো: stack জমবে, সে slow হবে, আর পালাতে পারবে না।"
+  "en": "For heroes who attack fast. **Keep hitting the same target** to build stacks and slow them so they cannot run.",
+  "bn": "তোমার hero দ্রুত attack করলে এটা নাও। **একজনকেই মারতে থাকো**: stack জমবে, সে slow হবে, আর পালাতে পারবে না।"
  },
  "2009": {
-  "en": "For heroes whose Basic Attacks trigger extra effects. It does not reward Crit builds, because Crit Chance turns into Attack Speed.",
-  "bn": "যেসব hero-র Basic Attack-এ বাড়তি effect আছে, এটা তাদের item। Crit build-এ নিও না, কারণ এখানে Crit Chance বদলে Attack Speed হয়ে যায়।"
+  "en": "For heroes whose Basic Attacks trigger extra effects. It **does not reward Crit builds**, because Crit Chance turns into Attack Speed.",
+  "bn": "যেসব hero-র Basic Attack-এ বাড়তি effect আছে, এটা তাদের item। **Crit build-এ নিও না**, কারণ এখানে Crit Chance বদলে Attack Speed হয়ে যায়।"
  },
  "2011": {
-  "en": "Buy it when physical assassins or marksmen keep bursting you. Use it just before their damage lands, not after. It does not stop Magic Damage.",
-  "bn": "Physical assassin বা marksman বারবার তোমাকে burst করলে এটা কেনো। Damage লাগার ঠিক আগে চাপো, পরে না। Magic Damage কিন্তু এটা আটকায় না।"
+  "en": "Buy it when physical assassins or marksmen keep bursting you. Use it **just before their damage lands**, not after. It does not stop Magic Damage.",
+  "bn": "Physical assassin বা marksman বারবার তোমাকে burst করলে এটা কেনো। **Damage লাগার ঠিক আগে** চাপো, পরে না। Magic Damage কিন্তু এটা আটকায় না।"
  },
  "2013": {
-  "en": "For fighters who stay in long fights. Its bonus needs time to build, so it suits heroes who keep hitting rather than one-shot burst.",
-  "bn": "লম্বা fight করা fighter-দের item। Stack জমতে সময় লাগে, তাই এক combo-তে burst দেওয়া hero-র চেয়ে টানা মারতে থাকা hero-র সাথে বেশি মানায়।"
+  "en": "For fighters who stay in long fights. Its bonus **needs time to build**, so it suits heroes who keep hitting rather than one-shot burst.",
+  "bn": "লম্বা fight করা fighter-দের item। **Stack জমতে সময় লাগে**, তাই এক combo-তে burst দেওয়া hero-র চেয়ে টানা মারতে থাকা hero-র সাথে বেশি মানায়।"
  },
  "2014": {
-  "en": "Buy it early when you expect to get kills. Every death loses stacks, so do not take risky fights just to finish someone.",
-  "bn": "Kill পাবে মনে হলে শুরুর দিকেই কেনো। প্রতিবার মরলে stack কমে, তাই একটা kill-এর লোভে risk নিও না।"
+  "en": "Buy it early when you expect to get kills. **Every death loses stacks**, so do not take risky fights just to finish someone.",
+  "bn": "Kill পাবে মনে হলে শুরুর দিকেই কেনো। **প্রতিবার মরলে stack কমে**, তাই একটা kill-এর লোভে risk নিও না।"
  },
  "3001": {
-  "en": "Buy it when enemies stack Physical Defense. The more armor they have, the more it gives.",
-  "bn": "Enemy Physical Defense কিনতে থাকলে এটা নাও। ওদের armor যত বেশি, এটা তত কাজে দেয়।"
+  "en": "Buy it when **enemies stack Physical Defense**. The more armor they have, the more it gives.",
+  "bn": "**Enemy Physical Defense কিনতে থাকলে** এটা নাও। ওদের armor যত বেশি, এটা তত কাজে দেয়।"
  },
  "3002": {
-  "en": "For Crit marksmen who need to survive by attacking. Enemy items that cut healing make it weaker.",
-  "bn": "Crit marksman-দের জন্য: attack করতে করতে HP ফিরিয়ে টিকে থাকবে। Enemy-র কাছে healing কমানোর item থাকলে এর কাজ কমে যায়।"
+  "en": "For Crit marksmen who need to **survive by attacking**. Enemy items that cut healing make it weaker.",
+  "bn": "Crit marksman-দের জন্য: **attack করতে করতে HP ফিরিয়ে** টিকে থাকবে। Enemy-র কাছে healing কমানোর item থাকলে এর কাজ কমে যায়।"
  },
  "3003": {
-  "en": "A main damage item for Crit builds. Pair it with items that add Crit Chance, such as Windtalker or Haas' Claws.",
-  "bn": "Crit build-এর মূল damage item। সাথে Crit Chance বাড়ায় এমন কিছু নাও, যেমন Windtalker বা Haas' Claws।"
+  "en": "A main damage item for Crit builds. Pair it with **items that add Crit Chance**, such as Windtalker or Haas' Claws.",
+  "bn": "Crit build-এর মূল damage item। **সাথে Crit Chance বাড়ায় এমন কিছু** নাও, যেমন Windtalker বা Haas' Claws।"
  },
  "3004": {
-  "en": "For heroes who mix skills and Basic Attacks. Use one skill, hit once, then use the next skill.",
-  "bn": "Skill আর Basic Attack মিলিয়ে খেললে এটা নাও। একটা skill, একটা hit, তারপর পরের skill।"
+  "en": "For heroes who mix skills and Basic Attacks. **Use one skill, hit once**, then use the next skill.",
+  "bn": "Skill আর Basic Attack মিলিয়ে খেললে এটা নাও। **একটা skill, একটা hit**, তারপর পরের skill।"
  },
  "3005": {
-  "en": "Helps clear minion waves quickly and adds Attack Speed and Crit. Good when you want to farm fast and hit several enemies.",
-  "bn": "Minion wave দ্রুত clear হয়, সাথে Attack Speed আর Crit-ও পাও। তাড়াতাড়ি farm করতে আর একসাথে কয়েকজনকে মারতে ভালো।"
+  "en": "Helps **clear minion waves quickly** and adds Attack Speed and Crit. Good when you want to farm fast and hit several enemies.",
+  "bn": "**Minion wave দ্রুত clear** হয়, সাথে Attack Speed আর Crit-ও পাও। তাড়াতাড়ি farm করতে আর একসাথে কয়েকজনকে মারতে ভালো।"
  },
  "3007": {
-  "en": "For assassins who open from hiding. Wait out of combat first, then start with a Basic Attack on a soft target.",
-  "bn": "লুকিয়ে থেকে হঠাৎ মারা assassin-দের item। আগে fight-এর বাইরে অপেক্ষা করো, তারপর squishy কাউকে Basic Attack দিয়ে শুরু করো।"
+  "en": "For assassins who open from hiding. **Wait out of combat first**, then start with a Basic Attack on a soft target.",
+  "bn": "লুকিয়ে থেকে হঠাৎ মারা assassin-দের item। **আগে fight-এর বাইরে অপেক্ষা** করো, তারপর squishy কাউকে Basic Attack দিয়ে শুরু করো।"
  },
  "3008": {
-  "en": "Big damage for finishing enemies. Usually a later item, because it gives no defense or lifesteal.",
-  "bn": "Enemy-কে finish করার মতো বড় damage। এতে defense বা lifesteal নেই, তাই সাধারণত পরের দিকে কেনা হয়।"
+  "en": "Big damage for finishing enemies. Usually a later item, because it gives **no defense or lifesteal**.",
+  "bn": "Enemy-কে finish করার মতো বড় damage। এতে **defense বা lifesteal নেই**, তাই সাধারণত পরের দিকে কেনা হয়।"
  },
  "3009": {
-  "en": "A good early damage item for skill-based physical heroes, especially against enemies with little armor.",
-  "bn": "Skill দিয়ে খেলা physical hero-দের জন্য শুরুর দিকের ভালো damage item। Enemy-র armor কম হলে আরও ভালো কাজ করে।"
+  "en": "A good early damage item for skill-based physical heroes, especially against **enemies with little armor**.",
+  "bn": "Skill দিয়ে খেলা physical hero-দের জন্য শুরুর দিকের ভালো damage item। **Enemy-র armor কম হলে** আরও ভালো কাজ করে।"
  },
  "3012": {
-  "en": "For Basic Attack heroes who get jumped on. The shield gives you a moment to escape or turn the fight.",
-  "bn": "Basic Attack hero খেলছ আর enemy বারবার তোমার উপর ঝাঁপ দিচ্ছে? এটা নাও। Shield-টা তোমাকে পালানোর বা উল্টো মারার সময় দেবে।"
+  "en": "For Basic Attack heroes **who get jumped on**. The shield gives you a moment to escape or turn the fight.",
+  "bn": "Basic Attack hero খেলছ আর enemy **বারবার তোমার উপর ঝাঁপ** দিচ্ছে? এটা নাও। Shield-টা তোমাকে পালানোর বা উল্টো মারার সময় দেবে।"
  },
  "3013": {
-  "en": "Buy it when the enemy team heals or shields a lot, or has very high HP. Hit the healed target first so the effect is on before the healing comes.",
-  "bn": "Enemy team অনেক heal বা shield করলে, বা ওদের HP খুব বেশি হলে কেনো। Heal আসার আগেই target-কে একবার মেরে রাখো, যাতে effect-টা আগে থেকেই চালু থাকে।"
+  "en": "Buy it when the enemy team heals or shields a lot, or has very high HP. Hit the healed target first so the effect is on **before the healing comes**.",
+  "bn": "Enemy team অনেক heal বা shield করলে, বা ওদের HP খুব বেশি হলে কেনো। **Heal আসার আগেই** target-কে একবার মেরে রাখো, যাতে effect-টা আগে থেকেই চালু থাকে।"
  },
  "3014": {
-  "en": "For physical heroes who need to chase or reposition after using their Ultimate.",
-  "bn": "Ultimate দেওয়ার পর তাড়া করতে বা জায়গা বদলাতে হয়, এমন physical hero-দের জন্য।"
+  "en": "For physical heroes who need to chase or reposition **after using their Ultimate**.",
+  "bn": "**Ultimate দেওয়ার পর তাড়া** করতে বা জায়গা বদলাতে হয়, এমন physical hero-দের জন্য।"
  },
  "3015": {
-  "en": "For marksmen facing armor. The longer range lets you hit from a safer place.",
-  "bn": "Enemy-র armor আছে, আর তুমি marksman? এটা নাও। Range বাড়ে, তাই আরও safe জায়গা থেকে মারতে পারবে।"
+  "en": "For marksmen facing armor. The longer range lets you **hit from a safer place**.",
+  "bn": "Enemy-র armor আছে, আর তুমি marksman? এটা নাও। Range বাড়ে, তাই আরও **safe জায়গা থেকে মারতে** পারবে।"
  },
  "1010": {
-  "en": "A temporary boost, not a permanent item. Buy it right before a big fight, such as Lord.",
-  "bn": "এটা কিছুক্ষণের boost, সবসময়ের item না। Lord-এর মতো বড় fight-এর ঠিক আগে কেনো।"
+  "en": "A temporary boost, not a permanent item. Buy it **right before a big fight**, such as Lord.",
+  "bn": "এটা কিছুক্ষণের boost, সবসময়ের item না। Lord-এর মতো **বড় fight-এর ঠিক আগে** কেনো।"
  },
  "1110": {
-  "en": "A temporary boost, not a permanent item. Buy it right before a big fight, such as Lord.",
-  "bn": "এটা কিছুক্ষণের boost, সবসময়ের item না। Lord-এর মতো বড় fight-এর ঠিক আগে কেনো।"
+  "en": "A temporary boost, not a permanent item. Buy it **right before a big fight**, such as Lord.",
+  "bn": "এটা কিছুক্ষণের boost, সবসময়ের item না। Lord-এর মতো **বড় fight-এর ঠিক আগে** কেনো।"
  },
  "1210": {
-  "en": "A temporary boost, not a permanent item. Buy it right before a big fight, such as Lord.",
-  "bn": "এটা কিছুক্ষণের boost, সবসময়ের item না। Lord-এর মতো বড় fight-এর ঠিক আগে কেনো।"
+  "en": "A temporary boost, not a permanent item. Buy it **right before a big fight**, such as Lord.",
+  "bn": "এটা কিছুক্ষণের boost, সবসময়ের item না। Lord-এর মতো **বড় fight-এর ঠিক আগে** কেনো।"
  },
  "2106": {
-  "en": "For mages who run out of mana or want to use skills more often. Usually an early item.",
-  "bn": "Mage খেলতে গিয়ে Mana শেষ হয়ে গেলে, বা আরও ঘন ঘন skill দিতে চাইলে নাও। সাধারণত শুরুর দিকের item।"
+  "en": "For mages who **run out of mana** or want to use skills more often. Usually an early item.",
+  "bn": "Mage খেলতে গিয়ে **Mana শেষ হয়ে গেলে**, বা আরও ঘন ঘন skill দিতে চাইলে নাও। সাধারণত শুরুর দিকের item।"
  },
  "2107": {
-  "en": "Buy it when enemies dive you. Use it when their Ultimate is coming, and only if teammates are near to help when it ends.",
-  "bn": "Enemy তোমার উপর dive দিলে কেনো। ওদের Ultimate আসার সময় চাপো। তবে কাছে teammate থাকলে তবেই, যাতে এটা শেষ হলে তারা তোমাকে বাঁচাতে পারে।"
+  "en": "Buy it when enemies dive you. Use it when their Ultimate is coming, and **only if teammates are near** to help when it ends.",
+  "bn": "Enemy তোমার উপর dive দিলে কেনো। ওদের Ultimate আসার সময় চাপো। তবে **কাছে teammate থাকলে তবেই**, যাতে এটা শেষ হলে তারা তোমাকে বাঁচাতে পারে।"
  },
  "2108": {
-  "en": "For magic heroes who rely on Basic Attacks, not for mages who only use skills.",
-  "bn": "Basic Attack-এর উপর চলে এমন magic hero-দের item। শুধু skill দিয়ে খেলা mage-দের না।"
+  "en": "For magic heroes who **rely on Basic Attacks**, not for mages who only use skills.",
+  "bn": "**Basic Attack-এর উপর চলে** এমন magic hero-দের item। শুধু skill দিয়ে খেলা mage-দের না।"
  },
  "2112": {
-  "en": "For mages who deal steady damage over a long fight, especially against high-HP enemies.",
-  "bn": "লম্বা fight-এ টানা damage দেওয়া mage-দের জন্য। Enemy-র HP বেশি হলে আরও ভালো।"
+  "en": "For mages who deal **steady damage over a long fight**, especially against high-HP enemies.",
+  "bn": "**লম্বা fight-এ টানা damage** দেওয়া mage-দের জন্য। Enemy-র HP বেশি হলে আরও ভালো।"
  },
  "3101": {
-  "en": "Buy it when enemies stack Magic Defense. The more they have, the more it gives.",
-  "bn": "Enemy Magic Defense কিনতে থাকলে এটা নাও। ওদের Magic Defense যত বেশি, এটা তত কাজে দেয়।"
+  "en": "Buy it when **enemies stack Magic Defense**. The more they have, the more it gives.",
+  "bn": "**Enemy Magic Defense কিনতে থাকলে** এটা নাও। ওদের Magic Defense যত বেশি, এটা তত কাজে দেয়।"
  },
  "3102": {
-  "en": "The most direct way to raise Magic Power. Best after you have other magic items, and it gives no safety.",
-  "bn": "Magic Power বাড়ানোর সবচেয়ে সোজা রাস্তা। আগে অন্য magic item নিয়ে তারপর এটা নাও। তবে এটা তোমাকে বাঁচাবে না।"
+  "en": "The most direct way to raise Magic Power. Best **after you have other magic items**, and it gives no safety.",
+  "bn": "Magic Power বাড়ানোর সবচেয়ে সোজা রাস্তা। **আগে অন্য magic item নিয়ে** তারপর এটা নাও। তবে এটা তোমাকে বাঁচাবে না।"
  },
  "3103": {
-  "en": "For magic heroes who stay in the fight and hit often. It heals you as you deal damage, so enemy anti-heal makes it weaker.",
-  "bn": "যেসব magic hero fight-এ থেকে বারবার damage দেয়, এটা তাদের জন্য। Damage দিলেই HP ফিরে আসে, তাই enemy healing কমানোর item নিলে এর কাজ কমে যায়।"
+  "en": "For magic heroes who stay in the fight and hit often. It **heals you as you deal damage**, so enemy anti-heal makes it weaker.",
+  "bn": "যেসব magic hero fight-এ থেকে বারবার damage দেয়, এটা তাদের জন্য। **Damage দিলেই HP ফিরে** আসে, তাই enemy healing কমানোর item নিলে এর কাজ কমে যায়।"
  },
  "3104": {
-  "en": "Buy it to stop enemies from running or reaching you. Best on heroes whose skills hit many times.",
-  "bn": "Enemy যেন পালাতে বা তোমার কাছে আসতে না পারে, সেজন্য কেনো। যাদের skill অনেকবার hit করে, তাদের হাতে সবচেয়ে ভালো।"
+  "en": "Buy it to stop enemies from **running or reaching you**. Best on heroes whose skills hit many times.",
+  "bn": "Enemy যেন **পালাতে বা তোমার কাছে আসতে** না পারে, সেজন্য কেনো। যাদের skill অনেকবার hit করে, তাদের হাতে সবচেয়ে ভালো।"
  },
  "3105": {
-  "en": "The mage answer to healing, shields and high HP. Best on heroes who can hit several enemies again and again.",
-  "bn": "Enemy heal, shield বা বেশি HP নিয়ে খেলছে? Mage-দের জন্য উত্তর এটাই। কয়েকজনকে বারবার hit করতে পারলে সবচেয়ে ভালো।"
+  "en": "The mage answer to healing, shields and high HP. Best on heroes who can **hit several enemies again and again**.",
+  "bn": "Enemy heal, shield বা বেশি HP নিয়ে খেলছে? Mage-দের জন্য উত্তর এটাই। **কয়েকজনকে বারবার hit করতে** পারলে সবচেয়ে ভালো।"
  },
  "3106": {
-  "en": "For magic heroes who weave Basic Attacks between skills. Hit once after every skill.",
-  "bn": "Skill-এর ফাঁকে ফাঁকে Basic Attack দেওয়া magic hero-দের জন্য। প্রতিটা skill-এর পর একটা করে hit দাও।"
+  "en": "For magic heroes who weave Basic Attacks between skills. **Hit once after every skill**.",
+  "bn": "Skill-এর ফাঁকে ফাঁকে Basic Attack দেওয়া magic hero-দের জন্য। **প্রতিটা skill-এর পর একটা** করে hit দাও।"
  },
  "3108": {
-  "en": "For mages who already have damage and need protection from sudden burst. The shield returns between fights.",
-  "bn": "Damage আছে, কিন্তু হঠাৎ burst-এ মরে যাচ্ছ, এমন mage-দের জন্য। এক fight থেকে আরেক fight-এর মাঝে shield আবার ফিরে আসে।"
+  "en": "For mages who already have damage and need **protection from sudden burst**. The shield returns between fights.",
+  "bn": "Damage আছে, কিন্তু **হঠাৎ burst-এ মরে যাচ্ছ**, এমন mage-দের জন্য। এক fight থেকে আরেক fight-এর মাঝে shield আবার ফিরে আসে।"
  },
  "3109": {
-  "en": "For heroes whose Ultimate decides fights. It pays off when you join many kills and assists.",
-  "bn": "Ultimate দিয়েই fight জেতায় এমন hero-দের জন্য। যত kill আর assist-এ থাকবে, তত লাভ।"
+  "en": "For heroes whose Ultimate decides fights. It pays off when you **join many kills and assists**.",
+  "bn": "Ultimate দিয়েই fight জেতায় এমন hero-দের জন্য। **যত kill আর assist-এ থাকবে**, তত লাভ।"
  },
  "3110": {
-  "en": "For mages who hit several enemies at once. Good for clearing waves and for the first skill in a fight.",
-  "bn": "একসাথে কয়েকজনকে hit করা mage-দের জন্য। Wave clear করতে আর fight-এর প্রথম skill-এ ভালো কাজ দেয়।"
+  "en": "For mages who **hit several enemies at once**. Good for clearing waves and for the first skill in a fight.",
+  "bn": "**একসাথে কয়েকজনকে hit করা** mage-দের জন্য। Wave clear করতে আর fight-এর প্রথম skill-এ ভালো কাজ দেয়।"
  },
  "3111": {
-  "en": "A good early penetration item. Hitting the same enemy several times helps your whole team's magic damage.",
-  "bn": "শুরুর দিকের ভালো penetration item। একই enemy-কে কয়েকবার hit করলে পুরো team-এর Magic Damage তার গায়ে বেশি লাগে।"
+  "en": "A good early penetration item. **Hitting the same enemy several times** helps your whole team's magic damage.",
+  "bn": "শুরুর দিকের ভালো penetration item। **একই enemy-কে কয়েকবার hit** করলে পুরো team-এর Magic Damage তার গায়ে বেশি লাগে।"
  },
  "3112": {
-  "en": "For heroes who heal or shield teammates. Save a healing skill for when a teammate drops low.",
-  "bn": "Teammate-দের heal বা shield দাও এমন hero খেললে নাও। একটা heal skill হাতে রাখো, কারও HP কমে গেলেই দেবে।"
+  "en": "For heroes who heal or shield teammates. **Save a healing skill** for when a teammate drops low.",
+  "bn": "Teammate-দের heal বা shield দাও এমন hero খেললে নাও। **একটা heal skill হাতে রাখো**, কারও HP কমে গেলেই দেবে।"
  },
  "3113": {
-  "en": "For magic heroes who fight up close and need to survive while dealing damage.",
-  "bn": "কাছে গিয়ে fight করা magic hero-দের জন্য, যাদের damage দেওয়ার সাথে সাথে টিকেও থাকতে হয়।"
+  "en": "For magic heroes **who fight up close** and need to survive while dealing damage.",
+  "bn": "**কাছে গিয়ে fight করা** magic hero-দের জন্য, যাদের damage দেওয়ার সাথে সাথে টিকেও থাকতে হয়।"
  },
  "2207": {
-  "en": "Buy it against marksmen and other Basic Attack heroes, above all Crit builds. It does little against mages.",
-  "bn": "Marksman আর অন্য Basic Attack hero-দের বিরুদ্ধে কেনো, বিশেষ করে Crit build হলে। Mage-এর বিরুদ্ধে তেমন কাজে আসে না।"
+  "en": "Buy it against marksmen and other Basic Attack heroes, **above all Crit builds**. It does little against mages.",
+  "bn": "Marksman আর অন্য Basic Attack hero-দের বিরুদ্ধে কেনো, **বিশেষ করে Crit build হলে**। Mage-এর বিরুদ্ধে তেমন কাজে আসে না।"
  },
  "2208": {
-  "en": "For fighters who keep fighting at low HP. The protection starts by itself, so stay close enough to use it.",
-  "bn": "কম HP নিয়েও fight ছাড়ে না, এমন fighter-দের জন্য। Protection নিজে থেকেই চালু হয়, তখন দূরে সরে না গিয়ে মারতে থাকো।"
+  "en": "For fighters who keep fighting at low HP. The protection starts by itself, so **stay close enough** to use it.",
+  "bn": "কম HP নিয়েও fight ছাড়ে না, এমন fighter-দের জন্য। Protection নিজে থেকেই চালু হয়, তখন **দূরে সরে না গিয়ে** মারতে থাকো।"
  },
  "2212": {
-  "en": "For tanks and fighters who stay close and can land Basic Attacks. It grows stronger the more you hit heroes.",
-  "bn": "কাছে থেকে Basic Attack দিতে পারে, এমন tank আর fighter-দের জন্য। Hero-দের যত মারবে, এটা তত strong হবে।"
+  "en": "For tanks and fighters who stay close and can land Basic Attacks. It grows stronger **the more you hit heroes**.",
+  "bn": "কাছে থেকে Basic Attack দিতে পারে, এমন tank আর fighter-দের জন্য। **Hero-দের যত মারবে**, এটা তত strong হবে।"
  },
  "3201": {
-  "en": "For tanks who stand in the middle of the fight. It also helps clear minions and creeps.",
-  "bn": "Fight-এর মাঝখানে দাঁড়িয়ে থাকা tank-দের জন্য। Minion আর creep clear করতেও help করে।"
+  "en": "For tanks who stand **in the middle of the fight**. It also helps clear minions and creeps.",
+  "bn": "**Fight-এর মাঝখানে দাঁড়িয়ে** থাকা tank-দের জন্য। Minion আর creep clear করতেও help করে।"
  },
  "3202": {
-  "en": "For tanks who need to recover between fights. It gives no armor, so pair it with defense items.",
-  "bn": "এক fight শেষে HP ফিরিয়ে আরেক fight-এ যেতে চাইলে tank-দের জন্য ভালো। এতে armor নেই, তাই সাথে defense item নাও।"
+  "en": "For tanks who need to recover between fights. It gives no armor, so **pair it with defense items**.",
+  "bn": "এক fight শেষে HP ফিরিয়ে আরেক fight-এ যেতে চাইলে tank-দের জন্য ভালো। এতে armor নেই, তাই **সাথে defense item নাও**।"
  },
  "3203": {
-  "en": "Buy it against physical heroes who deal damage with skills, such as fighters and assassins.",
-  "bn": "Skill দিয়ে damage দেওয়া physical hero-দের বিরুদ্ধে কেনো, যেমন fighter আর assassin।"
+  "en": "Buy it against physical heroes who **deal damage with skills**, such as fighters and assassins.",
+  "bn": "**Skill দিয়ে damage দেওয়া** physical hero-দের বিরুদ্ধে কেনো, যেমন fighter আর assassin।"
  },
  "3204": {
-  "en": "For heroes who heal or shield themselves, or who have a healer on the team.",
-  "bn": "তোমার hero নিজেকে heal বা shield দিলে, বা team-এ healer থাকলে এটা নাও।"
+  "en": "For heroes who **heal or shield themselves**, or who have a healer on the team.",
+  "bn": "তোমার hero **নিজেকে heal বা shield দিলে**, বা team-এ healer থাকলে এটা নাও।"
  },
  "3205": {
-  "en": "Buy it against mages who deal a lot of damage at once. The reduction starts from the very first hit.",
-  "bn": "একবারে অনেক damage দেয় এমন mage-দের বিরুদ্ধে কেনো। প্রথম hit থেকেই damage কম লাগবে।"
+  "en": "Buy it against mages who deal a lot of damage at once. The reduction starts **from the very first hit**.",
+  "bn": "একবারে অনেক damage দেয় এমন mage-দের বিরুদ্ধে কেনো। **প্রথম hit থেকেই** damage কম লাগবে।"
  },
  "3206": {
-  "en": "The tank answer to healing and shields. Stand close to the enemy healer or the hero being healed, because it only reaches nearby enemies.",
-  "bn": "Enemy heal বা shield দিয়ে টিকে থাকছে? Tank-দের জন্য উত্তর এটাই। এটা শুধু কাছের enemy-র উপর কাজ করে, তাই healer বা যাকে heal করছে তার গায়ে লেগে থাকো।"
+  "en": "The tank answer to healing and shields. **Stand close** to the enemy healer or the hero being healed, because it only reaches nearby enemies.",
+  "bn": "Enemy heal বা shield দিয়ে টিকে থাকছে? Tank-দের জন্য উত্তর এটাই। এটা শুধু কাছের enemy-র উপর কাজ করে, তাই healer বা যাকে heal করছে তার **গায়ে লেগে থাকো**।"
  },
  "3207": {
-  "en": "A late-game item for when one death can lose the match. After it triggers, play carefully until it is ready again.",
-  "bn": "Late game-এ, যখন একবার মরলেই ম্যাচ চলে যেতে পারে, তখনকার item। একবার কাজে লেগে গেলে আবার ready না হওয়া পর্যন্ত সাবধানে খেলো।"
+  "en": "A late-game item for when one death can lose the match. After it triggers, **play carefully until it is ready** again.",
+  "bn": "Late game-এ, যখন একবার মরলেই ম্যাচ চলে যেতে পারে, তখনকার item। একবার কাজে লেগে গেলে আবার **ready না হওয়া পর্যন্ত সাবধানে** খেলো।"
  },
  "3208": {
-  "en": "For tanks and fighters who need to keep moving in long fights against slows and control.",
-  "bn": "লম্বা fight-এ slow আর CC-র মধ্যেও চলতে থাকতে হয়, এমন tank আর fighter-দের জন্য।"
+  "en": "For tanks and fighters who need to **keep moving in long fights** against slows and control.",
+  "bn": "লম্বা fight-এ **slow আর CC-র মধ্যেও চলতে** থাকতে হয়, এমন tank আর fighter-দের জন্য।"
  },
  "3210": {
-  "en": "Buy it against mages who hit many small times. Against one big burst, Athena's Shield is better.",
-  "bn": "ছোট ছোট hit বারবার দেয়, এমন mage-দের বিরুদ্ধে কেনো। একবারের বড় burst হলে Athena's Shield বেশি ভালো।"
+  "en": "Buy it against mages who **hit many small times**. Against one big burst, Athena's Shield is better.",
+  "bn": "**ছোট ছোট hit বারবার** দেয়, এমন mage-দের বিরুদ্ধে কেনো। একবারের বড় burst হলে Athena's Shield বেশি ভালো।"
  },
  "3212": {
-  "en": "Buy it against marksmen and fighters who depend on Attack Speed.",
-  "bn": "Attack Speed-এর জোরে খেলা marksman আর fighter-দের বিরুদ্ধে কেনো।"
+  "en": "Buy it against marksmen and fighters who **depend on Attack Speed**.",
+  "bn": "**Attack Speed-এর জোরে খেলা** marksman আর fighter-দের বিরুদ্ধে কেনো।"
  },
  "1301": {
-  "en": "Every hero starts with these. Upgrade them to the pair that fits the enemy team.",
-  "bn": "সবাই এটা দিয়েই শুরু করে। পরে enemy team দেখে ঠিক boots-এ upgrade করে নাও।"
+  "en": "Every hero starts with these. Upgrade them to **the pair that fits the enemy team**.",
+  "bn": "সবাই এটা দিয়েই শুরু করে। পরে **enemy team দেখে ঠিক boots-এ** upgrade করে নাও।"
  },
  "2301": {
-  "en": "Choose these when most enemy damage is physical, above all from Basic Attacks.",
-  "bn": "Enemy-র বেশিরভাগ damage physical হলে এটা নাও, বিশেষ করে Basic Attack থেকে এলে।"
+  "en": "Choose these when **most enemy damage is physical**, above all from Basic Attacks.",
+  "bn": "Enemy-র **বেশিরভাগ damage physical হলে** এটা নাও, বিশেষ করে Basic Attack থেকে এলে।"
  },
  "2302": {
-  "en": "Choose these against a lot of stuns and slows, or strong mages.",
-  "bn": "Enemy-র stun আর slow বেশি হলে, বা mage strong হলে এটা নাও।"
+  "en": "Choose these against **a lot of stuns and slows**, or strong mages.",
+  "bn": "Enemy-র **stun আর slow বেশি হলে**, বা mage strong হলে এটা নাও।"
  },
  "2303": {
-  "en": "Choose these when you want to use your skills more often.",
-  "bn": "আরও ঘন ঘন skill দিতে চাইলে এটা নাও।"
+  "en": "Choose these when you want to **use your skills more often**.",
+  "bn": "**আরও ঘন ঘন skill** দিতে চাইলে এটা নাও।"
  },
  "2304": {
-  "en": "For mages who want more damage early, before enemies buy Magic Defense.",
-  "bn": "Enemy Magic Defense কেনার আগেই শুরু থেকে বেশি damage দিতে চাও, এমন mage হলে নাও।"
+  "en": "For mages who want more damage early, **before enemies buy Magic Defense**.",
+  "bn": "**Enemy Magic Defense কেনার আগেই** শুরু থেকে বেশি damage দিতে চাও, এমন mage হলে নাও।"
  },
  "2305": {
-  "en": "For marksmen and other heroes who rely on Basic Attacks.",
-  "bn": "Marksman আর Basic Attack-এর উপর চলা অন্য hero-দের জন্য।"
+  "en": "For marksmen and other heroes who **rely on Basic Attacks**.",
+  "bn": "Marksman আর **Basic Attack-এর উপর চলা** অন্য hero-দের জন্য।"
  },
  "2306": {
-  "en": "For moving between lanes quickly. You slow down in a fight, so it suits heroes who help other lanes early.",
-  "bn": "এক lane থেকে আরেক lane-এ তাড়াতাড়ি যেতে। Fight-এ ঢুকলে speed কমে যায়, তাই শুরুতে অন্য lane-এ help করা hero-দের সাথে মানায়।"
+  "en": "For moving between lanes quickly. **You slow down in a fight**, so it suits heroes who help other lanes early.",
+  "bn": "এক lane থেকে আরেক lane-এ তাড়াতাড়ি যেতে। **Fight-এ ঢুকলে speed কমে** যায়, তাই শুরুতে অন্য lane-এ help করা hero-দের সাথে মানায়।"
  },
  "2308": {
-  "en": "For heroes who run out of mana in lane. Stay near dying minions to get mana back.",
-  "bn": "Lane-এ বারবার Mana শেষ হয়ে গেলে নাও। Minion মরার সময় কাছে থাকলে Mana ফেরত পাবে।"
+  "en": "For heroes who run out of mana in lane. **Stay near dying minions** to get mana back.",
+  "bn": "Lane-এ বারবার Mana শেষ হয়ে গেলে নাও। **Minion মরার সময় কাছে** থাকলে Mana ফেরত পাবে।"
  },
  "1411": {
-  "en": "Only for the player in the Jungle, together with Retribution. Pick this kind to slow an enemy hero and catch them.",
-  "bn": "শুধু Jungle player-এর জন্য, Retribution-এর সাথে। Enemy hero-কে slow করে ধরতে চাইলে এটা নাও।"
+  "en": "Only for the player in the Jungle, together with Retribution. Pick this kind to **slow an enemy hero and catch them**.",
+  "bn": "শুধু Jungle player-এর জন্য, Retribution-এর সাথে। **Enemy hero-কে slow করে ধরতে** চাইলে এটা নাও।"
  },
  "1412": {
-  "en": "Only for the player in the Jungle, together with Retribution. Pick this kind to win one-on-one fights by weakening the enemy's attack.",
-  "bn": "শুধু Jungle player-এর জন্য, Retribution-এর সাথে। Enemy-র attack কমিয়ে একা একা fight জিততে চাইলে এটা নাও।"
+  "en": "Only for the player in the Jungle, together with Retribution. Pick this kind to win one-on-one fights by **weakening the enemy's attack**.",
+  "bn": "শুধু Jungle player-এর জন্য, Retribution-এর সাথে। **Enemy-র attack কমিয়ে** একা একা fight জিততে চাইলে এটা নাও।"
  },
  "1413": {
-  "en": "Only for the player in the Jungle, together with Retribution. Check the in-game description before choosing this kind, because the official list does not explain its bonus.",
-  "bn": "শুধু Jungle player-এর জন্য, Retribution-এর সাথে। এর বাড়তি সুবিধা official list-এ লেখা নেই, তাই নেওয়ার আগে game-এর ভেতরে পড়ে নাও।"
+  "en": "Only for the player in the Jungle, together with Retribution. **Check the in-game description** before choosing this kind, because the official list does not explain its bonus.",
+  "bn": "শুধু Jungle player-এর জন্য, Retribution-এর সাথে। এর বাড়তি সুবিধা official list-এ লেখা নেই, তাই নেওয়ার **আগে game-এর ভেতরে পড়ে** নাও।"
  },
  "1511": {
-  "en": "For the Roam player. Good for starting a surprise fight: gather your team first, then use it from outside the enemy's view.",
-  "bn": "Roam player-এর জন্য। হঠাৎ fight শুরু করতে ভালো: আগে team-কে জড়ো করো, তারপর enemy দেখতে পায় না এমন জায়গা থেকে চাপো।"
+  "en": "For the Roam player. Good for starting a surprise fight: **gather your team first**, then use it from outside the enemy's view.",
+  "bn": "Roam player-এর জন্য। হঠাৎ fight শুরু করতে ভালো: **আগে team-কে জড়ো করো**, তারপর enemy দেখতে পায় না এমন জায়গা থেকে চাপো।"
  },
  "1512": {
-  "en": "For the Roam player. Good when you stay beside a marksman or another damage dealer to make them stronger.",
-  "bn": "Roam player-এর জন্য। Marksman বা অন্য damage dealer-এর পাশে থেকে তাকে আরও strong করতে চাইলে নাও।"
+  "en": "For the Roam player. Good when you **stay beside a marksman** or another damage dealer to make them stronger.",
+  "bn": "Roam player-এর জন্য। Marksman বা অন্য **damage dealer-এর পাশে থেকে** তাকে আরও strong করতে চাইলে নাও।"
  },
  "1513": {
-  "en": "For the Roam player who heals or shields teammates.",
-  "bn": "Teammate-দের heal বা shield দেওয়া Roam player-দের জন্য।"
+  "en": "For the Roam player who **heals or shields teammates**.",
+  "bn": "Teammate-দের **heal বা shield দেওয়া** Roam player-দের জন্য।"
  },
  "1514": {
-  "en": "For the Roam player who deals damage and wants to finish weak enemies.",
-  "bn": "Damage দেয় আর কম HP-র enemy-কে finish করতে চায়, এমন Roam player-দের জন্য।"
+  "en": "For the Roam player who deals damage and wants to **finish weak enemies**.",
+  "bn": "Damage দেয় আর **কম HP-র enemy-কে finish** করতে চায়, এমন Roam player-দের জন্য।"
  },
  "10001": {
-  "en": "Floryn's own item. She always has it and can never sell it. Share the flower with the teammate you will heal most.",
-  "bn": "এটা Floryn-এর নিজের item। সবসময় তার কাছেই থাকে, বিক্রি করা যায় না। যাকে সবচেয়ে বেশি heal করবে, flower-টা তাকেই দাও।"
+  "en": "Floryn's own item. She always has it and can never sell it. Share the flower with **the teammate you will heal most**.",
+  "bn": "এটা Floryn-এর নিজের item। সবসময় তার কাছেই থাকে, বিক্রি করা যায় না। **যাকে সবচেয়ে বেশি heal করবে**, flower-টা তাকেই দাও।"
  }
 }
