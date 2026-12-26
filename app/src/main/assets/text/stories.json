@@ -1,0 +1,363 @@
+{
+ "regions": [
+  {
+   "id": "NORTHERN_VALE",
+   "about": {
+    "en": "The frozen far north, where stubborn warriors live between ice, sea and wolves.",
+    "bn": "একদম উত্তরের বরফের দেশ। এখানে টিকে থাকে শুধু জেদি যোদ্ধারা।"
+   }
+  },
+  {
+   "id": "MONIYAN",
+   "about": {
+    "en": "The great human empire in the middle of the continent.",
+    "bn": "মহাদেশের মাঝখানে মানুষের সবচেয়ে বড় সাম্রাজ্য।"
+   }
+  },
+  {
+   "id": "AGELTA",
+   "about": {
+    "en": "Yellow sand in every direction. Sandstorms bury whole cities here, and only a few oases have water. People still come, because old treasures and a Twilight Orb are said to lie under the dunes.",
+    "bn": "যেদিকে তাকাও, শুধু হলুদ বালি। ঝড় এসে আস্ত শহর ঢেকে দেয়, পানি আছে শুধু কয়েকটা oasis-এ। তবু মানুষ আসে, কারণ শোনা যায় বালির নিচে আছে পুরোনো গুপ্তধন আর একটা Twilight Orb।"
+   },
+   "picture": "https://indoch.s3.ml.moonlian.com/web/manageapi/image_5b20d96307fc068743b1d3f1e0e5c606.jpg?w=1334&h=750"
+  },
+  {
+   "id": "BARREN",
+   "about": {
+    "en": "The old battlefield between the empire and the Abyss.",
+    "bn": "সাম্রাজ্য আর Abyss-এর পুরোনো যুদ্ধের মাঠ।"
+   }
+  },
+  {
+   "id": "ABYSS",
+   "about": {
+    "en": "A bottomless rift in the south, as old as the world, where darkness rules.",
+    "bn": "দক্ষিণের এক অতল খাদ, পৃথিবীর সমান পুরোনো। এখানে রাজত্ব করে অন্ধকার।"
+   }
+  },
+  {
+   "id": "AZRYA",
+   "about": {
+    "en": "The moonlit forest where the elves were born.",
+    "bn": "চাঁদের আলোয় ভরা বন, elf-দের জন্মভূমি।"
+   }
+  },
+  {
+   "id": "CADIA",
+   "about": {
+    "en": "An old eastern land across the sea, under the care of the Great Dragon.",
+    "bn": "সাগরের ওপারে পুবের এক প্রাচীন দেশ, Great Dragon যার পাহারায়।"
+   }
+  },
+  {
+   "id": "VONETIS",
+   "about": {
+    "en": "Warm southern waters, full of islands and unsolved mysteries.",
+    "bn": "দক্ষিণের উষ্ণ সাগর, ছড়ানো দ্বীপ আর না-জানা রহস্য।"
+   }
+  }
+ ],
+ "stories": [
+  {
+   "hero": "Khufra",
+   "region": "AGELTA",
+   "title": {
+    "en": "The king who wanted everything",
+    "bn": "যে রাজা সব চেয়েছিল"
+   },
+   "hook": {
+    "en": "He was loved once. It was not enough.",
+    "bn": "একজন তাকে সত্যি ভালোবাসত। তাতেও তার মন ভরেনি।"
+   },
+   "pages": [
+    {
+     "en": "Far to the west stands a city the sand could never swallow. Its king was Khufra: cold, greedy, and never satisfied.\n\nHe took one land after another. Only the Minoan Empire would not fall.",
+     "bn": "অনেক পশ্চিমে একটা শহর আছে, বালি যাকে কোনোদিন গিলতে পারেনি। তার রাজা ছিল Khufra। ঠান্ডা মাথা, লোভী, আর কিছুতেই খুশি না।\n\nএকটার পর একটা দেশ সে দখল করে নিল। হার মানল না শুধু Minoan Empire।"
+    },
+    {
+     "en": "So he went looking for magic. He asked the most famous astrologer in the land to help him.\n\nThe astrologer saw what he really wanted, and said no. Khufra had him killed.",
+     "bn": "তখন সে খুঁজতে বের হলো জাদু। দেশের সবচেয়ে নামকরা astrologer-এর কাছে গিয়ে সাহায্য চাইল।\n\nAstrologer বুঝে ফেলল তার আসল মতলব, আর না করে দিল। Khufra তাকে মেরে ফেলল।"
+    },
+    {
+     "en": "But one young astrologer, Esmeralda, could not look away from him. They fell in love, and she gave him powers no one had ever seen.\n\nShe hoped he would change. He only grew crueller. Now he wanted the whole Land of Dawn.",
+     "bn": "কিন্তু Esmeralda নামের এক তরুণী astrologer তার দিক থেকে চোখ ফেরাতে পারল না। দুজনের প্রেম হলো, আর Esmeralda তাকে এমন শক্তি দিল, যা আগে কেউ দেখেনি।\n\nসে ভেবেছিল Khufra বদলাবে। Khufra হলো আরও নিষ্ঠুর। এবার তার চাই পুরো Land of Dawn।"
+    },
+    {
+     "en": "One night he asked her for every spell she knew. She came to him and held him tight.\n\nHe waited for the power. What came was a curse. He fought it and stared at her, unable to believe it. She was crying, and she did not stop.",
+     "bn": "এক রাতে সে Esmeralda-র জানা সব মন্ত্র চেয়ে বসল। Esmeralda এসে তাকে শক্ত করে জড়িয়ে ধরল।\n\nKhufra অপেক্ষা করছিল শক্তির। এলো অভিশাপ। ছাড়া পেতে ছটফট করতে করতে সে অবাক হয়ে তাকিয়ে রইল। Esmeralda কাঁদছিল, কিন্তু থামেনি।"
+    },
+    {
+     "en": "She sealed him in his own city, asleep forever, before the world could learn to hate him. The wars ended.\n\nHundreds of years later, he opened his eyes. He remembered only one thing: she betrayed him.",
+     "bn": "পুরো দুনিয়া তাকে ঘৃণা করার আগেই Esmeralda তাকে তার নিজের শহরে চিরঘুমে আটকে দিল। যুদ্ধ থেমে গেল।\n\nশত শত বছর পর Khufra চোখ খুলল। তার মনে ছিল একটাই কথা: সে আমাকে ঠকিয়েছে।"
+    }
+   ],
+   "ties": [
+    {
+     "hero": "Esmeralda",
+     "how": {
+      "en": "Loved him, then sealed him away",
+      "bn": "ভালোবেসেছিল, তারপর ঘুমে আটকে দিয়েছিল"
+     }
+    },
+    {
+     "hero": "Khaleed",
+     "how": {
+      "en": "The prince who fights him now",
+      "bn": "যে রাজপুত্র এখন তার সাথে লড়ছে"
+     }
+    },
+    {
+     "hero": "Moskov",
+     "how": {
+      "en": "Came back from death to take revenge on him",
+      "bn": "মরে গিয়েও ফিরেছে তার উপর শোধ নিতে"
+     }
+    }
+   ]
+  },
+  {
+   "hero": "Esmeralda",
+   "region": "AGELTA",
+   "title": {
+    "en": "Someone else's memory",
+    "bn": "অন্য কারো স্মৃতি"
+   },
+   "hook": {
+    "en": "She remembers a love she never had.",
+    "bn": "যে প্রেম তার না, সেটাই তার মনে পড়ে।"
+   },
+   "pages": [
+    {
+     "en": "The astrologers of the desert read the sky and see what is coming. Very few pass their tests.\n\nThis time the elders chose a young girl, Esmeralda.",
+     "bn": "মরুভূমির astrologer-রা আকাশ দেখে বলে দিতে পারে সামনে কী আসছে। তাদের পরীক্ষায় পাশ করে খুব কম মানুষ।\n\nএবার বড়রা বেছে নিল এক তরুণীকে। নাম Esmeralda।"
+    },
+    {
+     "en": "They gave her an old box to guard, the Starmoon Casket. For generations, no one had managed to open it.\n\nShe set out for the Minos Labyrinth to find its secret.",
+     "bn": "পাহারা দেওয়ার জন্য তার হাতে এলো একটা পুরোনো বাক্স, Starmoon Casket। কয়েক প্রজন্ম ধরে কেউ এটা খুলতে পারেনি।\n\nবাক্সের রহস্য জানতে সে রওনা দিল Minos Labyrinth-এর দিকে।"
+    },
+    {
+     "en": "On the way the ground shook. The desert split open, and a black sandstorm rolled over her.\n\nThen the casket opened by itself. Two lights came out and circled her: Frostmoon and Stardust. The storm could not touch her.",
+     "bn": "পথে হঠাৎ মাটি কেঁপে উঠল। মরুভূমি ফেটে গেল, ধেয়ে এলো কালো বালির ঝড়।\n\nঠিক তখন বাক্সটা নিজে থেকেই খুলে গেল। বেরিয়ে এলো দুটো আলো, Frostmoon আর Stardust, আর তাকে ঘিরে ঘুরতে লাগল। ঝড় তাকে ছুঁতেও পারল না।"
+    },
+    {
+     "en": "With the light came memories that were not hers. The first astrologers. An old city. A tyrant named Khufra.\n\nAnd the casket's warning: he is awake.",
+     "bn": "আলোর সাথে এলো কিছু স্মৃতি, যেগুলো তার নিজের না। প্রথম যুগের astrologer-রা। পুরোনো একটা শহর। Khufra নামের এক অত্যাচারী রাজা।\n\nআর বাক্সটার সাবধানবাণী: সে জেগে উঠেছে।"
+    },
+    {
+     "en": "Near the ancient city she felt a love story between Khufra and an astrologer, and how it ended. It made her sad, and she could not say why.\n\nBut her duty is clear. Someone has to seal him again.",
+     "bn": "পুরোনো শহরটার কাছে এসে সে টের পেল Khufra আর এক astrologer-এর প্রেমের গল্প, আর তার শেষটাও। তার মন খারাপ হয়ে গেল, কেন, সে নিজেও জানে না।\n\nতবে তার কাজটা পরিষ্কার। Khufra-কে আবার ঘুম পাড়াতে হবে।"
+    }
+   ],
+   "ties": [
+    {
+     "hero": "Khufra",
+     "how": {
+      "en": "The king she must seal again",
+      "bn": "যে রাজাকে আবার আটকাতে হবে"
+     }
+    }
+   ]
+  },
+  {
+   "hero": "Khaleed",
+   "region": "AGELTA",
+   "title": {
+    "en": "The friend he left behind",
+    "bn": "ফেলে আসা বন্ধু"
+   },
+   "hook": {
+    "en": "He could save his friend, or everyone else.",
+    "bn": "বন্ধুকে বাঁচাবে, নাকি বাকি সবাইকে?"
+   },
+   "pages": [
+    {
+     "en": "Khaleed was the prince of the Artha Clan, and he could never sit still. On the Emerald Road he met another prince just like him: Moskov.\n\nThe two became close friends and explored the whole desert together.",
+     "bn": "Khaleed ছিল Artha Clan-এর রাজপুত্র, এক জায়গায় বসে থাকার মানুষ না। Emerald Road-এ তার দেখা হলো ঠিক নিজের মতো আরেক রাজপুত্রের সাথে। নাম Moskov।\n\nদুজনের গভীর বন্ধুত্ব হলো। একসাথে তারা ঘুরে ফেলল পুরো মরুভূমি।"
+    },
+    {
+     "en": "Then the Thornwolf Clan started a war to take all of Agelta. The two friends fought side by side.\n\nThe clans began to follow Khaleed. Moskov stood in his shadow and grew bitter. Khaleed never noticed.",
+     "bn": "তারপর Thornwolf Clan পুরো Agelta দখল করতে যুদ্ধ শুরু করল। দুই বন্ধু লড়ল পাশাপাশি।\n\nআস্তে আস্তে সব clan Khaleed-এর কথা শুনতে লাগল। Moskov পড়ে রইল তার ছায়ায়, মনে জমতে থাকল রাগ। Khaleed সেটা খেয়ালই করেনি।"
+    },
+    {
+     "en": "The Thornwolves were losing, so they did something terrible: they woke Khufra. Monsters of sand rose from the desert.\n\nKhaleed told everyone to fall back. Moskov called him a coward and marched in with only his own people.",
+     "bn": "হারতে বসে Thornwolf-রা ভয়ংকর একটা কাজ করল। তারা জাগিয়ে দিল Khufra-কে। বালি ফুঁড়ে উঠে এলো দানবের দল।\n\nKhaleed সবাইকে পিছিয়ে আসতে বলল। Moskov তাকে কাপুরুষ বলে শুধু নিজের লোকদের নিয়ে এগিয়ে গেল।"
+    },
+    {
+     "en": "Moskov was surrounded. Khaleed could save his friend, or the clans who trusted him. He led the clans to safety first.\n\nThen he went back alone. He was too late. All he found was Moskov's broken spear.",
+     "bn": "Moskov ঘেরাও হয়ে গেল। Khaleed হয় বন্ধুকে বাঁচাতে পারে, নয়তো যারা তাকে ভরসা করেছে তাদের। সে আগে সবাইকে নিরাপদ জায়গায় নিয়ে গেল।\n\nতারপর একাই ফিরে এলো। ততক্ষণে দেরি হয়ে গেছে। পাওয়া গেল শুধু Moskov-এর ভাঙা বর্শাটা।"
+    },
+    {
+     "en": "Years later, in the last battle, Khaleed drove that same spear through Khufra's Orb of Sand. Its sand flowed into him, and now the desert obeys him.\n\nKhufra fled. But from the shadows, someone is watching Khaleed. Someone he knows.",
+     "bn": "কয়েক বছর পর, শেষ যুদ্ধে, সেই বর্শাটাই Khaleed গেঁথে দিল Khufra-র Orb of Sand-এ। তার বালি ঢুকে গেল Khaleed-এর শরীরে। মরুভূমির বালি এখন তার কথা শোনে।\n\nKhufra পালাল। কিন্তু ছায়া থেকে কেউ একজন Khaleed-কে দেখছে। তার খুব চেনা কেউ।"
+    }
+   ],
+   "ties": [
+    {
+     "hero": "Moskov",
+     "how": {
+      "en": "His friend, now his enemy",
+      "bn": "একসময়ের বন্ধু, এখন শত্রু"
+     }
+    },
+    {
+     "hero": "Khufra",
+     "how": {
+      "en": "The tyrant he drove away",
+      "bn": "যে রাজাকে সে তাড়িয়েছে"
+     }
+    }
+   ]
+  },
+  {
+   "hero": "Moskov",
+   "region": "AGELTA",
+   "title": {
+    "en": "The voice under the sand",
+    "bn": "বালির নিচের কণ্ঠ"
+   },
+   "hook": {
+    "en": "He died. Then something spoke to him.",
+    "bn": "সে মরে গিয়েছিল। তারপর কেউ একজন কথা বলে উঠল।"
+   },
+   "pages": [
+    {
+     "en": "\"Are you awake?\"\n\nMoskov opened his eyes in the dark. The last thing he remembered was the battle, and the spears.\n\n\"Yes,\" said the voice. \"You are dead.\"",
+     "bn": "\"জেগেছ?\"\n\nঅন্ধকারে চোখ খুলল Moskov। শেষ যা মনে আছে, সেটা যুদ্ধ, আর অনেকগুলো বর্শা।\n\nকণ্ঠটা বলল, \"হ্যাঁ, তুমি মরে গেছ।\""
+    },
+    {
+     "en": "He had thought a brave death would take him to the halls of glory. There were no halls. Only a huge whirl of darkness, and the bones of his ancestors under his feet.\n\nTheir spirits were still there, crying out.",
+     "bn": "সে ভাবত, বীরের মতো মরলে জায়গা হবে গৌরবের প্রাসাদে। এখানে কোনো প্রাসাদ নেই। আছে শুধু অন্ধকারের বিশাল এক ঘূর্ণি, আর পায়ের নিচে তার পূর্বপুরুষদের হাড়।\n\nতাদের আত্মাগুলো এখনো আটকে আছে, আর কাঁদছে।"
+    },
+    {
+     "en": "\"Did you never wonder why your tribes always fight?\" the voice asked. \"I feed on it.\"\n\nIt was a weapon, buried here long ago by Khufra. Every war in the desert made it stronger, ready for the day he woke.",
+     "bn": "কণ্ঠটা বলল, \"তোমাদের গোত্রগুলো সারাক্ষণ লড়ে কেন, কখনো ভেবেছ? ওই লড়াই-ই আমার খাবার।\"\n\nওটা আসলে একটা অস্ত্র। অনেক আগে Khufra এখানে পুঁতে রেখেছিল। মরুভূমির প্রতিটা যুদ্ধ ওটাকে আরও শক্তিশালী করেছে, Khufra জাগবে সেই দিনের জন্য।"
+    },
+    {
+     "en": "So every battle, every death, had been for someone else's plan. Moskov burned with rage.\n\nThe weapon hated Khufra too. It did not want to be his tool any more. \"Set me free,\" it said, \"and I will give you your revenge.\"",
+     "bn": "মানে এত যুদ্ধ, এত মৃত্যু, সব ছিল অন্য একজনের plan। রাগে জ্বলে উঠল Moskov।\n\nঅস্ত্রটাও Khufra-কে ঘৃণা করে। সে আর কারো হাতের পুতুল থাকতে চায় না। বলল, \"আমাকে মুক্ত করো, আমি তোমাকে শোধ নিতে দেব।\""
+    },
+    {
+     "en": "Moskov pulled it out of the dark: the Spear of Quiescence. He came back to life, and he was no longer only human.\n\nWho killed him? In Khaleed's story it was Khufra's monsters. Here, it was Khaleed's army. The game tells it both ways.",
+     "bn": "অন্ধকার থেকে সে টেনে বের করল Spear of Quiescence। আবার বেঁচে উঠল, তবে আগের সেই মানুষটা আর নেই।\n\nতাকে মারল কে? Khaleed-এর গল্পে Khufra-র দানবেরা। আর এই গল্পে Khaleed-এরই সেনারা। Game-এ দুটো কথাই আছে।"
+    }
+   ],
+   "ties": [
+    {
+     "hero": "Khaleed",
+     "how": {
+      "en": "Once a friend, then a rival",
+      "bn": "আগে বন্ধু, পরে শত্রু"
+     }
+    },
+    {
+     "hero": "Khufra",
+     "how": {
+      "en": "The one he wants revenge on",
+      "bn": "যার উপর সে শোধ নিতে চায়"
+     }
+    }
+   ]
+  },
+  {
+   "hero": "Belerick",
+   "region": "AGELTA",
+   "title": {
+    "en": "The tree that keeps coming back",
+    "bn": "যে গাছ বারবার ফিরে আসে"
+   },
+   "hook": {
+    "en": "He has lived thousands of years to help others.",
+    "bn": "হাজার হাজার বছর ধরে সে শুধু অন্যদের বাঁচিয়ে যাচ্ছে।"
+   },
+   "pages": [
+    {
+     "en": "When the world was young, the Ancient Ones chose one small sapling and gave it a mind, and a gift: when it withers, it can grow again from a seed.\n\nThat sapling was Belerick.",
+     "bn": "দুনিয়াটা তখন একদম নতুন। Ancient Ones একটা ছোট্ট চারাগাছকে বেছে নিয়ে তাকে ভাবার ক্ষমতা দিল। সাথে আরেকটা উপহার: শুকিয়ে গেলে সে বীজ থেকে আবার জন্মাতে পারবে।\n\nসেই চারাটাই Belerick।"
+    },
+    {
+     "en": "Then came the Endless War. His home burned and his friends died. Belerick grew into a mighty tree and kept helping anyone weaker than him.\n\nWhen the war ended, the Ancient Ones were gone. He set out to find them.",
+     "bn": "তারপর শুরু হলো Endless War। তার ঘর পুড়ল, বন্ধুরা মারা গেল। Belerick বড় হয়ে বিশাল গাছ হলো, আর দুর্বলদের পাশে দাঁড়াতে থাকল।\n\nযুদ্ধ যখন থামল, Ancient Ones আর নেই। তাদের খুঁজতে সে বেরিয়ে পড়ল।"
+    },
+    {
+     "en": "He walked for thousands of years. A rumour of the Twilight Orbs brought him to Agelta.\n\nHe came too late. Its cities had fought over the orbs, and the orbs had exploded. Green Agelta was now sand and ruins.",
+     "bn": "হাজার হাজার বছর সে হাঁটল। Twilight Orb-এর গুজব শুনে একদিন এলো Agelta-য়।\n\nততদিনে সব শেষ। Orb-এর লোভে শহরগুলো যুদ্ধ করেছে, আর orb ফেটে গেছে। সবুজ Agelta তখন শুধু বালি আর ভাঙা দেয়াল।"
+    },
+    {
+     "en": "He saw people struggling to live in that sand. So he used all the strength he had, and a great oasis rose in the middle of the desert.\n\nIt cost him everything. He fell asleep for a thousand years.",
+     "bn": "সেই বালিতে মানুষ কোনোমতে বেঁচে ছিল। দেখে Belerick নিজের সবটুকু শক্তি ঢেলে দিল, আর মরুভূমির মাঝখানে জেগে উঠল বিশাল এক oasis।\n\nএর দাম দিতে হলো তাকেই। সে ঘুমিয়ে পড়ল এক হাজার বছরের জন্য।"
+    },
+    {
+     "en": "When he woke, he walked on. In the elves' forest, demons set the Tree of Life on fire. Belerick wrapped it in his own body and burned in its place.\n\nFrom the ash, one tiny seed split open. He stood up again, taller than before.",
+     "bn": "ঘুম ভাঙার পর আবার পথচলা। Elf-দের বনে demon-রা Tree of Life-এ আগুন দিল। Belerick নিজের শরীর দিয়ে গাছটা জড়িয়ে ধরল, আর পুড়ল তার বদলে।\n\nছাইয়ের ভেতর ফেটে গেল ছোট্ট একটা বীজ। সে আবার উঠে দাঁড়াল, আগের চেয়েও উঁচু হয়ে।"
+    }
+   ],
+   "ties": [
+    {
+     "hero": "Floryn",
+     "how": {
+      "en": "Born from his power, like a daughter",
+      "bn": "তার শক্তি থেকেই জন্ম, মেয়ের মতো"
+     }
+    },
+    {
+     "hero": "Lunox",
+     "how": {
+      "en": "Freed from a Twilight Orb, now travels with him",
+      "bn": "Twilight Orb থেকে মুক্ত হয়ে এখন তার পথের সঙ্গী"
+     }
+    },
+    {
+     "hero": "Miya",
+     "how": {
+      "en": "He saved her people's sacred tree",
+      "bn": "তাদের পবিত্র গাছটা Belerick-ই বাঁচিয়েছিল"
+     }
+    }
+   ]
+  },
+  {
+   "hero": "Floryn",
+   "region": "AGELTA",
+   "title": {
+    "en": "The stolen seed",
+    "bn": "চুরি যাওয়া বীজ"
+   },
+   "hook": {
+    "en": "Her only friend took the one thing she owned.",
+    "bn": "তার একটাই জিনিস ছিল। সেটাই নিয়ে গেল তার বন্ধু।"
+   },
+   "pages": [
+    {
+     "en": "While Belerick was making the Oasis, a little too much of his power went into one small flower.\n\nThe flower became a girl, Floryn. Beside her lay a glowing seed.",
+     "bn": "Oasis বানানোর সময় Belerick-এর একটু বেশি শক্তি চলে গেল ছোট্ট একটা ফুলের ভেতর।\n\nফুলটা হয়ে গেল একটা মেয়ে, Floryn। আর তার সাথে ছিল জ্বলজ্বলে একটা বীজ।"
+    },
+    {
+     "en": "She had never left the Oasis. All she knew of the world came from travellers, and one of them, a young man with a bright smile, became her friend.\n\nShe showed him the seed. Together they tried to solve its secret.",
+     "bn": "Oasis-এর বাইরে সে কোনোদিন যায়নি। দুনিয়ার খবর পেত শুধু পথিকদের কাছে। তাদের একজন, হাসিখুশি এক তরুণ, হয়ে গেল তার বন্ধু।\n\nFloryn তাকে বীজটা দেখাল। দুজনে মিলে খুঁজতে লাগল ওটার রহস্য।"
+    },
+    {
+     "en": "Then he stopped looking her in the eye. One night Floryn woke up, and the seed was gone. So was he.\n\nFor the first time in her life, she walked out into the desert. She had to know why.",
+     "bn": "তারপর একসময় ছেলেটা আর তার চোখের দিকে তাকাত না। এক রাতে ঘুম ভেঙে Floryn দেখল, বীজটা নেই। ছেলেটাও নেই।\n\nজীবনে প্রথমবার সে মরুভূমিতে পা রাখল। তাকে জানতেই হবে, কেন।"
+    },
+    {
+     "en": "In his village the fields were cracked, the wells were dry, and the children were hungry. He had tried to sell the seed to feed his family. But the moment it left Floryn, it had withered.\n\nHe gave it back and waited for her anger. She said nothing.",
+     "bn": "ছেলেটার গ্রামে গিয়ে সে দেখল ফাটা জমি, শুকনো কুয়া আর না খাওয়া বাচ্চারা। পরিবারকে খাওয়াতে সে বীজটা বেচতে চেয়েছিল। কিন্তু Floryn-এর কাছ থেকে সরতেই ওটা শুকিয়ে গেছে।\n\nবীজটা ফেরত দিয়ে সে বকা খাওয়ার অপেক্ষায় রইল। Floryn একটা কথাও বলল না।"
+    },
+    {
+     "en": "She was not thinking about the theft. She only wanted to help them. Her magic poured into the seed, and out jumped a small bright creature. One wave of its tail, and it rained.\n\nShe named it Dew. Now the two of them walk the desert, turning it green.",
+     "bn": "চুরির কথা তার মাথাতেই ছিল না। সে শুধু মানুষগুলোকে বাঁচাতে চাইছিল। তার জাদু ঢুকে গেল বীজের ভেতর, আর লাফিয়ে বের হলো ছোট্ট একটা উজ্জ্বল প্রাণী। লেজ নাড়তেই নামল বৃষ্টি।\n\nFloryn তার নাম দিল Dew। দুজনে এখন মরুভূমিতে হাঁটে, আর যেখানে যায়, সবুজ হয়ে ওঠে।"
+    }
+   ],
+   "ties": [
+    {
+     "hero": "Belerick",
+     "how": {
+      "en": "His power brought her to life",
+      "bn": "তার শক্তি থেকেই Floryn-এর জন্ম"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -24,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.gaziashiq.buddy.data.LessonLink
+import io.github.gaziashiq.buddy.data.Stories
 import io.github.gaziashiq.buddy.data.byHero
 import io.github.gaziashiq.buddy.ui.BuddyTheme
 import io.github.gaziashiq.buddy.ui.LocalLanguage
@@ -39,6 +41,9 @@ import io.github.gaziashiq.buddy.ui.home.HomeScreen
 import io.github.gaziashiq.buddy.ui.home.HomeViewModel
 import io.github.gaziashiq.buddy.ui.items.ItemsScreen
 import io.github.gaziashiq.buddy.ui.learn.LearnScreen
+import io.github.gaziashiq.buddy.ui.story.StoriesBanner
+import io.github.gaziashiq.buddy.ui.story.StoriesScreen
+import io.github.gaziashiq.buddy.ui.story.StoryScreen
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -60,6 +65,8 @@ class MainActivity : ComponentActivity() {
 @Serializable private data object HomeRoute
 @Serializable private data object PatchRoute
 @Serializable private data class DetailRoute(val heroId: Int)
+@Serializable private data object StoriesRoute
+@Serializable private data class StoryRoute(val hero: String)
 
 @Composable
 private fun Screens(app: BuddyApp) {
@@ -77,6 +84,9 @@ private fun Screens(app: BuddyApp) {
     val changes = remember(patches) { patches.byHero() }
     val starred by app.preferences.starred.collectAsStateWithLifecycle()
     val meta by app.repository.meta.collectAsStateWithLifecycle()
+    val stories by produceState(Stories(), patches) { value = app.repository.stories() }
+    val storiesRead by app.preferences.storiesRead.collectAsStateWithLifecycle()
+    val heroes = remember(meta) { meta?.standings.orEmpty().associate { it.hero.name to it.hero } }
     NavHost(
         navController = nav,
         startDestination = HomeRoute,
@@ -112,7 +122,10 @@ private fun Screens(app: BuddyApp) {
                 counter = { CounterScreen(app.repository, app.preferences) },
                 items = { ItemsScreen(app.repository::armory, app.preferences::setLanguage) },
                 learn = { open ->
-                    LearnScreen(app.repository, app.preferences, app.updates) { lesson ->
+                    LearnScreen(
+                        app.repository, app.preferences, app.updates,
+                        stories = { StoriesBanner(stories) { nav.navigate(StoriesRoute) { launchSingleTop = true } } },
+                    ) { lesson ->
                         when (lesson.link) {
                             LessonLink.LANE -> { home.onLane(lesson.lane); open(MainTab.HEROES) }
                             LessonLink.MINE -> { home.onMine(); open(MainTab.HEROES) }
@@ -137,7 +150,27 @@ private fun Screens(app: BuddyApp) {
                 onStar = app.preferences::toggleStar,
                 onBack = { nav.popBackStack() },
                 onHeroClick = { nav.navigate(DetailRoute(it)) },
+                onStory = meta?.get(heroId)?.let { stories.of(it.hero.name) }?.let { { nav.navigate(StoryRoute(it.hero)) { launchSingleTop = true } } },
             )
+        }
+        composable<StoriesRoute> {
+            StoriesScreen(stories, heroes::get, storiesRead, app.preferences::setLanguage, onBack = { nav.popBackStack() }) {
+                nav.navigate(StoryRoute(it.hero)) { launchSingleTop = true }
+            }
+        }
+        composable<StoryRoute> { entry ->
+            stories.of(entry.toRoute<StoryRoute>().hero)?.let { story ->
+                StoryScreen(
+                    story, stories.after(story), heroes::get,
+                    hasStory = { stories.of(it) != null },
+                    onRead = { app.preferences.readStory(story.hero) },
+                    onBack = { nav.popBackStack() },
+                    onHero = { nav.navigate(DetailRoute(it)) { launchSingleTop = true } },
+                    onStory = { nav.navigate(StoryRoute(it)) },
+                    // Reading on replaces the finished story, so that Back leads out of the book.
+                    onNext = { nav.navigate(StoryRoute(it.hero)) { popUpTo<StoryRoute> { inclusive = true } } },
+                )
+            }
         }
     }
 }

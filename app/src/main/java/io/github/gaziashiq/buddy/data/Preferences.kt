@@ -90,6 +90,16 @@ class Preferences(context: Context) {
         prefs.edit { putStringSet("practised", next) }
     }
 
+    private val _storiesRead = MutableStateFlow(prefs.getStringSet("storiesRead", null).orEmpty().toSet())
+    /** The heroes whose stories were read to the end. */
+    val storiesRead: StateFlow<Set<String>> = _storiesRead.asStateFlow()
+
+    fun readStory(hero: String) {
+        val next = _storiesRead.value + hero
+        _storiesRead.value = next
+        prefs.edit { putStringSet("storiesRead", next) }
+    }
+
     /** The newest release seen on GitHub, and when that was checked. */
     var latestRelease: Release?
         get() = prefs.getString("latestVersion", null)?.let { Release(it, prefs.getString("latestUrl", null) ?: return null) }

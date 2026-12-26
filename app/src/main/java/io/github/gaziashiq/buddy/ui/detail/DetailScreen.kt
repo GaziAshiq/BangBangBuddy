@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,6 +82,8 @@ fun DetailScreen(
     onStar: (Int) -> Unit,
     onBack: () -> Unit,
     onHeroClick: (Int) -> Unit,
+    /** Null when this hero has no story yet. */
+    onStory: (() -> Unit)?,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var page by rememberSaveable { mutableStateOf(Page.STATS) }
@@ -115,7 +118,7 @@ fun DetailScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 item("art") { Art(shown.standing.hero) }
-                item("verdict") {
+                item("verdict") { Column {
                     Text(
                         listOfNotNull(
                             verdict(shown.standing, shown.meta.rank, language),
@@ -125,7 +128,15 @@ fun DetailScreen(
                         color = Palette.Moonlight,
                         modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp),
                     )
-                }
+                    onStory?.let {
+                        Text(
+                            tr("Read ${shown.standing.hero.name}'s story", "${shown.standing.hero.name}-এর গল্প পড়ো"),
+                            style = Type.Label, color = Palette.Sunrise,
+                            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = it)
+                                .heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 14.dp),
+                        )
+                    }
+                } }
                 item("tabs") { Tabs(page, onPage) }
                 when (page) {
                     Page.STATS -> statsPage(shown, changes)

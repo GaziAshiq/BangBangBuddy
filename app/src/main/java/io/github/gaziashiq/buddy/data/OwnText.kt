@@ -120,6 +120,7 @@ class OwnText(
             "counters" to { Counters.parse(it) },
             "bangla-heroes" to { BanglaText.parse(it) },
             "bangla-items" to { BanglaText.parse(it) },
+            "stories" to { Stories.parse(it) },
             "item-advice" to { GearParser.wordbook("{}", it) },
         )
 

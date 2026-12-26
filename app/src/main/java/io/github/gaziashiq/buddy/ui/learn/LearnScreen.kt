@@ -65,7 +65,14 @@ private val RowTitle @Composable get() = Type.Text.copy(fontWeight = FontWeight.
 
 /** Short lessons on playing the game. [onLink] opens the part of the app a lesson points to. */
 @Composable
-fun LearnScreen(repository: HeroRepository, preferences: Preferences, updates: Updates, onLink: (Lesson) -> Unit) {
+fun LearnScreen(
+    repository: HeroRepository,
+    preferences: Preferences,
+    updates: Updates,
+    /** Opens the way to the heroes' stories. */
+    stories: @Composable () -> Unit,
+    onLink: (Lesson) -> Unit,
+) {
     // Read again when a newer edition of the text arrives.
     val edition by repository.patches.collectAsStateWithLifecycle()
     val lessons by produceState(emptyList<Lesson>(), edition) { value = repository.lessons() }
@@ -110,6 +117,7 @@ fun LearnScreen(repository: HeroRepository, preferences: Preferences, updates: U
                         style = Type.Small, color = Palette.Haze,
                     )
                 }
+                item("stories") { stories() }
                 ordered.groupBy { it.topic }.forEach { (topic, inTopic) ->
                     item(topic.name) { Heading(topic.title.say(LocalLanguage.current)) }
                     items(inTopic, key = { it.id }, contentType = { "lesson" }) { lesson ->
