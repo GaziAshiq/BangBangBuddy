@@ -44,6 +44,8 @@ import io.github.gaziashiq.buddy.ui.learn.LearnScreen
 import io.github.gaziashiq.buddy.ui.story.StoriesBanner
 import io.github.gaziashiq.buddy.ui.story.StoriesScreen
 import io.github.gaziashiq.buddy.ui.story.StoryScreen
+import io.github.gaziashiq.buddy.ui.story.TaleScreen
+import io.github.gaziashiq.buddy.ui.story.key
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -65,8 +67,9 @@ class MainActivity : ComponentActivity() {
 @Serializable private data object HomeRoute
 @Serializable private data object PatchRoute
 @Serializable private data class DetailRoute(val heroId: Int)
-@Serializable private data object StoriesRoute
+@Serializable private data class StoriesRoute(val bondsOf: String? = null)
 @Serializable private data class StoryRoute(val hero: String)
+@Serializable private data class TaleRoute(val id: String)
 
 @Composable
 private fun Screens(app: BuddyApp) {
@@ -124,7 +127,7 @@ private fun Screens(app: BuddyApp) {
                 learn = { open ->
                     LearnScreen(
                         app.repository, app.preferences, app.updates,
-                        stories = { StoriesBanner(stories) { nav.navigate(StoriesRoute) { launchSingleTop = true } } },
+                        stories = { StoriesBanner(stories) { nav.navigate(StoriesRoute()) { launchSingleTop = true } } },
                     ) { lesson ->
                         when (lesson.link) {
                             LessonLink.LANE -> { home.onLane(lesson.lane); open(MainTab.HEROES) }
@@ -153,22 +156,39 @@ private fun Screens(app: BuddyApp) {
                 onStory = meta?.get(heroId)?.let { stories.of(it.hero.name) }?.let { { nav.navigate(StoryRoute(it.hero)) { launchSingleTop = true } } },
             )
         }
-        composable<StoriesRoute> {
-            StoriesScreen(stories, heroes::get, storiesRead, app.preferences::setLanguage, onBack = { nav.popBackStack() }) {
-                nav.navigate(StoryRoute(it.hero)) { launchSingleTop = true }
-            }
+        composable<StoriesRoute> { entry ->
+            StoriesScreen(
+                stories, heroes::get, storiesRead,
+                starred = remember(meta, starred) { meta?.standings.orEmpty().filter { it.hero.id in starred }.map { it.hero.name } },
+                bondsOf = entry.toRoute<StoriesRoute>().bondsOf,
+                onLanguage = app.preferences::setLanguage,
+                onBack = { nav.popBackStack() },
+                onStory = { nav.navigate(StoryRoute(it)) { launchSingleTop = true } },
+                onTale = { nav.navigate(TaleRoute(it.id)) { launchSingleTop = true } },
+            )
         }
         composable<StoryRoute> { entry ->
             stories.of(entry.toRoute<StoryRoute>().hero)?.let { story ->
                 StoryScreen(
-                    story, stories.after(story), heroes::get,
-                    hasStory = { stories.of(it) != null },
+                    story, stories, heroes::get,
                     onRead = { app.preferences.readStory(story.hero) },
                     onBack = { nav.popBackStack() },
                     onHero = { nav.navigate(DetailRoute(it)) { launchSingleTop = true } },
                     onStory = { nav.navigate(StoryRoute(it)) },
                     // Reading on replaces the finished story, so that Back leads out of the book.
                     onNext = { nav.navigate(StoryRoute(it.hero)) { popUpTo<StoryRoute> { inclusive = true } } },
+                    onBonds = { nav.navigate(StoriesRoute(story.hero)) },
+                )
+            }
+        }
+        composable<TaleRoute> { entry ->
+            stories.tale(entry.toRoute<TaleRoute>().id)?.let { tale ->
+                TaleScreen(
+                    tale, stories, heroes::get,
+                    onRead = { app.preferences.readStory(tale.key) },
+                    onBack = { nav.popBackStack() },
+                    onStory = { nav.navigate(StoryRoute(it)) },
+                    onNext = { nav.navigate(TaleRoute(it.id)) { popUpTo<TaleRoute> { inclusive = true } } },
                 )
             }
         }
