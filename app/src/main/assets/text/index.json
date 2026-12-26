@@ -1,0 +1,12 @@
+{
+    "format": 1,
+    "version": 2026122601,
+    "files": {
+        "patches": "c3542a2623bc8c103bcc04e501bb987fb0179f476e8820ad0ff4c3ed250099b8",
+        "lessons": "2ac84115586bde375e53f52abeedb9e7f869167c4fc0cd00794037d1bf2d137b",
+        "counters": "35910649dd0f9540868a97ca9c2f5250b02ad949dc86834989a9fc9fb411e1c1",
+        "bangla-heroes": "c00f2e32c5f1bacfba650283f9d9ec761e6e5d4c9a7f35a41bc66200b880919a",
+        "bangla-items": "a5a38bea9bc7417c04c00ea918bcd38a973e3d1fc0d72075352b857890de55d2",
+        "item-advice": "3b26ceda9ae7cfa0e9988a5d053c4bdca1406384804886f399209798098bec59"
+    }
+}

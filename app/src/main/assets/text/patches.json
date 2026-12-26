@@ -1,0 +1,425 @@
+[
+ {
+  "version": "2.2.38a",
+  "date": "2026-12-24",
+  "heroes": [
+   {
+    "hero": "Kaja",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate is ready 10 seconds sooner at every level (50 seconds at full level). Skill 2 also comes back faster at higher levels.",
+     "bn": "Ultimate সব level-এ 10 সেকেন্ড আগে ready হয় (পুরো level-এ 50 সেকেন্ড)। উঁচু level-এ Skill 2-ও দ্রুত ফিরে আসে।"
+    }
+   },
+   {
+    "hero": "Karrie",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 2 comes back faster at higher levels: 3 seconds at full level.",
+     "bn": "উঁচু level-এ Skill 2 দ্রুত ফিরে আসে: পুরো level-এ 3 সেকেন্ড।"
+    }
+   },
+   {
+    "hero": "Baxia",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 2 hits harder at every level, so clearing the jungle is faster.",
+     "bn": "Skill 2 সব level-এ বেশি damage দেয়, তাই jungle clear দ্রুত হয়।"
+    }
+   },
+   {
+    "hero": "Xavier",
+    "shift": "NERF",
+    "text": {
+     "en": "Skill 2 does less damage at every level.",
+     "bn": "Skill 2 সব level-এ কম damage দেয়।"
+    }
+   },
+   {
+    "hero": "Kalea",
+    "shift": "NERF",
+    "text": {
+     "en": "Skill 2 takes longer to come back: 20 seconds at level 1.",
+     "bn": "Skill 2 ফিরতে বেশি সময় নেয়: level 1-এ 20 সেকেন্ড।"
+    }
+   },
+   {
+    "hero": "Marcel",
+    "shift": "NERF",
+    "text": {
+     "en": "The freeze from the passive is shorter: 0.2 seconds, half of before.",
+     "bn": "Passive-এর freeze এখন ছোট: 0.2 সেকেন্ড, আগের অর্ধেক।"
+    }
+   },
+   {
+    "hero": "Freya",
+    "shift": "ADJUST",
+    "text": {
+     "en": "The passive heals less, but Basic Attacks during the Ultimate gain more from Physical Attack.",
+     "bn": "Passive কম heal করে, কিন্তু Ultimate চলার সময় Basic Attack-এ Physical Attack বেশি কাজে লাগে।"
+    }
+   }
+  ],
+  "game": []
+ },
+ {
+  "version": "2.2.38",
+  "date": "2026-12-16",
+  "heroes": [
+   {
+    "hero": "Dori",
+    "shift": "NEW",
+    "text": {
+     "en": "A new hero. Hitting a marked enemy with another skill adds damage. Also has a shield, a slow, a push back and a stun.",
+     "bn": "নতুন hero। Mark করা enemy-কে আরেকটা skill লাগালে বাড়তি damage হয়। সাথে আছে shield, slow, পিছনে ঠেলা আর stun।"
+    }
+   },
+   {
+    "hero": "Ruby",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate is ready sooner: 24 seconds at full level. Skill 1 is weaker early but much stronger later.",
+     "bn": "Ultimate আগে ready হয়: পুরো level-এ 24 সেকেন্ড। Skill 1 শুরুতে দুর্বল, কিন্তু পরে অনেক শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Argus",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate does more damage at full level.",
+     "bn": "পুরো level-এ Ultimate বেশি damage দেয়।"
+    }
+   },
+   {
+    "hero": "Uranus",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate heals much more at full level. Skill 1 is a little weaker early and stronger later.",
+     "bn": "পুরো level-এ Ultimate অনেক বেশি heal করে। Skill 1 শুরুতে একটু দুর্বল, পরে শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Lukas",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 1 hits harder early in the match.",
+     "bn": "ম্যাচের শুরুতে Skill 1 বেশি damage দেয়।"
+    }
+   },
+   {
+    "hero": "Aldous",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 1 does more damage at higher levels.",
+     "bn": "উঁচু level-এ Skill 1 বেশি damage দেয়।"
+    }
+   },
+   {
+    "hero": "X.Borg",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 1 has more base damage but gains less from Physical Attack. The Ultimate explosion is stronger at full level.",
+     "bn": "Skill 1-এর মূল damage বেশি, কিন্তু Physical Attack থেকে কম বাড়ে। পুরো level-এ Ultimate-এর explosion আরও শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Silvanna",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate is a little stronger at full level. Skill 2 is weaker early and stronger later.",
+     "bn": "পুরো level-এ Ultimate একটু বেশি শক্তিশালী। Skill 2 শুরুতে দুর্বল, পরে শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Yu Zhong",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate gives more HP at full level. Skill 1 does more damage at full level but less early.",
+     "bn": "পুরো level-এ Ultimate বেশি HP দেয়। Skill 1 পুরো level-এ বেশি damage দেয়, কিন্তু শুরুতে কম।"
+    }
+   },
+   {
+    "hero": "Phoveus",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate heals more as it levels up, and does more damage at full level.",
+     "bn": "Level বাড়লে Ultimate বেশি heal করে, আর পুরো level-এ বেশি damage দেয়।"
+    }
+   },
+   {
+    "hero": "Edith",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate gives a bigger shield at full level. Skill 1 is weaker early and stronger later.",
+     "bn": "পুরো level-এ Ultimate বড় shield দেয়। Skill 1 শুরুতে দুর্বল, পরে শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Arlott",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate gains more from Physical Attack. Skill 2 does more damage at full level.",
+     "bn": "Ultimate-এ Physical Attack বেশি কাজে লাগে। পুরো level-এ Skill 2 বেশি damage দেয়।"
+    }
+   },
+   {
+    "hero": "Sora",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 1 is weaker early but clearly stronger at higher levels.",
+     "bn": "Skill 1 শুরুতে দুর্বল, কিন্তু উঁচু level-এ স্পষ্টভাবে শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Alice",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate and Skill 2 do much more damage at full level, but Skill 2 is weaker early.",
+     "bn": "পুরো level-এ Ultimate আর Skill 2 অনেক বেশি damage দেয়, কিন্তু শুরুতে Skill 2 দুর্বল।"
+    }
+   },
+   {
+    "hero": "Zilong",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate gives much more Attack Speed at full level: 75%.",
+     "bn": "পুরো level-এ Ultimate অনেক বেশি Attack Speed দেয়: 75%।"
+    }
+   },
+   {
+    "hero": "Chou",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 1 does more damage at higher levels but less early.",
+     "bn": "উঁচু level-এ Skill 1 বেশি damage দেয়, কিন্তু শুরুতে কম।"
+    }
+   },
+   {
+    "hero": "Lapu-Lapu",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate does more damage at higher levels. Skill 1 is weaker early and stronger later.",
+     "bn": "উঁচু level-এ Ultimate বেশি damage দেয়। Skill 1 শুরুতে দুর্বল, পরে শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Jawhead",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 1 gains more from Physical Attack. Ultimate does more damage at full level.",
+     "bn": "Skill 1-এ Physical Attack বেশি কাজে লাগে। পুরো level-এ Ultimate বেশি damage দেয়।"
+    }
+   },
+   {
+    "hero": "Thamuz",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate gives more HP at higher levels, but less Attack Speed early on.",
+     "bn": "উঁচু level-এ Ultimate বেশি HP দেয়, কিন্তু শুরুর দিকে Attack Speed কম।"
+    }
+   },
+   {
+    "hero": "Minsitthar",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 2 does more damage at higher levels.",
+     "bn": "উঁচু level-এ Skill 2 বেশি damage দেয়।"
+    }
+   },
+   {
+    "hero": "Guinevere",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate does much more damage at full level. Skill 1 is weaker early and stronger later.",
+     "bn": "পুরো level-এ Ultimate অনেক বেশি damage দেয়। Skill 1 শুরুতে দুর্বল, পরে শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Esmeralda",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 2 does more damage at higher levels but less early.",
+     "bn": "উঁচু level-এ Skill 2 বেশি damage দেয়, কিন্তু শুরুতে কম।"
+    }
+   },
+   {
+    "hero": "Terizla",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate and the third hit of Skill 2 are stronger at full level.",
+     "bn": "পুরো level-এ Ultimate আর Skill 2-এর তৃতীয় আঘাত বেশি শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Benedetta",
+    "shift": "BUFF",
+    "text": {
+     "en": "Ultimate does more damage at higher levels.",
+     "bn": "উঁচু level-এ Ultimate বেশি damage দেয়।"
+    }
+   },
+   {
+    "hero": "Lancelot",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 1 and the Ultimate come back much sooner. The passive now boosts only skills and Basic Attacks.",
+     "bn": "Skill 1 আর Ultimate অনেক আগে ফিরে আসে। Passive এখন শুধু skill আর Basic Attack-এর damage বাড়ায়।"
+    }
+   },
+   {
+    "hero": "Melissa",
+    "shift": "BUFF",
+    "text": {
+     "en": "Skill 1 and Skill 2 come back sooner.",
+     "bn": "Skill 1 আর Skill 2 আগে ফিরে আসে।"
+    }
+   },
+   {
+    "hero": "Wanwan",
+    "shift": "BUFF",
+    "text": {
+     "en": "Hitting weak points does more damage from level 2 on.",
+     "bn": "Level 2 থেকে weakness-এ আঘাত করলে বেশি damage হয়।"
+    }
+   },
+   {
+    "hero": "Natan",
+    "shift": "BUFF",
+    "text": {
+     "en": "Attack Speed from the passive now grows with level: lower early, higher late.",
+     "bn": "Passive-এর Attack Speed এখন level-এর সাথে বাড়ে: শুরুতে কম, শেষে বেশি।"
+    }
+   },
+   {
+    "hero": "Masha",
+    "shift": "NERF",
+    "text": {
+     "en": "Ultimate stuns for only half a second, and the passive gives fewer strong attacks.",
+     "bn": "Ultimate এখন মাত্র আধা সেকেন্ড stun করে, আর passive থেকে শক্তিশালী আঘাত কম পাওয়া যায়।"
+    }
+   },
+   {
+    "hero": "Barats",
+    "shift": "NERF",
+    "text": {
+     "en": "The Skill 1 explosion gains less from Physical Attack. Ultimate is stronger at full level.",
+     "bn": "Skill 1-এর explosion-এ Physical Attack কম কাজে লাগে। পুরো level-এ Ultimate বেশি শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Paquito",
+    "shift": "NERF",
+    "text": {
+     "en": "Ultimate takes longer early on: 18 seconds at level 1. Skill 2 gains less from Physical Attack early.",
+     "bn": "শুরুতে Ultimate ফিরতে বেশি সময় লাগে: level 1-এ 18 সেকেন্ড। শুরুর দিকে Skill 2-এ Physical Attack কম কাজে লাগে।"
+    }
+   },
+   {
+    "hero": "Cici",
+    "shift": "NERF",
+    "text": {
+     "en": "Skill 1 does less damage early, but more at full level.",
+     "bn": "Skill 1 শুরুতে কম damage দেয়, তবে পুরো level-এ বেশি।"
+    }
+   },
+   {
+    "hero": "Nolan",
+    "shift": "NERF",
+    "text": {
+     "en": "Skill 1 does less damage at higher levels, and the passive gains less from Physical Attack.",
+     "bn": "উঁচু level-এ Skill 1 কম damage দেয়, আর passive-এ Physical Attack কম কাজে লাগে।"
+    }
+   },
+   {
+    "hero": "Obsidia",
+    "shift": "NERF",
+    "text": {
+     "en": "Lower starting Physical Attack, and a weaker Skill 1.",
+     "bn": "শুরুর Physical Attack কম, আর Skill 1 দুর্বল।"
+    }
+   },
+   {
+    "hero": "Kalea",
+    "shift": "NERF",
+    "text": {
+     "en": "Skill 1 and the passive do less damage.",
+     "bn": "Skill 1 আর passive কম damage দেয়।"
+    }
+   },
+   {
+    "hero": "Freya",
+    "shift": "ADJUST",
+    "text": {
+     "en": "Skill 2 is weaker early and about the same later. Ultimate is stronger at full level.",
+     "bn": "Skill 2 শুরুতে দুর্বল, পরে প্রায় আগের মতোই। পুরো level-এ Ultimate বেশি শক্তিশালী।"
+    }
+   },
+   {
+    "hero": "Dyrroth",
+    "shift": "ADJUST",
+    "text": {
+     "en": "The passive heals less early and more late.",
+     "bn": "Passive শুরুতে কম heal করে, শেষে বেশি।"
+    }
+   },
+   {
+    "hero": "Sun",
+    "shift": "ADJUST",
+    "text": {
+     "en": "Skill 1 and Skill 2 are stronger at higher levels, but the clones take more damage.",
+     "bn": "উঁচু level-এ Skill 1 আর Skill 2 শক্তিশালী, কিন্তু clone-রা বেশি damage খায়।"
+    }
+   },
+   {
+    "hero": "Fredrinn",
+    "shift": "ADJUST",
+    "text": {
+     "en": "Now a Tank first and a Fighter second.",
+     "bn": "এখন প্রথমে Tank, তারপর Fighter।"
+    }
+   },
+   {
+    "hero": "Angela",
+    "shift": "ADJUST",
+    "text": {
+     "en": "While she is attached, the map marks the ally she is with instead of showing both portraits.",
+     "bn": "সে কারও সাথে যুক্ত থাকলে map-এ দুজনের ছবি না দেখিয়ে সেই ally-কে mark করে।"
+    }
+   },
+   {
+    "hero": "Khufra",
+    "shift": "ADJUST",
+    "text": {
+     "en": "The stronger Basic Attack is used up as soon as it starts, even if it does not land.",
+     "bn": "শক্তিশালী Basic Attack শুরু করলেই খরচ হয়ে যায়, না লাগলেও।"
+    }
+   }
+  ],
+  "game": [
+   {
+    "en": "**Retribution** now gets stronger with match time, not your level. The 60% creep bonus is gone.",
+    "bn": "**Retribution** এখন তোমার level না, ম্যাচের সময়ের সাথে শক্তিশালী হয়। Creep-এর 60% bonus আর নেই।"
+   },
+   {
+    "en": "With Retribution, **every creep, kill and assist** makes the Jungler a little stronger, up to 40 times.",
+    "bn": "Retribution থাকলে **প্রতিটা creep, kill আর assist** Jungler-কে একটু শক্তিশালী করে, 40 বার পর্যন্ত।"
+   },
+   {
+    "en": "You take **20% more damage in the enemy jungle** for the first 5 minutes. Before, it was 2 minutes.",
+    "bn": "প্রথম 5 মিনিট **enemy jungle-এ তুমি 20% বেশি damage খাও**। আগে ছিল 2 মিনিট।"
+   },
+   {
+    "en": "Exp lane siege minions give **much more EXP** from 2:00 to 5:00. Do not miss them.",
+    "bn": "2:00 থেকে 5:00 পর্যন্ত Exp lane-এর siege minion **অনেক বেশি EXP** দেয়। এগুলো ছেড়ো না।"
+   },
+   {
+    "en": "Heroes come back to life **slightly sooner** in the first 18 minutes.",
+    "bn": "প্রথম 18 মিনিট hero-রা মরার পর **একটু আগে** ফিরে আসে।"
+   },
+   {
+    "en": "Bounties no longer wipe out a **small gold lead** so quickly.",
+    "bn": "Bounty এখন **অল্প gold-এর lead** এত দ্রুত মুছে দেয় না।"
+   }
+  ]
+ }
+]

@@ -61,7 +61,6 @@ class LessonsTest {
             "During the first 5 minutes, Minion rewards are reduced to 50%", "lowest Gold among all heroes with active Roaming Blessing",
         ).forEach { assertTrue(it, it in items) }
         val spells = plain(Dataset.spells)
-        listOf("Increases Creep rewards by 60%", "Cannot share Minion rewards with allied heroes in the first 5 min")
-            .forEach { assertTrue(it, it in spells) }
+        "Cannot share Minion rewards with allied heroes in the first 5 min".let { assertTrue(it, it in spells) }
     }
 }

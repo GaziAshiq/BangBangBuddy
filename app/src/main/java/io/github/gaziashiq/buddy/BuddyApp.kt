@@ -11,10 +11,13 @@ import coil3.request.crossfade
 import io.github.gaziashiq.buddy.data.DatasetStore
 import io.github.gaziashiq.buddy.data.HeroRepository
 import io.github.gaziashiq.buddy.data.OfficialApi
+import io.github.gaziashiq.buddy.data.OwnText
 import io.github.gaziashiq.buddy.data.Preferences
 import io.github.gaziashiq.buddy.data.Updates
 import okhttp3.OkHttpClient
+import java.io.IOException
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.days
 
 class BuddyApp : Application(), SingletonImageLoader.Factory {
 
@@ -28,11 +31,25 @@ class BuddyApp : Application(), SingletonImageLoader.Factory {
         Updates(http, preferences, packageManager.getPackageInfo(packageName, 0).versionName.orEmpty())
     }
 
+    private val text by lazy {
+        OwnText(filesDir.resolve("text"), bundled = { assets.open("text/$it.json") }, fetch = OwnText.fromGitHub(http))
+    }
+
+    /** Asks GitHub for newer lessons, Bangla and patch summaries at most once a day. A failure is silent and is tried again at the next start. */
+    suspend fun updateText(now: Long = System.currentTimeMillis()) {
+        if (now - preferences.textCheckedAt in 0 until 1.days.inWholeMilliseconds) return
+        try {
+            if (text.update()) repository.readText()
+            preferences.textCheckedAt = now
+        } catch (_: IOException) {
+        }
+    }
+
     val repository by lazy {
         HeroRepository(
             store = DatasetStore(filesDir.resolve("official")),
             source = OfficialApi(http),
-            openText = { assets.open("text/$it.json") },
+            openText = text::open,
         )
     }
 

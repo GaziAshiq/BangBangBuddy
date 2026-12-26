@@ -65,6 +65,10 @@ class HeroRepository(
     private val _meta = MutableStateFlow<RankMeta?>(null)
     val meta: StateFlow<RankMeta?> = _meta.asStateFlow()
 
+    private val _patches = MutableStateFlow<List<Patch>>(emptyList())
+    /** What the recent game patches changed, newest first. Empty until [readText]. */
+    val patches: StateFlow<List<Patch>> = _patches.asStateFlow()
+
     private val refreshLock = Mutex()
 
     @Volatile private var guides: Map<Int, Guide>? = null
@@ -157,6 +161,14 @@ class HeroRepository(
         store.read(dataset, OfficialParser::stats)
     } catch (_: IOException) {
         null
+    }
+
+    /** Reads the patches, and forgets the other text so that a newer edition is used from now on. */
+    suspend fun readText() {
+        heroText = null
+        armory = null
+        counters = null
+        _patches.value = withContext(io) { Patch.parse(text("patches")) }
     }
 
     suspend fun lessons(): List<Lesson> = withContext(io) { Lesson.parse(text("lessons")) }

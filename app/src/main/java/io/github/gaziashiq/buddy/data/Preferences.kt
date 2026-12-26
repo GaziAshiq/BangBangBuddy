@@ -99,6 +99,20 @@ class Preferences(context: Context) {
         get() = prefs.getLong("updateCheckedAt", 0)
         set(value) = prefs.edit { putLong("updateCheckedAt", value) }
 
+    /** When GitHub was last asked for newer lessons, Bangla and patch summaries. */
+    var textCheckedAt: Long
+        get() = prefs.getLong("textCheckedAt", 0)
+        set(value) = prefs.edit { putLong("textCheckedAt", value) }
+
+    /** The newest game patch whose summary the player has opened. */
+    private val _seenPatch = MutableStateFlow(prefs.getString("seenPatch", null))
+    val seenPatch: StateFlow<String?> = _seenPatch.asStateFlow()
+
+    fun seePatch(version: String) {
+        _seenPatch.value = version
+        prefs.edit { putString("seenPatch", version) }
+    }
+
     /** The version whose notice the player closed. */
     private val _closedUpdate = MutableStateFlow(prefs.getString("closedUpdate", null))
     val closedUpdate: StateFlow<String?> = _closedUpdate.asStateFlow()
