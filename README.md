@@ -30,6 +30,7 @@ To pass the app to someone nearby, open **Learn**, tap the share button and choo
 - **Counter:** choose the enemy heroes and your role to see which items answer them, and why. This is the app's own advice.
 - **Items:** what every item does, when to buy it, and what it is made from.
 - **Learn:** twelve short lessons on gold, the map, all five lanes, Turtle and Lord, team fights and drafting. Each ends with one thing to practise. These are the app's own advice.
+- **Stories:** the story of every hero in short picture pages, a map of the ten lands, nine great tales that join the heroes together, and a web of who is family, friend or enemy. Told again in this app's own words; the stories and pictures are Moonton's, and the pictures and voices play from Moonton's servers, so they need internet.
 - **Language:** English, or Bangla with the game's own words kept in English. That covers skills, combos, matchup tips, items and spells.
 
 All hero data comes from the service behind the official [hero rankings](https://www.mobilelegends.com/rank), and items and builds from its Academy. The "when to buy" tips are the app's own. The tiers are the app's own rating, calculated from the official rates.
@@ -64,13 +65,14 @@ UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun
 | `ui/SkillText.kt` | How text to read looks: keyword colours, the highlighter stroke and combo steps |
 | `data/OwnText.kt` | Downloads newer editions of the files in `assets/text` |
 | `data/Patches.kt`, `ui/PatchScreen.kt` | The patch summaries |
-| `ui/home`, `ui/counter`, `ui/items`, `ui/learn`, `ui/detail` | The screens |
+| `ui/home`, `ui/counter`, `ui/items`, `ui/learn`, `ui/story`, `ui/detail` | The screens |
 | `ui/Say.kt` | `tr("English", "Bangla")` picks the text for the chosen language |
 | `assets/text/bangla-items.json` | Bangla for official item, spell and talent text, stored under a hash of the English line (`BanglaText.key`). A line changed by a patch shows in English until it is added here; `GearTest` lists what is missing |
 | `assets/text/bangla-heroes.json` | The same for skills, combos, tips and hero introductions |
 | `assets/text/counters.json` | Each hero's traits as letters, and which items answer them. `data/Counters.kt` explains the letters. Add new heroes here; `CountersTest` lists what is missing |
 | `assets/text/lessons.json` | The lessons in both languages. `**words**` get a highlighter stroke, here and in the other text files. `LessonsTest` checks the Roam and Jungle numbers against the official item text; check the Turtle and Lord times by hand after a big patch |
 | `assets/text/patches.json` | What the recent game patches changed, in both languages |
+| `assets/text/stories.json` | The stories, lands, tales and ties in both languages, with picture and voice addresses only. `StoriesTest` checks that every hero has a story and a chapter |
 | `assets/text/index.json` | Version and SHA-256 of the files above. Written by `TextIndexUpdate`, never by hand |
 | `assets/text/item-advice.json` | The app's own item tips in both languages |
 
