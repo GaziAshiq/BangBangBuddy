@@ -1,12 +1,12 @@
 {
     "format": 1,
-    "version": 2026122601,
+    "version": 2026122602,
     "files": {
-        "patches": "c3542a2623bc8c103bcc04e501bb987fb0179f476e8820ad0ff4c3ed250099b8",
-        "lessons": "2ac84115586bde375e53f52abeedb9e7f869167c4fc0cd00794037d1bf2d137b",
-        "counters": "35910649dd0f9540868a97ca9c2f5250b02ad949dc86834989a9fc9fb411e1c1",
-        "bangla-heroes": "c00f2e32c5f1bacfba650283f9d9ec761e6e5d4c9a7f35a41bc66200b880919a",
-        "bangla-items": "a5a38bea9bc7417c04c00ea918bcd38a973e3d1fc0d72075352b857890de55d2",
-        "item-advice": "3b26ceda9ae7cfa0e9988a5d053c4bdca1406384804886f399209798098bec59"
+        "patches": "e2a9d864df80aeaf3a3308bf10158664a30e01e24dcff2c553961280d9f73bfc",
+        "lessons": "58c9d64c7e6a5e5dce251f62c345f077d62697bd14a1ebcfb504658d4ecaa689",
+        "counters": "ed02967b9272ce802d266caa0c0a0ba3026a164203664d0d9367129352d0aa5e",
+        "bangla-heroes": "6bd69dff86b161e249e8c720a4b7bbe97fc683351e8c9133548c0563051fe962",
+        "bangla-items": "3bacedb2f0e6c170ccc6f0b483ab5fd8eb1efa1005d0e7b457af0d93e3d028e5",
+        "item-advice": "139a56365fe5f4aff233a9e32ad1318d01d7f4b43a308f22e3e6aff7c2576759"
     }
 }
