@@ -23,6 +23,8 @@ object Palette {
     val Raised = Color(0xFF212642)
     val Line = Color(0xFF343B60)
     val Moonlight = Color(0xFFF0F1FA)
+    /** Bangla to read, a step below [Moonlight] so the game words in it stand out. */
+    val Dusk = Color(0xFFD3D8EC)
     val Haze = Color(0xFFABB3D3)
     val Sunrise = Color(0xFFFFC98B)
     val Up = Color(0xFF7FDDB0)

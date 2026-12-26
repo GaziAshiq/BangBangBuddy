@@ -6,7 +6,7 @@ import io.github.gaziashiq.buddy.data.Lesson
 import io.github.gaziashiq.buddy.data.LessonLink
 import io.github.gaziashiq.buddy.data.Topic
 import io.github.gaziashiq.buddy.data.Words
-import io.github.gaziashiq.buddy.ui.lessonText
+import io.github.gaziashiq.buddy.ui.skillText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -45,7 +45,7 @@ class LessonsTest {
             assertEquals(line.english, numbers(line.english), numbers(line.bangla))
             assertEquals(line.english, line.english.split("**").size, line.bangla.split("**").size)
             assertEquals(line.english, 1, line.english.split("**").size % 2)
-            assertFalse(line.bangla, '*' in lessonText(line.bangla).text)
+            assertFalse(line.bangla, '*' in skillText(line.bangla).text)
             assertTrue(line.bangla, line.bangla.any { it in '\u0980'..'\u09FF' } || line.bangla.length < 16)
         }
     }

@@ -81,7 +81,7 @@ class GearTest {
     }
 
     @Test
-    fun noGameMarkupIsShown() = (lines + heroLines + heroText.lines).forEach { assertFalse(it, Regex("[<>]").containsMatchIn(skillText(it).text)) }
+    fun noGameMarkupIsShown() = (lines + heroLines + heroText.lines).forEach { assertFalse(it, Regex("""[<>]|\*\*""").containsMatchIn(skillText(it).text)) }
 
     @Test
     fun changedOfficialTextStaysEnglish() {

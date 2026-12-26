@@ -32,6 +32,7 @@ import io.github.gaziashiq.buddy.ui.Change
 import io.github.gaziashiq.buddy.ui.InsteadRow
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.Palette
+import io.github.gaziashiq.buddy.ui.Reading
 import io.github.gaziashiq.buddy.ui.Portrait
 import io.github.gaziashiq.buddy.ui.PortraitShape
 import io.github.gaziashiq.buddy.ui.SuggestionRow
@@ -41,7 +42,6 @@ import io.github.gaziashiq.buddy.ui.oftenBanned
 import io.github.gaziashiq.buddy.ui.items.ItemSheet
 import io.github.gaziashiq.buddy.ui.items.ItemTile
 import io.github.gaziashiq.buddy.ui.popularity
-import io.github.gaziashiq.buddy.ui.skillText
 import io.github.gaziashiq.buddy.ui.tr
 
 internal fun LazyListScope.matchupsPage(
@@ -181,7 +181,7 @@ private fun LazyListScope.pairSection(
                 pairs.forEach { PairRow(it, meta, onHeroClick) }
                 if (pairs.isEmpty()) Text(tr("No clear result this week.", "এই সপ্তাহের data-তে তেমন কিছু বোঝা যাচ্ছে না।"), style = Type.Text, color = Palette.Haze)
                 if (!advice.isNullOrBlank()) {
-                    Text(remember(advice) { skillText(advice) }, style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 10.dp))
+                    Reading(advice, Modifier.padding(top = 10.dp))
                 }
             }
         }

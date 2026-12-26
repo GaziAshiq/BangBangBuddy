@@ -55,9 +55,9 @@ import io.github.gaziashiq.buddy.ui.AppIcon
 import io.github.gaziashiq.buddy.ui.LanguageButton
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.Palette
+import io.github.gaziashiq.buddy.ui.Reading
 import io.github.gaziashiq.buddy.ui.PortraitShape
 import io.github.gaziashiq.buddy.ui.Type
-import io.github.gaziashiq.buddy.ui.lessonText
 import io.github.gaziashiq.buddy.ui.sectionStyle
 import io.github.gaziashiq.buddy.ui.tr
 
@@ -249,7 +249,4 @@ internal fun Heading(text: String) = Text(
 )
 
 @Composable
-private fun Marked(words: Words, modifier: Modifier = Modifier) {
-    val text = words.say(LocalLanguage.current)
-    Text(remember(text) { lessonText(text) }, style = Type.Text, color = Palette.Moonlight, modifier = modifier)
-}
+private fun Marked(words: Words, modifier: Modifier = Modifier) = Reading(words.say(LocalLanguage.current), modifier)

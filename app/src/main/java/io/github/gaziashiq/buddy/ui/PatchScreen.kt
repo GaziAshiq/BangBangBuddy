@@ -124,10 +124,7 @@ fun PatchScreen(patches: List<Patch>, meta: RankMeta?, starred: Set<Int>, onBack
             if (game.isNotEmpty()) {
                 item("game") { PatchHeading(tr("How the game changed", "Game-এ যা বদলেছে")) }
                 items(game) {
-                    Text(
-                        lessonText(it.say(LocalLanguage.current)), style = Type.Text, color = Palette.Moonlight,
-                        modifier = Modifier.padding(vertical = 6.dp),
-                    )
+                    Reading(it.say(LocalLanguage.current), Modifier.padding(vertical = 6.dp))
                 }
             }
             for (shift in Shift.entries) {
@@ -179,7 +176,7 @@ fun PatchChanges(changes: List<PatchChange>, label: Boolean) = Column(verticalAr
     changes.forEach {
         Column {
             if (label) Text("${it.shift.label}, ${it.version}", style = Type.Small, color = it.shift.color)
-            Text(skillText(it.text.say(LocalLanguage.current)), style = Type.Text, color = Palette.Moonlight)
+            Reading(it.text.say(LocalLanguage.current))
         }
     }
 }

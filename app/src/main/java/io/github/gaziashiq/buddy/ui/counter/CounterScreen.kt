@@ -59,6 +59,7 @@ import io.github.gaziashiq.buddy.ui.Downloaded
 import io.github.gaziashiq.buddy.ui.LanguageButton
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.Palette
+import io.github.gaziashiq.buddy.ui.Reading
 import io.github.gaziashiq.buddy.ui.Portrait
 import io.github.gaziashiq.buddy.ui.PortraitShape
 import io.github.gaziashiq.buddy.ui.Type
@@ -68,7 +69,6 @@ import io.github.gaziashiq.buddy.ui.home.SearchField
 import io.github.gaziashiq.buddy.ui.items.ItemSheet
 import io.github.gaziashiq.buddy.ui.items.RoundIcon
 import io.github.gaziashiq.buddy.ui.sectionStyle
-import io.github.gaziashiq.buddy.ui.skillText
 import io.github.gaziashiq.buddy.ui.tr
 
 /** Choose the enemy team, then see what to buy against it. */
@@ -259,7 +259,7 @@ private fun CounterRow(counter: CounterItem, armory: Armory, onItem: (Int) -> Un
         RoundIcon(item.iconUrl, 52.dp)
         Column(Modifier.weight(1f)) {
             Text(item.name, style = Type.Name, color = Palette.Moonlight)
-            Text(remember(does) { skillText(does) }, style = Type.Text, color = Palette.Moonlight)
+            Reading(does)
             counter.reasons.forEach { reason ->
                 Text(
                     "${reason.threat.say(language)}: ${reason.enemies.joinToString { it.name }}",

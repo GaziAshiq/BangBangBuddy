@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,9 +35,9 @@ import io.github.gaziashiq.buddy.data.Armory
 import io.github.gaziashiq.buddy.data.Item
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.Palette
+import io.github.gaziashiq.buddy.ui.Reading
 import io.github.gaziashiq.buddy.ui.PortraitShape
 import io.github.gaziashiq.buddy.ui.Type
-import io.github.gaziashiq.buddy.ui.skillText
 import io.github.gaziashiq.buddy.ui.sectionStyle
 import io.github.gaziashiq.buddy.ui.tr
 
@@ -94,7 +93,7 @@ fun ItemSheet(armory: Armory, itemId: Int, onItem: (Int) -> Unit, onDismiss: () 
             armory.advice(item.id, language)?.let { advice ->
                 // A hero's own item is never bought.
                 Heading(if (item.type == null) tr("How to use it", "কীভাবে ব্যবহার করবে") else tr("When to buy it", "কখন কিনবে"))
-                Text(remember(advice) { skillText(advice) }, style = Type.Text, color = Palette.Moonlight)
+                Reading(advice)
                 Text(tr("BangBangBuddy's tip, not official", "এটা BangBangBuddy-এর tip, official না"), style = Type.Small, color = Palette.Haze)
             }
             Heading(tr("What it does", "এটা কী করে"))
@@ -117,7 +116,7 @@ fun ItemSheet(armory: Armory, itemId: Int, onItem: (Int) -> Unit, onDismiss: () 
 @Composable
 fun Effects(lines: List<String>) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        lines.forEach { line -> Text(remember(line) { skillText(line) }, style = Type.Text, color = Palette.Moonlight) }
+        lines.forEach { Reading(it) }
     }
 }
 

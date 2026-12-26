@@ -19,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,14 +34,16 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.gaziashiq.buddy.data.Combo
 import io.github.gaziashiq.buddy.data.HeroLearning
+import io.github.gaziashiq.buddy.data.Language
 import io.github.gaziashiq.buddy.data.Skill
+import io.github.gaziashiq.buddy.ui.Focus
 import io.github.gaziashiq.buddy.ui.Keyword
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.NotDownloaded
 import io.github.gaziashiq.buddy.ui.Palette
+import io.github.gaziashiq.buddy.ui.Reading
 import io.github.gaziashiq.buddy.ui.Type
 import io.github.gaziashiq.buddy.ui.Waiting
-import io.github.gaziashiq.buddy.ui.skillText
 import io.github.gaziashiq.buddy.ui.tr
 
 internal fun LazyListScope.skillsPage(state: DetailState, onRetry: () -> Unit) {
@@ -83,6 +84,7 @@ private fun Legend() {
         Text(tr("Skill to use", "কোন skill"), style = Type.Small, fontWeight = FontWeight.Bold, color = Keyword.Press)
         Text("Crowd control", style = Type.Small, fontWeight = FontWeight.Bold, color = Keyword.Control)
         Text(tr("Healing, shield", "Heal, shield"), style = Type.Small, fontWeight = FontWeight.Bold, color = Keyword.Save)
+        if (LocalLanguage.current == Language.BANGLA) Text("এটা খেয়াল করো", style = Type.Small.merge(Focus), color = Palette.Moonlight)
     }
 }
 
@@ -113,12 +115,7 @@ private fun SkillReader(skills: List<Skill>, learning: HeroLearning) {
             style = Type.Label,
             color = Palette.Haze,
         )
-        Text(
-            remember(skill, language) { skillText(learning.say(skill.description, language)) },
-            style = Type.Text,
-            color = Palette.Moonlight,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+        Reading(learning.say(skill.description, language), Modifier.padding(top = 8.dp))
     }
 }
 
@@ -142,7 +139,7 @@ private fun ComboSection(combo: Combo, learning: HeroLearning) {
                 }
             }
             val language = LocalLanguage.current
-            Text(remember(combo, language) { skillText(learning.say(combo.description, language)) }, style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 12.dp))
+            Reading(learning.say(combo.description, language), Modifier.padding(top = 12.dp), steps = true)
         }
     }
 }

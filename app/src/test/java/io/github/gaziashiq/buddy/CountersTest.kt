@@ -6,8 +6,11 @@ import io.github.gaziashiq.buddy.data.GearParser
 import io.github.gaziashiq.buddy.data.ItemType
 import io.github.gaziashiq.buddy.data.OfficialParser
 import io.github.gaziashiq.buddy.data.PlayRole
+import androidx.compose.ui.text.font.FontWeight
+import io.github.gaziashiq.buddy.ui.Focus
 import io.github.gaziashiq.buddy.ui.Keyword
 import io.github.gaziashiq.buddy.ui.skillText
+import io.github.gaziashiq.buddy.ui.steps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -78,11 +81,25 @@ class CountersTest {
 
     @Test
     fun highlightsKeywordsInBothLanguages() {
-        fun marked(text: String) = skillText(text).run { spanStyles.map { this.text.substring(it.start, it.end) to it.item.color } }
+        fun marked(text: String) = skillText(text).run { spanStyles.filter { it.item.fontWeight == FontWeight.Bold }.map { this.text.substring(it.start, it.end) to it.item.color } }
         val bangla = marked("2nd Skill দিয়ে 3 সেকেন্ডের জন্য stun করো, তারপর shield নাও")
         assertEquals(listOf("2nd\u00A0Skill", "3 সেকেন্ডের", "stun", "shield"), bangla.map { it.first })
         assertEquals(listOf(Keyword.Press, Keyword.Control, Keyword.Save), bangla.map { it.second }.filterIndexed { i, _ -> i != 1 })
         assertEquals(listOf("slowing", "30%", "2s"), marked("slowing them by 30% for 2s").map { it.first })
-        assertEquals(1, marked("""<font color="26e407">HP Regen</font>""").size)
+        assertEquals(1, skillText("""<font color="26e407">HP Regen</font>""").spanStyles.size)
+    }
+
+    @Test
+    fun focusCoversBanglaAndEnglishAlike() {
+        val text = skillText("Enemy **ঝাঁপ দিলেই stun** মারো")
+        assertEquals("Enemy ঝাঁপ দিলেই stun মারো", text.text)
+        val focus = text.spanStyles.filter { it.item.background == Focus.background }
+        assertEquals("ঝাঁপ দিলেই stun", text.text.substring(focus.minOf { it.start }, focus.maxOf { it.end }))
+    }
+
+    @Test
+    fun combosSplitIntoSteps() {
+        assertEquals(listOf("আগে **2nd Skill** দাও।", "তারপর Ultimate।"), steps("আগে **2nd Skill** দাও। তারপর Ultimate।"))
+        assertEquals(listOf("Use Skill 2 first.", "Then deal 1.5 times the damage."), steps("Use Skill 2 first. Then deal 1.5 times the damage."))
     }
 }
