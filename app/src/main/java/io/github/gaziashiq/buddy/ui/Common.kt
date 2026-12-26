@@ -86,7 +86,7 @@ fun Waiting(modifier: Modifier = Modifier.fillMaxSize()) {
     Centered(modifier.padding(32.dp)) {
         if (slow) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             CircularProgressIndicator()
-            Text(tr("Getting the latest hero data", "সবশেষ hero data আনা হচ্ছে"), style = Type.Text, color = Palette.Haze)
+            Text(tr("Getting the latest hero data", "নতুন hero data আসছে"), style = Type.Text, color = Palette.Haze)
         }
     }
 }
@@ -99,7 +99,7 @@ fun NotDownloaded(modifier: Modifier = Modifier.fillMaxSize(), onRetry: () -> Un
             Text(
                 tr(
                     "This data is not on your phone yet. Check your internet, then try again.",
-                    "এই data এখনো তোমার phone-এ নেই। Internet দেখে আবার চেষ্টা করো।",
+                    "এই data এখনো phone-এ নামেনি। Internet আছে কি না দেখে আবার চেষ্টা করো।",
                 ),
                 style = Type.Text, color = Palette.Moonlight, textAlign = TextAlign.Center,
             )

@@ -62,7 +62,7 @@ internal fun About(updates: Updates, onShare: () -> Unit) {
         Heading(tr("About", "App সম্পর্কে"))
         Text("Version ${updates.installed}", style = Type.Text, color = Palette.Moonlight)
         update?.let { Go(tr("Download version ${it.version}", "Version ${it.version} download করো")) { download(context, it) } }
-        Text(tr("Developed by $DEVELOPER", "তৈরি করেছেন $DEVELOPER"), style = Type.Text, color = Palette.Moonlight)
+        Text(tr("Developed by $DEVELOPER", "বানিয়েছে $DEVELOPER"), style = Type.Text, color = Palette.Moonlight)
         Text(
             EMAIL, style = Type.Label, color = Palette.Sunrise,
             modifier = Modifier.clip(PortraitShape)
@@ -73,7 +73,7 @@ internal fun About(updates: Updates, onShare: () -> Unit) {
             tr(
                 "BangBangBuddy is a free fan app. It is not made, checked or supported by Moonton. " +
                     "Heroes, items, names and pictures belong to Moonton.",
-                "BangBangBuddy একটা free fan app। এটা Moonton বানায়নি, দেখেও দেয়নি। " +
+                "BangBangBuddy একটা free fan app। এটা Moonton-এর বানানো বা approve করা না। " +
                     "Hero, item, নাম আর ছবি সবই Moonton-এর।",
             ),
             style = Type.Small, color = Palette.Haze,
@@ -86,7 +86,7 @@ internal fun About(updates: Updates, onShare: () -> Unit) {
 internal fun rememberShareApp(): () -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val failed = tr("Could not prepare the app. Free some space, then try again.", "App তৈরি করা গেল না। Phone-এ জায়গা খালি করে আবার চেষ্টা করো।")
+    val failed = tr("Could not prepare the app. Free some space, then try again.", "App share করা গেল না। Phone-এ একটু জায়গা খালি করে আবার চেষ্টা করো।")
     var busy by remember { mutableStateOf(false) }
     return {
         if (!busy) {

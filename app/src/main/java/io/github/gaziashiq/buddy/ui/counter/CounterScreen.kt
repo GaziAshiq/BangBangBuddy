@@ -129,7 +129,7 @@ private fun NewMatchButton(onClick: () -> Unit) {
             .clickable(onClickLabel = tr("Remove all enemies", "সব enemy বাদ দাও"), role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(tr("New match", "নতুন match"), style = Type.Label, color = Palette.Sunrise, maxLines = 1) }
+    ) { Text(tr("New match", "নতুন ম্যাচ"), style = Type.Label, color = Palette.Sunrise, maxLines = 1) }
 }
 
 @Composable
@@ -163,7 +163,7 @@ private fun ColumnScope.Picker(heroes: List<Hero>, chosen: List<Int>, onDone: ()
     var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(heroes, query) { heroes.filter { it.name.contains(query.trim(), ignoreCase = true) } }
     Text(
-        tr("Tap the enemy heroes, up to five.", "Enemy hero-দের tap করো, সর্বোচ্চ পাঁচজন।"),
+        tr("Tap the enemy heroes, up to five.", "Enemy কাদের নিয়েছে, tap করে দাও। পাঁচজন পর্যন্ত।"),
         style = Type.Small, color = Palette.Haze, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
     )
     Row(
@@ -212,13 +212,13 @@ private fun Results(enemies: List<Hero>, role: PlayRole, counters: Counters, arm
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
         item("title") {
             Text(
-                tr("Buy against this team", "এই team-এর বিরুদ্ধে কেনো"), style = sectionStyle, color = Palette.Moonlight,
+                tr("Buy against this team", "এই team-এর বিরুদ্ধে যা কিনবে"), style = sectionStyle, color = Palette.Moonlight,
                 modifier = Modifier.padding(top = 14.dp).semantics { heading() },
             )
             Text(
                 tr(
                     "Most useful first. Pick one or two, and keep your hero's main items. BangBangBuddy's advice, not official.",
-                    "সবচেয়ে কাজের item আগে। এক-দুইটা নাও, আর নিজের hero-র মূল item-গুলোও রাখো। এটা BangBangBuddy-এর পরামর্শ, official নয়।",
+                    "সবচেয়ে কাজের item আগে। এখান থেকে এক-দুইটা নাও, বাকিটা তোমার hero-র নিজের build। এটা BangBangBuddy-এর tip, official না।",
                 ),
                 style = Type.Small, color = Palette.Haze,
             )
@@ -232,14 +232,14 @@ private fun Results(enemies: List<Hero>, role: PlayRole, counters: Counters, arm
         items(items, key = { it.itemId }) { CounterRow(it, armory) { id -> open = id } }
         if (items.isEmpty()) item("none") {
             Text(
-                tr("No special item needed. Buy your hero's usual build.", "আলাদা কোনো item লাগবে না। নিজের hero-র স্বাভাবিক build কেনো।"),
+                tr("No special item needed. Buy your hero's usual build.", "আলাদা কিছু লাগবে না। তোমার hero-র নিয়মিত build-ই কেনো।"),
                 style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 16.dp),
             )
         }
         if (unknown.isNotEmpty()) item("unknown") {
             val names = unknown.joinToString { it.name }
             Text(
-                tr("No advice for $names yet.", "$names-এর জন্য এখনো পরামর্শ নেই।"),
+                tr("No advice for $names yet.", "$names-এর জন্য এখনো কোনো tip নেই।"),
                 style = Type.Small, color = Palette.Haze, modifier = Modifier.padding(top = 12.dp),
             )
         }

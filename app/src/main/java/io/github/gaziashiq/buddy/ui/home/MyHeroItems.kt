@@ -62,8 +62,8 @@ fun MineIntro() {
         tr(
             "Star the heroes you play to see who to ban, who to avoid and what to pick instead. " +
                 "Start with these strong heroes who are usually open, or open any hero and tap the star.",
-            "যেসব hero খেলো তাদের star দাও। তাহলে কাকে ban করবে, কাকে এড়াবে আর বদলে কাকে pick করবে দেখতে পাবে। " +
-                "এই শক্তিশালী hero-দের দিয়ে শুরু করো, অথবা যেকোনো hero খুলে star-এ tap করো।",
+            "যে hero-গুলো খেলো, সেগুলোতে star দাও। তাহলে কাকে ban করবে, কাকে এড়াবে আর কার বদলে কাকে নেবে, সব এখানে দেখবে। " +
+                "এই strong hero-গুলো দিয়ে শুরু করতে পারো, অথবা যেকোনো hero খুলে star-এ tap করো।",
         ),
         style = Type.Text,
         color = Palette.Moonlight,
@@ -96,19 +96,19 @@ fun BestBans(
     Column(Modifier.fillMaxWidth().clip(CardShape).background(Palette.Raised).padding(vertical = 14.dp)) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             Text(
-                tr("Best bans when you play ${lane.label}", "${lane.label} খেললে সেরা ban"),
+                tr("Best bans when you play ${lane.label}", "${lane.label} খেললে যাদের ban করবে"),
                 style = sectionStyle, color = Palette.Sunrise, modifier = Modifier.semantics { heading() },
             )
             Text(
                 if (starred == 1) tr(
                     "Ordered by how much they hurt your ${lane.label} hero and how often they are picked.",
-                    "তোমার ${lane.label} hero-কে কতটা ভোগায় আর কত বেশি pick হয়, তা দেখে সাজানো।",
+                    "যারা তোমার ${lane.label} hero-কে বেশি ভোগায় আর বেশি pick হয়, তারা আগে।",
                 )
                 else tr(
                     "Ordered by how much they hurt your heroes and how often they are picked. " +
                         "The number is how many of your $starred ${lane.label} heroes they hurt.",
-                    "তোমার hero-দের কতটা ভোগায় আর কত বেশি pick হয়, তা দেখে সাজানো। " +
-                        "সংখ্যাটা হলো তোমার $starred জন ${lane.label} hero-র মধ্যে কতজনকে এরা ভোগায়।",
+                    "যারা তোমার hero-দের বেশি ভোগায় আর বেশি pick হয়, তারা আগে। " +
+                        "পাশের সংখ্যা মানে তোমার $starred জন ${lane.label} hero-র কতজনকে ভোগায়।",
                 ),
                 style = Type.Small, color = Palette.Haze,
             )
@@ -208,14 +208,14 @@ private fun MyHeroCard(
         CardHeader(standing, onClose)
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 14.dp)) {
             if (mine.threats.isNotEmpty()) {
-                Text(tr("Struggles against", "যাদের বিরুদ্ধে কষ্ট হয়"), style = Type.Label, color = Palette.Haze)
+                Text(tr("Struggles against", "যাদের সামনে ভোগে"), style = Type.Label, color = Palette.Haze)
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     mine.threats.forEach { Threat(it, meta, onHeroClick, Modifier.weight(1f)) }
                 }
             }
             Text(
-                if (mine.backup != null) tr("Pick instead", "বদলে pick করো")
-                else tr("No backup yet. One to learn:", "এখনো backup নেই। একজন শিখে নাও:"),
+                if (mine.backup != null) tr("Pick instead", "তার বদলে নাও")
+                else tr("No backup yet. One to learn:", "এখনো backup নেই। একে শিখে রাখো:"),
                 style = Type.Label,
                 color = Palette.Haze,
                 modifier = Modifier.padding(top = 14.dp, bottom = 2.dp),

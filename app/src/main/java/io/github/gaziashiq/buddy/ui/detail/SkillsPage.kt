@@ -57,7 +57,7 @@ internal fun LazyListScope.skillsPage(state: DetailState, onRetry: () -> Unit) {
         item("skills-$index") {
             Section(
                 if (forms.size == 1) "Skills" else tr("Skills, form ${index + 1}", "Skills, রূপ ${index + 1}"),
-                tr("Tap a skill to read it.", "পড়তে skill-এ tap করো।"),
+                tr("Tap a skill to read it.", "যে skill-এর কথা জানতে চাও, সেটাতে tap করো।"),
             ) {
                 SkillReader(skills, learning)
             }

@@ -65,12 +65,12 @@ private fun Builds(state: DetailState, gear: Gear, builds: Map<Lane, List<Build>
     val rank = state.meta.rank
     val where = rankPhrase(rank.buildRank, LocalLanguage.current)
     Section(
-        tr("Most used core items", "সবচেয়ে বেশি ব্যবহার করা core item"),
+        tr("Most used core items", "যে core item সবাই বেশি কেনে"),
         tr(
             "What players buy $where. Boots are not in this data, so choose a pair that fits the enemy. " +
                 "Compare win rates between builds only: players who finish these items are often already winning.",
-            "Player-রা $where যা কেনে। এই data-তে boots নেই, তাই enemy দেখে boots বেছে নাও। " +
-                "Win rate শুধু এক build-এর সাথে আরেক build-এর তুলনা করো: যারা এই item-গুলো শেষ করতে পারে, তারা প্রায়ই আগে থেকেই জিতছে।",
+            "Player-রা $where এগুলোই কেনে। এই data-তে boots নেই, তাই boots নাও enemy দেখে। " +
+                "Win rate দিয়ে শুধু এক build-এর সাথে আরেক build মিলিয়ে দেখো। যারা সব item শেষ করতে পারে, তারা বেশিরভাগ সময় আগে থেকেই এগিয়ে থাকে।",
         ),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -146,7 +146,7 @@ private fun SetupRow(setup: Setup, armory: Armory) {
                     Text(
                         tr(
                             "Few players use exactly this, so its win rate is less certain.",
-                            "খুব কম player ঠিক এটা ব্যবহার করে, তাই এর win rate কম নির্ভরযোগ্য।",
+                            "খুব কম player এটা নেয়, তাই এর win rate-এ বেশি ভরসা কোরো না।",
                         ),
                         style = Type.Small, color = Palette.Sunrise,
                     )

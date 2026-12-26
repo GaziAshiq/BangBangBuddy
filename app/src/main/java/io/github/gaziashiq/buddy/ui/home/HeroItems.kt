@@ -62,8 +62,8 @@ fun TopPick(standing: HeroStanding, lane: Lane?, onClick: (Int) -> Unit) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = if (lane == null) tr("Best pick right now", "এখন সেরা pick")
-                    else tr("Best ${lane.label} pick right now", "${lane.label}-এর জন্য এখন সেরা pick"),
+                    text = if (lane == null) tr("Best pick right now", "এখনকার best pick")
+                    else tr("Best ${lane.label} pick right now", "${lane.label}-এ এখনকার best pick"),
                     style = Type.Label,
                     color = Palette.Sunrise,
                 )

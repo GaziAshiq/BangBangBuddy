@@ -66,10 +66,10 @@ internal fun LazyListScope.matchupsPage(
     if (state.bans.isNotEmpty()) {
         item("bans") {
             Section(
-                language.say("Best bans", "সেরা ban"),
+                language.say("Best bans", "যাদের ban করবে"),
                 language.say(
                     "Enemies who hurt $name and are picked often enough to matter.",
-                    "যারা $name-কে ভোগায় আর যাদের প্রায়ই pick হয়।",
+                    "যারা $name-কে ভোগায়, আবার প্রায়ই pick-ও হয়।",
                 ),
             ) {
                 Column { state.bans.forEach { BanRow(it, onHeroClick) } }
@@ -77,7 +77,7 @@ internal fun LazyListScope.matchupsPage(
         }
     }
     pairSection(
-        "weak", language.say("Avoid against", "এদের এড়িয়ে চলো"), facing,
+        "weak", language.say("Avoid against", "এদের সামনে নিও না"), facing,
         tip(best, guide?.weak), worst, state.meta, onHeroClick,
     )
     state.gear?.takeIf { it.counters.knows(state.standing.hero) }?.let { gear ->
@@ -85,12 +85,12 @@ internal fun LazyListScope.matchupsPage(
     }
     item("instead") { PickInstead(state, onStar, onHeroClick) }
     pairSection(
-        "strong", language.say("Pick into", "এদের বিরুদ্ধে pick করো"), facing,
+        "strong", language.say("Pick into", "এদের সামনে নাও"), facing,
         tip(worst, guide?.strong), best, state.meta, onHeroClick,
     )
     if (guide != null && together != null) {
         pairSection(
-            "partners", language.say("Play with", "এদের সাথে খেলো"),
+            "partners", language.say("Play with", "এদের সাথে ভালো জমে"),
             language.say(
                 "Change in $name\u2019s win rate, in points, on the same team.",
                 "এরা একই টিমে থাকলে $name-এর win rate কত point বদলায়।",
@@ -130,7 +130,7 @@ private fun ItemsAgainst(hero: Hero, gear: Gear) {
     if (groups.isEmpty()) return
     Section(
         tr("Items against ${hero.name}", "${hero.name}-এর বিরুদ্ধে item"),
-        tr("Buy the one that fits your role. BangBangBuddy's advice, not official.", "তোমার role-এর সাথে যেটা মেলে সেটা কেনো। এটা BangBangBuddy-এর পরামর্শ, official নয়।"),
+        tr("Buy the one that fits your role. BangBangBuddy's advice, not official.", "তোমার role-এর সাথে যেটা যায়, সেটা কেনো। এটা BangBangBuddy-এর tip, official না।"),
     ) {
         Column {
             groups.forEach { (threat, items) ->
@@ -151,9 +151,9 @@ private fun PickInstead(state: DetailState, onStar: (Int) -> Unit, onHeroClick: 
     val hero = state.standing.hero
     val lane = hero.lanes.first().label
     Section(
-        tr("Pick instead", "বদলে pick করো"),
-        if (plan.backup != null) tr("From your starred $lane heroes.", "তোমার star দেওয়া $lane hero-দের থেকে।")
-        else tr("You have no other $lane hero starred. One to learn:", "তোমার আর কোনো $lane hero star দেওয়া নেই। একজন শিখে নাও:"),
+        tr("Pick instead", "তার বদলে নাও"),
+        if (plan.backup != null) tr("From your starred $lane heroes.", "তোমার star দেওয়া $lane hero থেকেই।")
+        else tr("You have no other $lane hero starred. One to learn:", "আর কোনো $lane hero-তে star দাওনি। একে শিখে রাখো:"),
     ) {
         Column {
             plan.backup?.let { InsteadRow(it, tr("If ${hero.name} is banned", "${hero.name} ban হলে"), null, onHeroClick) }
@@ -179,7 +179,7 @@ private fun LazyListScope.pairSection(
         Section(title, note) {
             Column {
                 pairs.forEach { PairRow(it, meta, onHeroClick) }
-                if (pairs.isEmpty()) Text(tr("No clear result this week.", "এই সপ্তাহে স্পষ্ট কিছু নেই।"), style = Type.Text, color = Palette.Haze)
+                if (pairs.isEmpty()) Text(tr("No clear result this week.", "এই সপ্তাহের data-তে তেমন কিছু বোঝা যাচ্ছে না।"), style = Type.Text, color = Palette.Haze)
                 if (!advice.isNullOrBlank()) {
                     Text(remember(advice) { skillText(advice) }, style = Type.Text, color = Palette.Moonlight, modifier = Modifier.padding(top = 10.dp))
                 }

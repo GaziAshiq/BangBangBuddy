@@ -50,7 +50,7 @@ private val Shift.label
         Shift.NEW -> tr("New hero", "নতুন hero")
         Shift.BUFF -> tr("Buffed", "Buff পেয়েছে")
         Shift.NERF -> tr("Nerfed", "Nerf হয়েছে")
-        Shift.ADJUST -> tr("Adjusted", "বদলানো হয়েছে")
+        Shift.ADJUST -> tr("Adjusted", "একটু বদলেছে")
     }
 
 /** One line that opens the patch summary. It stands out until the player has opened it. */
@@ -72,7 +72,7 @@ fun PatchRow(patches: List<Patch>, mine: List<String>, seen: Boolean, onOpen: ()
             )
             Text(
                 when (own.size) {
-                    0 -> tr("${changed.size} heroes changed lately", "সম্প্রতি ${changed.size} জন hero বদলেছে")
+                    0 -> tr("${changed.size} heroes changed lately", "নতুন patch-এ ${changed.size} জন hero বদলেছে")
                     1 -> tr("Your ${own[0]} changed", "তোমার ${own[0]} বদলেছে")
                     2 -> tr("Your ${own[0]} and ${own[1]} changed", "তোমার ${own[0]} আর ${own[1]} বদলেছে")
                     else -> tr("${own.size} of your heroes changed", "তোমার ${own.size} জন hero বদলেছে")
@@ -122,7 +122,7 @@ fun PatchScreen(patches: List<Patch>, meta: RankMeta?, starred: Set<Int>, onBack
             }
             val game = patches.flatMap { it.game }
             if (game.isNotEmpty()) {
-                item("game") { PatchHeading(tr("How the game changed", "খেলায় যা বদলেছে")) }
+                item("game") { PatchHeading(tr("How the game changed", "Game-এ যা বদলেছে")) }
                 items(game) {
                     Text(
                         lessonText(it.say(LocalLanguage.current)), style = Type.Text, color = Palette.Moonlight,

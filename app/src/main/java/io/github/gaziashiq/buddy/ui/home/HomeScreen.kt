@@ -260,7 +260,7 @@ private fun LazyGridScope.mine(
         }
     }
     val open = content.pools.filter { it.suggestion != null }
-    if (open.isNotEmpty() && played.isNotEmpty()) full("open", type = "lane") { MineHeading(tr("Lanes still open", "যেসব lane খালি আছে")) }
+    if (open.isNotEmpty() && played.isNotEmpty()) full("open", type = "lane") { MineHeading(tr("Lanes still open", "কোন lane এখনো খালি")) }
     for (pool in open) {
         full("start-${pool.lane.name}", type = "suggestion") {
             SuggestionRow(pool.suggestion!!, pool.lane, onStar, onHeroClick)
@@ -287,7 +287,7 @@ private fun TopRow(
     ) {
         if (searching) {
             SearchField(onQuery, Modifier.weight(1f))
-            IconButton(close) { AppIcon(R.drawable.ic_close, tr("Close search", "খোঁজা বন্ধ করো")) }
+            IconButton(close) { AppIcon(R.drawable.ic_close, tr("Close search", "Search বন্ধ করো")) }
         } else {
             Picker(
                 label = filter.rank.label,
@@ -371,7 +371,7 @@ private fun StatusRow(dataDay: String, updateFailed: Boolean, filter: HomeFilter
         )
         if (!mine) {
             Spacer(Modifier.width(12.dp))
-            Picker(filter.sort.label, Sort.entries, { it.label }, onSort, Type.Label, tr("Change order", "সাজানো বদলাও"))
+            Picker(filter.sort.label, Sort.entries, { it.label }, onSort, Type.Label, tr("Change order", "অন্যভাবে সাজাও"))
         }
     }
 }

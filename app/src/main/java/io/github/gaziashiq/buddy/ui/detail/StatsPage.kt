@@ -48,7 +48,7 @@ internal fun LazyListScope.statsPage(state: DetailState, changes: List<PatchChan
     val standing = state.standing
     item("rates") {
         Section(tr("Week to ${state.dataDay}", "${state.dataDay} পর্যন্ত 7 দিন")) {
-            RateLine("Win rate", percent(standing.rates.win), tr("50% is even", "50% মানে সমান সমান"))
+            RateLine("Win rate", percent(standing.rates.win), tr("50% is even", "50% মানে সমানে সমান"))
             RateLine("Pick rate", "%.2f%%".format(Locale.ENGLISH, standing.rates.pick), popularity(standing.rates.pick, LocalLanguage.current))
             RateLine("Ban rate", percent(standing.rates.ban), tr("Share of games", "যত ম্যাচে ban হয়"))
         }
@@ -72,11 +72,11 @@ internal fun LazyListScope.statsPage(state: DetailState, changes: List<PatchChan
     }
     state.learning?.winByRank?.takeIf { it.isNotEmpty() }?.let { byRank ->
         item("ranks") {
-            Section(tr("Win rate by rank", "Rank অনুযায়ী win rate"), tr("Bars start at 50%.", "দাগগুলো 50% থেকে শুরু।")) { RankBars(byRank, state.meta.rank) }
+            Section(tr("Win rate by rank", "কোন rank-এ কত win rate"), tr("Bars start at 50%.", "Bar-গুলো 50% থেকে শুরু।")) { RankBars(byRank, state.meta.rank) }
         }
     }
     item("play") {
-        Section(tr("How this hero plays", "এই hero কেমন")) {
+        Section(tr("How this hero plays", "এই hero খেলতে কেমন")) {
             Text(
                 tr(
                     "${difficulty(standing.hero.abilities.difficulty)}. Known for ${specialities(standing.hero)}.",
@@ -94,7 +94,7 @@ internal fun LazyListScope.statsPage(state: DetailState, changes: List<PatchChan
     }
     state.learning?.takeIf { it.guide.story.isNotBlank() }?.let { learning ->
         item("story") {
-            Section(tr("Story", "গল্প")) { Text(learning.say(learning.guide.story, LocalLanguage.current), style = Type.Text, color = Palette.Haze) }
+            Section(tr("Story", "Hero-র গল্প")) { Text(learning.say(learning.guide.story, LocalLanguage.current), style = Type.Text, color = Palette.Haze) }
         }
     }
 }

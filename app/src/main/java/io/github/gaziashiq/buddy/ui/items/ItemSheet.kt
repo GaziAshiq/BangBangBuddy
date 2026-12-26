@@ -95,20 +95,20 @@ fun ItemSheet(armory: Armory, itemId: Int, onItem: (Int) -> Unit, onDismiss: () 
                 // A hero's own item is never bought.
                 Heading(if (item.type == null) tr("How to use it", "কীভাবে ব্যবহার করবে") else tr("When to buy it", "কখন কিনবে"))
                 Text(remember(advice) { skillText(advice) }, style = Type.Text, color = Palette.Moonlight)
-                Text(tr("BangBangBuddy's tip, not official", "এটা BangBangBuddy-এর পরামর্শ, official নয়"), style = Type.Small, color = Palette.Haze)
+                Text(tr("BangBangBuddy's tip, not official", "এটা BangBangBuddy-এর tip, official না"), style = Type.Small, color = Palette.Haze)
             }
             Heading(tr("What it does", "এটা কী করে"))
             Effects(item.effects.map { armory.effect(it, language) })
             if (item.effects.isEmpty()) {
                 Text(
                     when {
-                        item.type == null -> tr("The official item list does not describe it.", "Official তালিকায় এর বর্ণনা নেই।")
-                        else -> tr("Only gives the stats above.", "শুধু উপরের stat-গুলো দেয়।")
+                        item.type == null -> tr("The official item list does not describe it.", "Official list-এ এর কথা লেখা নেই।")
+                        else -> tr("Only gives the stats above.", "উপরের stat ছাড়া আর কিছু দেয় না।")
                     },
                     style = Type.Text, color = Palette.Haze,
                 )
             }
-            Related(tr("Made from", "যা দিয়ে তৈরি"), armory.madeFrom(item), onItem)
+            Related(tr("Made from", "যা দিয়ে বানাতে হয়"), armory.madeFrom(item), onItem)
             Related(tr("Builds into", "যা বানানো যায়"), armory.buildsInto(item), onItem)
         }
     }

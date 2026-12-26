@@ -5,10 +5,10 @@ import kotlin.math.sqrt
 
 enum class Tier(val minScore: Double, val meaning: String, val banglaMeaning: String) {
     S(4.0, "Pick or ban first", "আগে pick বা ban করো"),
-    A(2.25, "Strong choice", "শক্তিশালী"),
+    A(2.25, "Strong choice", "Strong"),
     B(0.0, "Solid", "মোটামুটি ভালো"),
-    C(-2.5, "Needs the right game", "সঠিক ম্যাচে কাজে লাগে"),
-    D(Double.NEGATIVE_INFINITY, "Struggling now", "এখন দুর্বল"),
+    C(-2.5, "Needs the right game", "ঠিক ম্যাচে নিলে চলে"),
+    D(Double.NEGATIVE_INFINITY, "Struggling now", "এখন weak"),
 }
 
 /**

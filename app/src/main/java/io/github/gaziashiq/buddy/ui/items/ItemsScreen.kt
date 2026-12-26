@@ -84,7 +84,7 @@ private fun ItemGrid(armory: Armory, type: ItemType, onItem: (Int) -> Unit) {
         if (parts.isNotEmpty()) {
             item("parts", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    tr("Parts for bigger items", "বড় item বানানোর অংশ"),
+                    tr("Parts for bigger items", "এগুলো দিয়ে বড় item হয়"),
                     style = sectionStyle, color = Palette.Moonlight,
                     modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
                 )
@@ -98,11 +98,11 @@ private fun ItemGrid(armory: Armory, type: ItemType, onItem: (Int) -> Unit) {
 private fun note(type: ItemType): String = when (type) {
     ItemType.JUNGLE -> tr(
         "Boots for the Jungle player. Each kind can become any pair from the Boots tab.",
-        "Jungle player-এর boots। প্রতিটা ধরন Boots tab-এর যেকোনো জোড়ায় upgrade করা যায়।",
+        "Jungle player-এর boots। যেটাই নাও, পরে Boots tab-এর যেকোনোটায় upgrade করতে পারবে।",
     )
     ItemType.ROAM -> tr(
         "Boots for the Roam player. Each kind can become any pair from the Boots tab.",
-        "Roam player-এর boots। প্রতিটা ধরন Boots tab-এর যেকোনো জোড়ায় upgrade করা যায়।",
+        "Roam player-এর boots। যেটাই নাও, পরে Boots tab-এর যেকোনোটায় upgrade করতে পারবে।",
     )
-    else -> tr("Tap an item to see what it does and when to buy it.", "Item কী করে আর কখন কিনবে, দেখতে tap করো।")
+    else -> tr("Tap an item to see what it does and when to buy it.", "কোনো item-এ tap করো, সেটা কী করে আর কখন কিনবে দেখে নাও।")
 }

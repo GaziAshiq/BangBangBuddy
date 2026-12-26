@@ -20,7 +20,7 @@ fun reason(standing: HeroStanding, language: Language = Language.ENGLISH): Strin
     return when {
         rates.ban >= 25 -> language.say("Banned in ${rates.ban.roundToInt()}% of games", "${rates.ban.roundToInt()}% ম্যাচে ban হয়")
         rates.win >= 53 && picks < 0.5 -> language.say("Wins often, rarely picked", "বেশি জেতে, কম pick হয়")
-        picks >= 2.5 -> language.say("Among the most picked", "সবচেয়ে বেশি pick হওয়াদের একজন")
+        picks >= 2.5 -> language.say("Among the most picked", "এখন অনেকেই নিচ্ছে")
         picks < 0.25 -> language.say("Rarely picked", "খুব কম pick হয়")
         else -> null
     }
@@ -37,8 +37,8 @@ fun isMoving(momentum: Double): Boolean = abs(momentum) >= 0.5
 fun trend(momentum: Double?, language: Language = Language.ENGLISH): String = when {
     momentum == null -> ""
     !isMoving(momentum) -> language.say("Holding steady", "আগের মতোই আছে")
-    momentum > 0 -> language.say("Getting stronger", "শক্তিশালী হচ্ছে")
-    else -> language.say("Getting weaker", "দুর্বল হচ্ছে")
+    momentum > 0 -> language.say("Getting stronger", "আগের চেয়ে strong হচ্ছে")
+    else -> language.say("Getting weaker", "আগের চেয়ে weak হচ্ছে")
 }
 
 fun lanes(hero: Hero, language: Language = Language.ENGLISH): String =
@@ -61,19 +61,19 @@ fun verdict(standing: HeroStanding, rank: Rank, language: Language = Language.EN
     val strength = language.say("${standing.tier.name} tier $where.", "$where ${standing.tier.name} tier।")
     val picks = rates.pick / AVERAGE_PICK
     val detail = when {
-        rates.ban >= 25 -> language.say("Often banned, so have a second choice ready.", "প্রায়ই ban হয়, তাই আরেকটা hero তৈরি রাখো।")
+        rates.ban >= 25 -> language.say("Often banned, so have a second choice ready.", "প্রায়ই ban হয়, তাই আরেকটা hero রেডি রাখো।")
         rates.win >= 53 && picks < 0.5 -> language.say(
-            "Strong in the hands of the few who play this hero.", "অল্প কয়েকজন খেলে, কিন্তু তাদের হাতে শক্তিশালী।",
+            "Strong in the hands of the few who play this hero.", "কম লোকে খেলে, কিন্তু যারা খেলে তারা ভালোই জেতে।",
         )
         rates.win >= 53 -> language.say("Wins more than most heroes.", "বেশিরভাগ hero-র চেয়ে বেশি জেতে।")
         rates.win <= 47 -> language.say(
             "Winning is hard right now, so pick only if you know this hero well.",
-            "এখন জেতা কঠিন, তাই ভালো পারলে তবেই pick করো।",
+            "এখন জেতা কঠিন। এই hero ভালো পারলে তবেই নাও।",
         )
-        standing.tier <= Tier.A -> language.say("Picked a lot and holding up well.", "অনেক pick হয়, আর ভালোই করছে।")
+        standing.tier <= Tier.A -> language.say("Picked a lot and holding up well.", "অনেকেই নেয়, আর ভালোই চলছে।")
         else -> language.say(
             "The matchup and your skill matter more than the meta here.",
-            "এখানে meta-র চেয়ে matchup আর তোমার skill বেশি গুরুত্বপূর্ণ।",
+            "এখানে meta-র চেয়ে কার সামনে খেলছ আর তুমি কেমন খেলো, সেটাই আসল।",
         )
     }
     return "$strength $detail"
@@ -117,15 +117,15 @@ fun popularity(pick: Double, language: Language = Language.ENGLISH): String {
     val times = pick / AVERAGE_PICK
     return when {
         times >= 1.5 -> "%.1f".format(java.util.Locale.ENGLISH, times).let {
-            language.say("$it times an average hero", "গড় hero-র $it গুণ")
+            language.say("$it times an average hero", "সাধারণ hero-র $it গুণ")
         }
-        times >= 0.67 -> language.say("About average", "প্রায় গড়ের সমান")
-        else -> language.say("Below average", "গড়ের চেয়ে কম")
+        times >= 0.67 -> language.say("About average", "মাঝামাঝি")
+        else -> language.say("Below average", "একটু কম")
     }
 }
 
 fun difficulty(value: Int, language: Language = Language.ENGLISH): String = when {
     value < 35 -> language.say("Easy to learn", "শেখা সহজ")
     value < 65 -> language.say("Takes some practice", "একটু practice লাগে")
-    else -> language.say("Hard to master", "ভালোভাবে শেখা কঠিন")
+    else -> language.say("Hard to master", "পুরোপুরি শিখতে সময় লাগে")
 }
