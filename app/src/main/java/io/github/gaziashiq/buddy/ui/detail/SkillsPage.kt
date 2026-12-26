@@ -36,14 +36,15 @@ import io.github.gaziashiq.buddy.data.Combo
 import io.github.gaziashiq.buddy.data.HeroLearning
 import io.github.gaziashiq.buddy.data.Language
 import io.github.gaziashiq.buddy.data.Skill
-import io.github.gaziashiq.buddy.ui.Focus
 import io.github.gaziashiq.buddy.ui.Keyword
 import io.github.gaziashiq.buddy.ui.LocalLanguage
+import io.github.gaziashiq.buddy.ui.MarkedText
 import io.github.gaziashiq.buddy.ui.NotDownloaded
 import io.github.gaziashiq.buddy.ui.Palette
 import io.github.gaziashiq.buddy.ui.Reading
 import io.github.gaziashiq.buddy.ui.Type
 import io.github.gaziashiq.buddy.ui.Waiting
+import io.github.gaziashiq.buddy.ui.skillText
 import io.github.gaziashiq.buddy.ui.tr
 
 internal fun LazyListScope.skillsPage(state: DetailState, onRetry: () -> Unit) {
@@ -84,7 +85,7 @@ private fun Legend() {
         Text(tr("Skill to use", "কোন skill"), style = Type.Small, fontWeight = FontWeight.Bold, color = Keyword.Press)
         Text("Crowd control", style = Type.Small, fontWeight = FontWeight.Bold, color = Keyword.Control)
         Text(tr("Healing, shield", "Heal, shield"), style = Type.Small, fontWeight = FontWeight.Bold, color = Keyword.Save)
-        if (LocalLanguage.current == Language.BANGLA) Text("এটা খেয়াল করো", style = Type.Small.merge(Focus), color = Palette.Moonlight)
+        if (LocalLanguage.current == Language.BANGLA) MarkedText(skillText("**এটা খেয়াল করো**"), Palette.Moonlight, style = Type.Small)
     }
 }
 

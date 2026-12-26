@@ -7,7 +7,7 @@ import io.github.gaziashiq.buddy.data.ItemType
 import io.github.gaziashiq.buddy.data.OfficialParser
 import io.github.gaziashiq.buddy.data.PlayRole
 import androidx.compose.ui.text.font.FontWeight
-import io.github.gaziashiq.buddy.ui.Focus
+import io.github.gaziashiq.buddy.ui.FOCUS
 import io.github.gaziashiq.buddy.ui.Keyword
 import io.github.gaziashiq.buddy.ui.skillText
 import io.github.gaziashiq.buddy.ui.steps
@@ -93,8 +93,8 @@ class CountersTest {
     fun focusCoversBanglaAndEnglishAlike() {
         val text = skillText("Enemy **ঝাঁপ দিলেই stun** মারো")
         assertEquals("Enemy ঝাঁপ দিলেই stun মারো", text.text)
-        val focus = text.spanStyles.filter { it.item.background == Focus.background }
-        assertEquals("ঝাঁপ দিলেই stun", text.text.substring(focus.minOf { it.start }, focus.maxOf { it.end }))
+        val focus = text.getStringAnnotations(FOCUS, 0, text.length).single()
+        assertEquals("ঝাঁপ দিলেই stun", text.text.substring(focus.start, focus.end))
     }
 
     @Test
