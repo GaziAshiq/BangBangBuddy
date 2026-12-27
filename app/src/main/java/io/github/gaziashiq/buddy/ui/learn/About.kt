@@ -1,10 +1,8 @@
 package io.github.gaziashiq.buddy.ui.learn
 
-import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,10 +28,14 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.gaziashiq.buddy.data.Updates
+import io.github.gaziashiq.buddy.ui.DEVELOPER
+import io.github.gaziashiq.buddy.ui.EMAIL
+import io.github.gaziashiq.buddy.ui.LocalFeedback
 import io.github.gaziashiq.buddy.ui.Palette
 import io.github.gaziashiq.buddy.ui.PortraitShape
 import io.github.gaziashiq.buddy.ui.Type
 import io.github.gaziashiq.buddy.ui.download
+import io.github.gaziashiq.buddy.ui.openLink
 import io.github.gaziashiq.buddy.ui.tr
 import java.io.File
 import java.io.IOException
@@ -41,21 +43,28 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val DEVELOPER = "Gazi Ashiq"
-private const val EMAIL = "gaziashiq.dev@gmail.com"
 private val PROFILES = listOf(
     "GitHub" to "https://github.com/GaziAshiq",
     "Instagram" to "https://www.instagram.com/gazi__ashiq/",
     "X (Twitter)" to "https://x.com/gazi__ashiq",
 )
 
-/** Sharing the app, who made it, and who did not. */
+/** Feedback, sharing the app, who made it, and who did not. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun About(updates: Updates, onShare: () -> Unit) {
     val context = LocalContext.current
+    val feedback = LocalFeedback.current
     val update by updates.available.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Heading(tr("Tell us what you think", "মতামত দাও"))
+        Text(
+            tr("Found a problem or a mistake, or have an idea? Write to $DEVELOPER.", "কোনো সমস্যা বা ভুল পেয়েছ, নাকি নতুন আইডিয়া আছে? $DEVELOPER-কে জানাও।"),
+            style = Type.Text, color = Palette.Haze,
+        )
+        Button({ feedback(null) }, Modifier.heightIn(min = 50.dp), shape = PortraitShape) {
+            Text(tr("Write feedback", "মতামত লেখো"), style = Type.Label)
+        }
         Heading(tr("Share with friends", "বন্ধুদের সাথে share করো"))
         Text(
             tr(
@@ -71,9 +80,9 @@ internal fun About(updates: Updates, onShare: () -> Unit) {
         Text("Version ${updates.installed}", style = Type.Text, color = Palette.Moonlight)
         update?.let { Go(tr("Download version ${it.version}", "Version ${it.version} download করো")) { download(context, it) } }
         Text(tr("Developed by $DEVELOPER", "বানিয়েছে $DEVELOPER"), style = Type.Text, color = Palette.Moonlight)
-        Contact(EMAIL, tr("Write an email", "Email লেখো")) { open(context, "mailto:$EMAIL?subject=BangBangBuddy", EMAIL) }
+        Contact(EMAIL, tr("Write an email", "Email লেখো")) { openLink(context, "mailto:$EMAIL?subject=BangBangBuddy", EMAIL) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            PROFILES.forEach { (name, url) -> Contact(name, tr("Open $name", "$name খোলো")) { open(context, url, url) } }
+            PROFILES.forEach { (name, url) -> Contact(name, tr("Open $name", "$name খোলো")) { openLink(context, url) } }
         }
         Text(
             tr(
@@ -134,15 +143,4 @@ private fun shareIntent(context: Context, app: File): Intent {
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     send.clipData = ClipData.newRawUri(app.name, uri)
     return Intent.createChooser(send, null)
-}
-
-/** Opens an address in its own app or the browser, or shows [address] when the phone has neither. */
-private fun open(context: Context, link: String, address: String) {
-    val uri = Uri.parse(link)
-    val action = if (uri.scheme == "mailto") Intent.ACTION_SENDTO else Intent.ACTION_VIEW
-    try {
-        context.startActivity(Intent(action, uri))
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, address, Toast.LENGTH_LONG).show()
-    }
 }

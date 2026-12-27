@@ -62,9 +62,9 @@ import coil3.request.ImageRequest
 import io.github.gaziashiq.buddy.R
 import io.github.gaziashiq.buddy.data.Hero
 import io.github.gaziashiq.buddy.data.Language
-import io.github.gaziashiq.buddy.data.StoryPage
 import io.github.gaziashiq.buddy.data.Stories
 import io.github.gaziashiq.buddy.data.Story
+import io.github.gaziashiq.buddy.data.StoryPage
 import io.github.gaziashiq.buddy.data.Strand
 import io.github.gaziashiq.buddy.data.Tale
 import io.github.gaziashiq.buddy.data.Words
@@ -73,6 +73,7 @@ import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.Palette
 import io.github.gaziashiq.buddy.ui.Portrait
 import io.github.gaziashiq.buddy.ui.PortraitShape
+import io.github.gaziashiq.buddy.ui.ReportMistake
 import io.github.gaziashiq.buddy.ui.Type
 import io.github.gaziashiq.buddy.ui.sectionStyle
 import io.github.gaziashiq.buddy.ui.tr
@@ -220,8 +221,9 @@ private fun Book(
             }
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 24.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
             ) {
+                ReportMistake("${title.english} ($name), story page ${pager.currentPage + 1}", Modifier.weight(1f, fill = false))
                 Button(
                     onClick = {
                         if (!last) scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }

@@ -57,6 +57,7 @@ import io.github.gaziashiq.buddy.data.PatchChange
 import io.github.gaziashiq.buddy.ui.AppIcon
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.Palette
+import io.github.gaziashiq.buddy.ui.ReportMistake
 import io.github.gaziashiq.buddy.ui.Type
 import io.github.gaziashiq.buddy.ui.climbing
 import io.github.gaziashiq.buddy.ui.playedAs
@@ -144,6 +145,7 @@ fun DetailScreen(
                     Page.BUILD -> buildPage(shown, viewModel::onRetryTexts, viewModel::onBuildShown)
                     Page.SKILLS -> skillsPage(shown, viewModel::onRetryTexts)
                 }
+                item("mistake") { ReportMistake("${shown.standing.hero.name}, ${page.label}", Modifier.padding(horizontal = 20.dp)) }
             }
             AnimatedVisibility(pinned, enter = fadeIn(), exit = fadeOut()) {
                 Column(Modifier.background(Palette.Night).statusBarsPadding()) {

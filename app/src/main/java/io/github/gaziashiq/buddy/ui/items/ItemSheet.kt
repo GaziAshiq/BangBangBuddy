@@ -35,8 +35,9 @@ import io.github.gaziashiq.buddy.data.Armory
 import io.github.gaziashiq.buddy.data.Item
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.Palette
-import io.github.gaziashiq.buddy.ui.Reading
 import io.github.gaziashiq.buddy.ui.PortraitShape
+import io.github.gaziashiq.buddy.ui.Reading
+import io.github.gaziashiq.buddy.ui.ReportMistake
 import io.github.gaziashiq.buddy.ui.Type
 import io.github.gaziashiq.buddy.ui.sectionStyle
 import io.github.gaziashiq.buddy.ui.tr
@@ -109,6 +110,7 @@ fun ItemSheet(armory: Armory, itemId: Int, onItem: (Int) -> Unit, onDismiss: () 
             }
             Related(tr("Made from", "যা দিয়ে বানাতে হয়"), armory.madeFrom(item), onItem)
             Related(tr("Builds into", "যা বানানো যায়"), armory.buildsInto(item), onItem)
+            ReportMistake("item ${item.name}", Modifier.padding(top = 8.dp))
         }
     }
 }

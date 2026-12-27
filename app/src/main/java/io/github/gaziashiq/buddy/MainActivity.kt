@@ -28,6 +28,8 @@ import io.github.gaziashiq.buddy.data.LessonLink
 import io.github.gaziashiq.buddy.data.Stories
 import io.github.gaziashiq.buddy.data.byHero
 import io.github.gaziashiq.buddy.ui.BuddyTheme
+import io.github.gaziashiq.buddy.ui.FeedbackScreen
+import io.github.gaziashiq.buddy.ui.LocalFeedback
 import io.github.gaziashiq.buddy.ui.LocalLanguage
 import io.github.gaziashiq.buddy.ui.MainTab
 import io.github.gaziashiq.buddy.ui.MainTabs
@@ -70,6 +72,7 @@ class MainActivity : ComponentActivity() {
 @Serializable private data class StoriesRoute(val bondsOf: String? = null)
 @Serializable private data class StoryRoute(val hero: String)
 @Serializable private data class TaleRoute(val id: String)
+@Serializable private data class FeedbackRoute(val about: String? = null)
 
 @Composable
 private fun Screens(app: BuddyApp) {
@@ -90,7 +93,7 @@ private fun Screens(app: BuddyApp) {
     val stories by produceState(Stories(), patches) { value = app.repository.stories() }
     val storiesRead by app.preferences.storiesRead.collectAsStateWithLifecycle()
     val heroes = remember(meta) { meta?.standings.orEmpty().associate { it.hero.name to it.hero } }
-    NavHost(
+    CompositionLocalProvider(LocalFeedback provides { nav.navigate(FeedbackRoute(it)) { launchSingleTop = true } }) { NavHost(
         navController = nav,
         startDestination = HomeRoute,
         enterTransition = { slideInHorizontally { it / 6 } + fadeIn() },
@@ -192,5 +195,8 @@ private fun Screens(app: BuddyApp) {
                 )
             }
         }
-    }
+        composable<FeedbackRoute> { entry ->
+            FeedbackScreen(entry.toRoute<FeedbackRoute>().about, app.updates.installed, onBack = { nav.popBackStack() })
+        }
+    } }
 }
