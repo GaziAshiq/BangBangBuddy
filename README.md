@@ -1,6 +1,8 @@
 # BangBangBuddy
 
-A free Android app that helps you choose, build and learn heroes in Mobile Legends: Bang Bang, in English or in Bangla mixed with the game's own English words.
+A free Android app that helps you choose, build and learn heroes in Mobile Legends: Bang Bang, in English or in Bangla mixed with the game's own English words. It also tells the heroes' stories.
+
+**[Download the latest version](https://github.com/GaziAshiq/BangBangBuddy/releases/latest)** · [How to install](#install) · [বাংলায় পড়ো](#বাংলায়)
 
 > **Unofficial fan project.** BangBangBuddy is not made, endorsed or supported by Moonton. Mobile Legends: Bang Bang and its heroes, items, names, text and pictures belong to Moonton. The app is free, has no ads and earns no money.
 
@@ -8,11 +10,15 @@ A free Android app that helps you choose, build and learn heroes in Mobile Legen
 |---|---|---|---|
 | ![My heroes with the best bans](docs/my-heroes.png) | ![Floryn's most used items](docs/build.png) | ![Items against five enemies](docs/counter.png) | ![Lessons in Bangla](docs/learn.png) |
 
+| The Land of Dawn | A hero's story |
+|---|---|
+| ![Map of the ten lands](docs/map.png) | ![First page of Tigreal's story](docs/story.png) |
+
 ## Install
 
 You need Android 8 or newer. There is no iPhone version.
 
-1. On your phone, open **Releases** on this page and download the newest `.apk` file.
+1. On your phone, open the [latest version](https://github.com/GaziAshiq/BangBangBuddy/releases/latest) and download the `.apk` file under **Assets**.
 2. Open the file. If Android asks, allow installs from your browser or file app.
 3. Tap **Install**. Play Protect may warn you because the app is not from the Play Store.
 4. Open the app **with the internet on**. The first start downloads the hero data. After that, everything you have opened before also works offline.
@@ -20,6 +26,18 @@ You need Android 8 or newer. There is no iPhone version.
 The app checks this page once a day and shows a notice when a new version is out. To update, install the newer APK over the old one. Your stars stay.
 
 To pass the app to someone nearby, open **Learn**, tap the share button and choose Quick Share.
+
+## বাংলায়
+
+BangBangBuddy একটা free Android app। Mobile Legends-এ কোন hero এখন strong, কাকে ban করবে, কোন item কিনবে, আর কীভাবে আরও ভালো খেলবে, সব এক জায়গায়। সাথে আছে ১৩৪ জন hero-র গল্প। পুরো app বাংলায় চলে, শুধু game-এর শব্দগুলো English-এ।
+
+1. Phone থেকে [নতুন version-এর page](https://github.com/GaziAshiq/BangBangBuddy/releases/latest) খোলো। **Assets**-এর নিচের `.apk` file-টা download করো। Android 8 বা তার পরের phone লাগবে।
+2. File-টা খুলে **Install** চাপো। Android জিজ্ঞেস করলে browser-কে install করার অনুমতি দাও। Play Store-এর app না বলে Play Protect একটা warning দেখাতে পারে।
+3. প্রথমবার **internet চালু রেখে** app খোলো। বাংলায় পড়তে উপরের **বাংলা** লেখাটা চাপো।
+
+নতুন version এলে app নিজেই জানাবে। আগেরটার উপরেই install করো, তোমার star-গুলো থেকে যাবে। কোনো ভুল পেলে বা আইডিয়া থাকলে **Learn**-এর একদম নিচে **মতামত লেখো** চাপো।
+
+এটা fan-দের বানানো app। Moonton এটা বানায়নি, approve-ও করেনি।
 
 ## What it does
 
@@ -93,13 +111,13 @@ If older apps could not read a changed file, raise `TextIndex.FORMAT` in the sam
 - It blocks busy clients with HTTP 405 for a while. The app sends one request at a time, at most every 12 hours per rank unless you pull to refresh.
 - The app ships without official data. It downloads what it needs from the service and keeps it on the phone.
 - Builds are three to four core items without boots. The app asks for one hero when their Build tab opens, because the service often fails (HTTP 500) when asked for a whole rank. Mythical Honor and Mythical Glory show the Mythic builds, labelled as such (`Rank.buildRank`).
-- Only two requests do not go to Moonton. Both ask GitHub, at most once a day: one for the newest release, one for newer text.
+- Hero data comes only from Moonton. Apart from pictures, the app asks one other place: GitHub, at most once a day for the newest release and once for newer text.
 - The official skill, item and spell texts can lag behind a patch. In December 2026 the Retribution text still described a bonus the patch had removed.
 - Android backs up only the player's own choices, such as stars and practised lessons (`res/xml/backup_rules.xml`).
 - Pick rate is a hero's share of all picks, so an average hero has about 0.75%.
 - The dated rates are not daily values. Each is the average from that date to the newest day. Single weeks cannot be worked out from them, because the number of games is not given.
 - Matchup numbers are the change in the hero's own win rate. The service lists only the five best and five worst.
-- Images load from the official site and are kept on the phone after the first view.
+- Hero and item pictures load from Moonton's servers. Many story pictures load from the MLBB fan wiki's server, and each of those has a Moonton picture to show if it does not load. Pictures are kept on the phone after the first view.
 
 ## Help out
 
