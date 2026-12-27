@@ -1,0 +1,17 @@
+name: Problem or wrong information
+description: Something does not work, or the app says something wrong. বাংলায়ও লিখতে পারো।
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong? / কী সমস্যা?
+      description: Which page were you on, and what did you tap? For wrong information, what should it say?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version and phone
+      description: The version is at the bottom of the Learn tab.
+      placeholder: 1.2.0, Galaxy A34, Android 16

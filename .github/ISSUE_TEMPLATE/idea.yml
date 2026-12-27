@@ -1,0 +1,11 @@
+name: New idea
+description: Something you would like the app to do. বাংলায়ও লিখতে পারো।
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like? / কী থাকলে ভালো হতো?
+      description: Tell us when you would use it, too.
+    validations:
+      required: true
