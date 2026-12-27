@@ -28,8 +28,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -98,10 +101,7 @@ fun StoryScreen(
 ) {
     val next = remember(stories, story) { stories.after(story) }
     val pictures = remember(stories, story, hero(story.hero)) {
-        val own = (story.pictures + listOfNotNull(hero(story.hero)?.artUrl)).distinct()
-        story.pages.mapIndexed { index, page ->
-            page.who?.let { stories.picture(it, hero) } ?: own.getOrNull(index * own.size / story.pages.size)
-        } + own.firstOrNull()
+        story.pages.map { it.pictures } + listOf(listOfNotNull(stories.picture(story.hero, hero)))
     }
     Book(
         name = story.hero, title = story.title, pages = story.pages, pictures = pictures,
@@ -140,9 +140,7 @@ fun TaleScreen(
 ) {
     val language = LocalLanguage.current
     val next = remember(stories, tale) { stories.after(tale) }
-    val pictures = remember(stories, tale, hero(tale.heroes.first())) {
-        tale.pages.mapIndexed { index, page -> stories.picture(page.who ?: tale.heroes[index % tale.heroes.size], hero) }
-    }
+    val pictures = remember(tale) { tale.pages.map { it.pictures } }
     Book(
         name = tr("Great tales", "বড় কাহিনি"), title = tale.title, pages = tale.pages, pictures = pictures,
         next = next?.let { tr("Next tale", "পরের কাহিনি") }, onRead = onRead, onBack = onBack, onNext = { next?.let(onNext) },
@@ -155,15 +153,15 @@ fun TaleScreen(
 }
 
 /**
- * Pages under a picture. [pictures] has one address for each page, and may have one more for the ending; the picture fades over when it changes,
- * and moves closer as the pages turn. [ending] is the page after the last one.
+ * Pages under a picture. [pictures] has the addresses to try for each page, and may have one more entry for the ending; the picture fades over
+ * when it changes, and moves closer as the pages turn. [ending] is the page after the last one.
  */
 @Composable
 private fun Book(
     name: String,
     title: Words,
     pages: List<StoryPage>,
-    pictures: List<String?>,
+    pictures: List<List<String>>,
     next: String?,
     onRead: () -> Unit,
     onBack: () -> Unit,
@@ -178,22 +176,22 @@ private fun Book(
     val last = pager.currentPage == count - 1
     LaunchedEffect(last) { if (last) onRead() }
     val context = LocalContext.current
-    LaunchedEffect(pictures) {
-        pictures.filterNotNull().distinct().drop(1)
+    LaunchedEffect(pictures, pager.currentPage) {
+        pictures.drop(pager.currentPage + 1).take(2).mapNotNull { it.firstOrNull() }
             .forEach { SingletonImageLoader.get(context).enqueue(ImageRequest.Builder(context).data(it).build()) }
     }
 
     Box(Modifier.fillMaxSize().background(Palette.Night)) {
         Box(Modifier.fillMaxWidth().fillMaxHeight(ART).clipToBounds()) {
             Crossfade(
-                pictures.getOrNull(pager.currentPage.coerceAtMost(pictures.lastIndex)), animationSpec = tween(600), label = "picture",
+                pictures[pager.currentPage.coerceAtMost(pictures.lastIndex)], animationSpec = tween(600), label = "picture",
                 modifier = Modifier.fillMaxSize().graphicsLayer {
                     val turned = (pager.currentPage + pager.currentPageOffsetFraction) / (count - 1)
                     scaleX = 1.04f + 0.22f * turned
                     scaleY = scaleX
                     translationX = size.width * (scaleX - 1f) / 2f * (0.8f - 1.6f * turned)
                 },
-            ) { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+            ) { StoryPicture(it) }
             Box(Modifier.fillMaxSize().background(ArtScrim))
         }
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
@@ -262,6 +260,16 @@ private fun Book(
             }
         }
     }
+}
+
+/** Shows the first of [addresses] that loads. */
+@Composable
+internal fun StoryPicture(addresses: List<String>) {
+    var tried by remember(addresses) { mutableIntStateOf(0) }
+    AsyncImage(
+        addresses.getOrNull(tried), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+        onError = { if (tried < addresses.lastIndex) tried++ },
+    )
 }
 
 /** The picture that stands for a hero in a story: the widest official one, or else the portrait. */

@@ -261,9 +261,7 @@ private fun Tales(stories: Stories, hero: (String) -> Hero?, read: Set<String>, 
             ) {
                 Column {
                     Box(Modifier.fillMaxWidth().height(176.dp).clip(PortraitShape).background(Palette.Raised)) {
-                        AsyncImage(
-                            stories.picture(tale.pages.first().who ?: tale.heroes.first(), hero), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                        )
+                        StoryPicture(tale.pages.first().pictures)
                         Box(Modifier.fillMaxSize().background(PictureScrim))
                         Row(Modifier.align(Alignment.BottomStart).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             tale.heroes.take(6).mapNotNull(hero).forEach { Portrait(it, 34.dp) }

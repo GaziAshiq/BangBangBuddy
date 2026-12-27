@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.URI
 
 class StoriesTest {
     private val stories = Stories.parse(ownText("stories").reader().readText())
@@ -22,8 +23,8 @@ class StoriesTest {
     }
 
     @Test fun onlyRealHeroesAreNamed() {
-        val named = stories.stories.flatMap { story -> story.ties.map { it.hero } + story.pages.mapNotNull { it.who } } +
-            stories.tales.flatMap { tale -> tale.heroes + tale.pages.mapNotNull { it.who } } +
+        val named = stories.stories.flatMap { story -> story.ties.map { it.hero } } +
+            stories.tales.flatMap { it.heroes } +
             stories.regions.flatMap { land -> land.places.mapNotNull { it.who } }
         assertEquals(emptySet<String>(), named.toSet() - names)
     }
@@ -37,9 +38,17 @@ class StoriesTest {
     @Test fun everyPlaceHasAPicture() =
         assertTrue(stories.regions.flatMap { it.places }.all { it.picture != null || it.who != null })
 
-    @Test fun everyPageOfATaleShowsOneOfItsHeroes() {
-        assertEquals(stories.tales.size, stories.tales.map { it.id }.toSet().size)
-        for (tale in stories.tales) assertTrue(tale.id, tale.pages.all { it.who in tale.heroes })
+    @Test fun talesHaveTheirOwnId() = assertEquals(stories.tales.size, stories.tales.map { it.id }.toSet().size)
+
+    /** The fan wiki may stop answering at any time, so its pictures need a spare from Moonton, and those may not repeat either. */
+    @Test fun noPictureComesBackWithinAStory() {
+        val moonton = setOf("akmweb.youngjoygame.com", "akmwebstatic.yuanzhanapp.com", "indoch.s3.ml.moonlian.com")
+        for ((name, pages) in stories.stories.map { it.hero to it.pages } + stories.tales.map { it.id to it.pages }) {
+            assertEquals(name, pages.size, pages.map { it.picture }.toSet().size)
+            val safe = pages.map { it.pictures.last() }
+            assertEquals(name, pages.size, safe.toSet().size)
+            assertTrue(name, safe.all { URI(it).host in moonton })
+        }
     }
 
     @Test fun bondsAreSeenFromBothSides() {

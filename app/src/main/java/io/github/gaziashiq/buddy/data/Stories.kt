@@ -79,9 +79,15 @@ class Stories(
 /** [how] is what one of the two is to [inEyesOf]. */
 class Strand(val hero: String, val kind: Bond, val how: Words, val inEyesOf: String)
 
-/** [who] is the hero on the page's picture, when it is not the one the story is about. */
+/** [spare] is shown when [picture] does not load; it is there when the picture is not on one of Moonton's own servers. */
 @Serializable
-class StoryPage(@SerialName("en") val english: String, @SerialName("bn") val bangla: String, val who: String? = null) {
+class StoryPage(
+    @SerialName("en") val english: String,
+    @SerialName("bn") val bangla: String,
+    val picture: String,
+    val spare: String? = null,
+) {
+    val pictures get() = listOfNotNull(picture, spare)
     fun say(language: Language) = language.say(english, bangla)
 }
 

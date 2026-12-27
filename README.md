@@ -30,7 +30,7 @@ To pass the app to someone nearby, open **Learn**, tap the share button and choo
 - **Counter:** choose the enemy heroes and your role to see which items answer them, and why. This is the app's own advice.
 - **Items:** what every item does, when to buy it, and what it is made from.
 - **Learn:** twelve short lessons on gold, the map, all five lanes, Turtle and Lord, team fights and drafting. Each ends with one thing to practise. These are the app's own advice.
-- **Stories:** the story of every hero in short picture pages, a map of the ten lands, nine great tales that join the heroes together, and a web of who is family, friend or enemy. Told again in this app's own words; the stories and pictures are Moonton's, and the pictures and voices play from Moonton's servers, so they need internet.
+- **Stories:** the story of every hero in short picture pages, a map of the ten lands, nine great tales that join the heroes together, and a web of who is family, friend or enemy. Told again in this app's own words; the stories and pictures are Moonton's, and the pictures and voices load from Moonton's servers and the [MLBB fan wiki](https://mobile-legends.fandom.com), so they need internet.
 - **Language:** English, or Bangla with the game's own words kept in English. That covers skills, combos, matchup tips, items and spells.
 
 All hero data comes from the service behind the official [hero rankings](https://www.mobilelegends.com/rank), and items and builds from its Academy. The "when to buy" tips are the app's own. The tiers are the app's own rating, calculated from the official rates.

@@ -1,13 +1,13 @@
 {
     "format": 1,
-    "version": 2026122701,
+    "version": 2026122703,
     "files": {
         "patches": "e2a9d864df80aeaf3a3308bf10158664a30e01e24dcff2c553961280d9f73bfc",
         "lessons": "58c9d64c7e6a5e5dce251f62c345f077d62697bd14a1ebcfb504658d4ecaa689",
         "counters": "ed02967b9272ce802d266caa0c0a0ba3026a164203664d0d9367129352d0aa5e",
         "bangla-heroes": "f4d9accad4f7e0131c117e0544fe5097eb0c8ab905fb4cd3f090cb929f36ac1b",
         "bangla-items": "237f577ada0dd4dd2c8d8a2ce2e5902eebb853f986a563aa466cb7640c3bd1da",
-        "stories": "a96288f3266230519173c0ebf71a90a946d98a273cfd2e5f29876408e0256ffd",
+        "stories": "76943bf5b67490755f8196eee58c3772a2eb318cea88843c4f38d6d9d14aad0d",
         "item-advice": "63fd57e2ed2f777065e7bb4ec3b3b1bf996c0c6dc27e7644dc6f9a48c23df9f7"
     }
 }
