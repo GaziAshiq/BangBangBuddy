@@ -2,11 +2,16 @@ package io.github.gaziashiq.buddy
 
 import io.github.gaziashiq.buddy.data.Dataset
 import io.github.gaziashiq.buddy.data.HeroRepository
+import io.github.gaziashiq.buddy.data.HeroStanding
 import io.github.gaziashiq.buddy.data.Lane
 import io.github.gaziashiq.buddy.data.Lanes
 import io.github.gaziashiq.buddy.data.OfficialParser
 import io.github.gaziashiq.buddy.data.Rank
+import io.github.gaziashiq.buddy.data.RankMeta
+import io.github.gaziashiq.buddy.data.Rates
+import io.github.gaziashiq.buddy.data.WindowWin
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -50,6 +55,27 @@ class LanesTest {
         assertTrue(gold.rates.win > mid.maxOf { it.rates.win })
         assertEquals(listOf(Lane.MID, Lane.GOLD), mine.map { it.lane })
         assertEquals(listOf(Lane.MID), Lanes.leaders(mine))
+    }
+
+    @Test fun aLaneOnlyRisesWhenItsBestDoBetterThanTheMonthsBest() {
+        val meta = meta(Rank.LEGEND)
+        val shape = meta.standings.first { it.hero.lanes == listOf(Lane.MID) }
+        fun hero(id: Int, week: Double, month: Double?) = shape.copy(
+            hero = shape.hero.copy(id = id),
+            rates = Rates(week, 1.0, 0.0),
+            history = listOfNotNull(month?.let { WindowWin(30, it) }, WindowWin(7, week)),
+        )
+        fun trend(vararg heroes: HeroStanding) =
+            Lanes.strongest(RankMeta(Rank.LEGEND, meta.lastDay, heroes.toList())).single().trend
+
+        // Five heroes swap places with five others: each of this week's best rose, the lane did not.
+        val swapped = (1..5).map { hero(it, 54.0, 50.0) } + (6..10).map { hero(it, 50.0, 54.0) }
+        assertEquals(0.0, trend(*swapped.toTypedArray())!!, 1e-9)
+        assertEquals(2.0, trend(hero(1, 54.0, 52.0))!!, 1e-9)
+        assertEquals(-2.0, trend(hero(1, 50.0, 52.0))!!, 1e-9)
+        // A new hero has no month to compare with, so it moves nothing.
+        assertEquals(2.0, trend(hero(1, 54.0, 52.0), hero(2, 60.0, null))!!, 1e-9)
+        assertNull(trend(hero(1, 54.0, null)))
     }
 
     @Test fun closeLanesShareTheLead() {

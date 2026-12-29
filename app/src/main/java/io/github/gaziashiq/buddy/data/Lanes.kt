@@ -2,9 +2,12 @@ package io.github.gaziashiq.buddy.data
 
 import androidx.compose.runtime.Immutable
 
-/** How well the best [heroes] of a lane are doing: [win] is their average win rate, in percent. */
+/**
+ * How well the best [heroes] of a lane are doing: [win] is their average win rate, in percent.
+ * [trend] is how far this week's best are above the month's best, in points; null when every hero is too new.
+ */
 @Immutable
-data class LaneStrength(val lane: Lane, val heroes: List<HeroStanding>, val win: Double)
+data class LaneStrength(val lane: Lane, val heroes: List<HeroStanding>, val win: Double, val trend: Double? = null)
 
 /**
  * Orders the lanes by their best heroes. The win rate of a whole lane says nothing: both teams have every lane,
@@ -38,8 +41,21 @@ object Lanes {
     private fun ranked(standings: List<HeroStanding>, best: Int): List<LaneStrength> {
         val open = standings.filter { it.rates.ban < MAX_BAN && it.rates.pick >= MIN_PICK }.sortedByDescending { it.rates.win }
         return Lane.entries.mapNotNull { lane ->
-            val heroes = open.filter { lane in it.hero.lanes }.take(best)
-            if (heroes.isEmpty()) null else LaneStrength(lane, heroes, heroes.map { it.rates.win }.average())
+            val inLane = open.filter { lane in it.hero.lanes }
+            val heroes = inLane.take(best)
+            if (heroes.isEmpty()) null
+            else LaneStrength(lane, heroes, heroes.map { it.rates.win }.average(), trend(inLane, best))
         }.sortedByDescending { it.win }
+    }
+
+    /**
+     * The best of the week against the best of the month, each picked by its own numbers. Averaging the momentum of
+     * this week's best would nearly always say "rising": a good week is what put them there.
+     */
+    private fun trend(inLane: List<HeroStanding>, best: Int): Double? {
+        val weekAndMonth = inLane.mapNotNull { hero -> hero.momentum?.let { hero.rates.win to hero.rates.win - it } }
+        if (weekAndMonth.isEmpty()) return null
+        fun best(wins: List<Double>) = wins.sortedDescending().take(best).average()
+        return best(weekAndMonth.map { it.first }) - best(weekAndMonth.map { it.second })
     }
 }

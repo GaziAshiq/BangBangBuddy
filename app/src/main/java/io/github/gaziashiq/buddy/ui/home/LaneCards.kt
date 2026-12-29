@@ -5,26 +5,33 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.gaziashiq.buddy.R
 import io.github.gaziashiq.buddy.data.Lane
 import io.github.gaziashiq.buddy.data.LaneStrength
 import io.github.gaziashiq.buddy.data.Lanes
 import io.github.gaziashiq.buddy.ui.Palette
 import io.github.gaziashiq.buddy.ui.Portrait
 import io.github.gaziashiq.buddy.ui.Type
+import io.github.gaziashiq.buddy.ui.isMoving
 import io.github.gaziashiq.buddy.ui.percent
 import io.github.gaziashiq.buddy.ui.sectionStyle
 import io.github.gaziashiq.buddy.ui.tr
@@ -74,7 +81,11 @@ private fun LaneCard(title: String, about: String, note: String?, lanes: List<La
         val both = shared?.let {
             tr("Some heroes, like $it, have one win rate for two lanes.", "$it-এর মতো কারো কারো দুই lane মিলিয়ে একটাই win rate।")
         }
-        listOfNotNull(note, both).joinToString(" ").takeIf { it.isNotEmpty() }?.let {
+        val arrows = if (lanes.any { it.trend != null }) tr(
+            "Arrow: this week's best heroes against the whole month's. A dash means about the same.",
+            "তীর মানে এই সপ্তাহের সেরা hero-রা পুরো মাসের সেরাদের চেয়ে ভালো না খারাপ করছে। দাগ মানে প্রায় একই।",
+        ) else null
+        listOfNotNull(arrows, note, both).joinToString(" ").takeIf { it.isNotEmpty() }?.let {
             Text(it, style = Type.Small, color = Palette.Haze, modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp))
         }
     }
@@ -101,5 +112,17 @@ private fun LaneStrengthRow(strength: LaneStrength, onLane: ((Lane) -> Unit)?) {
             percent(strength.win), style = Type.Figure, color = Palette.Moonlight, textAlign = TextAlign.End,
             modifier = Modifier.widthIn(min = 60.dp),
         )
+        TrendMark(strength.trend)
+    }
+}
+
+@Composable
+private fun TrendMark(trend: Double?) {
+    val modifier = Modifier.size(18.dp)
+    when {
+        trend == null -> Spacer(modifier)
+        !isMoving(trend) -> Icon(painterResource(R.drawable.ic_steady), tr("steady", "আগের মতোই"), modifier, Palette.Haze)
+        trend > 0 -> Icon(painterResource(R.drawable.ic_rising), tr("rising", "উপরে উঠছে"), modifier, Palette.Up)
+        else -> Icon(painterResource(R.drawable.ic_rising), tr("falling", "নিচে নামছে"), modifier.rotate(180f), Palette.Down)
     }
 }
