@@ -8,6 +8,8 @@ import io.github.gaziashiq.buddy.data.HeroRepository
 import io.github.gaziashiq.buddy.data.HeroStanding
 import io.github.gaziashiq.buddy.data.Lane
 import io.github.gaziashiq.buddy.data.LanePool
+import io.github.gaziashiq.buddy.data.LaneStrength
+import io.github.gaziashiq.buddy.data.Lanes
 import io.github.gaziashiq.buddy.data.MyHeroes
 import io.github.gaziashiq.buddy.data.Preferences
 import io.github.gaziashiq.buddy.data.Rank
@@ -49,11 +51,21 @@ data class HomeFilter(
 @Immutable
 sealed interface HomeContent {
     data object Loading : HomeContent
-    /** The best hero for the chosen lane, then everyone else grouped by strength. */
-    data class Tiers(val top: HeroStanding, val groups: List<Pair<Tier, List<HeroStanding>>>) : HomeContent
+    /** The best hero for the chosen lane, then everyone else grouped by strength. [lanes] is empty once a lane is chosen. */
+    data class Tiers(
+        val top: HeroStanding,
+        val groups: List<Pair<Tier, List<HeroStanding>>>,
+        val lanes: List<LaneStrength>,
+    ) : HomeContent
     data class Ranked(val heroes: List<HeroStanding>) : HomeContent
-    /** [bans] are for [banLane], which is null when nothing is starred. */
-    data class Mine(val pools: List<LanePool>, val banLane: Lane?, val bans: List<Ban>, val meta: RankMeta) : HomeContent
+    /** [bans] are for [banLane], which is null when nothing is starred. [lanes] compares the starred heroes' lanes. */
+    data class Mine(
+        val pools: List<LanePool>,
+        val banLane: Lane?,
+        val bans: List<Ban>,
+        val lanes: List<LaneStrength>,
+        val meta: RankMeta,
+    ) : HomeContent
 }
 
 @Immutable
@@ -166,13 +178,16 @@ class HomeViewModel(private val repository: HeroRepository, private val preferen
             val pools = MyHeroes.pools(meta, starred, order)
             val played = pools.filter { it.heroes.isNotEmpty() }.map { it.lane }
             val banLane = chosenBanLane?.takeIf { it in played } ?: played.firstOrNull()
-            return HomeContent.Mine(pools, banLane, banLane?.let { MyHeroes.bans(meta, starred, it) }.orEmpty(), meta)
+            return HomeContent.Mine(
+                pools, banLane, banLane?.let { MyHeroes.bans(meta, starred, it) }.orEmpty(), Lanes.mine(meta, starred), meta,
+            )
         }
         val inLane = meta.standings.filter { filter.lane == null || filter.lane in it.hero.lanes }
         return when (filter.sort) {
             Sort.TIER -> HomeContent.Tiers(
                 top = inLane.first(),
                 groups = inLane.drop(1).groupBy { it.tier }.toList().sortedBy { it.first },
+                lanes = if (filter.lane == null) Lanes.strongest(meta) else emptyList(),
             )
             Sort.WIN -> HomeContent.Ranked(inLane.sortedByDescending { it.rates.win })
             Sort.PICK -> HomeContent.Ranked(inLane.sortedByDescending { it.rates.pick })

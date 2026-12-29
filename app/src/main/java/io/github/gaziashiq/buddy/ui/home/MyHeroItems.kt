@@ -53,7 +53,7 @@ import io.github.gaziashiq.buddy.ui.sectionStyle
 import io.github.gaziashiq.buddy.ui.tr
 import io.github.gaziashiq.buddy.ui.trend
 
-private val CardShape = RoundedCornerShape(topStart = 28.dp, topEnd = 6.dp, bottomEnd = 28.dp, bottomStart = 6.dp)
+internal val CardShape = RoundedCornerShape(topStart = 28.dp, topEnd = 6.dp, bottomEnd = 28.dp, bottomStart = 6.dp)
 private val ArtScrim = Brush.verticalGradient(0.25f to Color.Transparent, 1f to Palette.Raised)
 
 @Composable

@@ -42,6 +42,7 @@ BangBangBuddy একটা free Android app। Mobile Legends-এ কোন hero
 ## What it does
 
 - **Heroes:** the best pick for your rank and lane, then every hero from S to D tier. Sort by win, pick or ban rate, or by who is rising. Search by name.
+- **Best lanes now:** the five lanes, ordered by how well their best heroes are winning at your rank. My heroes shows the same for the heroes you starred.
 - **My heroes:** star heroes on their page to see your best bans for the lane you are playing, then each hero's trend, threats and which of your other heroes to pick instead. A swap is only shown when it clearly helps. Lanes you have not covered get a suggestion.
 - **What changed:** a short summary of the recent game patches, your starred heroes first, with how each hero's win rate has moved.
 - **Hero page:** win rate over the last month and by rank, who to ban, who to avoid, who to pick instead, who to pick into, who to play with, the most used builds by lane, skills and combos.
@@ -79,6 +80,7 @@ UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun
 | `data/OfficialParser.kt` | Reads replies and rejects incomplete ones |
 | `data/HeroRepository.kt` | Loads saved data, refreshes it |
 | `data/MetaScore.kt` | The tier rating. Change the numbers here to change what counts as strong |
+| `data/Lanes.kt` | Which lanes have the strongest heroes. A whole lane always wins about half its games, so it is not used |
 | `data/MyHeroes.kt` | Bans, threats, backups and suggestions for starred heroes |
 | `data/GearParser.kt`, `data/Gear.kt` | Items, spells, talents and builds |
 | `ui/SkillText.kt` | How text to read looks: keyword colours, the highlighter stroke and combo steps |

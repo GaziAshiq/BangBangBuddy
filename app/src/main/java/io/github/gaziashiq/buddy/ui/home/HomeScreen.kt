@@ -166,7 +166,7 @@ private fun HeroGrid(
             full("status") { StatusRow(state.dataDay, updateFailed, filter, viewModel::onSort) }
             if (filter.query.isBlank() && (filter.mine || filter.lane == null)) full("patch") { patch() }
             when (content) {
-                is HomeContent.Tiers -> tiers(content, filter, onHeroClick)
+                is HomeContent.Tiers -> tiers(content, filter, viewModel::onLane, onHeroClick)
                 is HomeContent.Mine -> mine(
                     content, openHero, { openHero = if (openHero == it) null else it },
                     viewModel::onBanLane, viewModel::onMoveLane, removeStar, viewModel::onStar, onHeroClick,
@@ -199,7 +199,13 @@ private fun HeroGrid(
     }
 }
 
-private fun LazyGridScope.tiers(content: HomeContent.Tiers, filter: HomeFilter, onHeroClick: (Int) -> Unit) {
+private fun LazyGridScope.tiers(
+    content: HomeContent.Tiers,
+    filter: HomeFilter,
+    onLane: (Lane) -> Unit,
+    onHeroClick: (Int) -> Unit,
+) {
+    if (content.lanes.isNotEmpty()) full("lanes") { BestLanes(content.lanes, onLane) }
     full("top") { TopPick(content.top, filter.lane, onHeroClick) }
     for ((tier, heroes) in content.groups) {
         full("tier-${tier.name}", type = "tier") { TierHeading(tier) }
@@ -232,6 +238,8 @@ private fun LazyGridScope.mine(
 ) {
     val played = content.pools.filter { it.heroes.isNotEmpty() }
     if (played.isEmpty()) full("intro") { MineIntro() }
+    // One lane has nothing to be compared with.
+    if (content.lanes.size > 1) full("my-lanes") { MyBestLane(content.lanes) }
     val banLane = content.banLane
     if (banLane != null) {
         full("bans") {
