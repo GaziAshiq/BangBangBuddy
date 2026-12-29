@@ -2,6 +2,8 @@
 
 A free Android app that helps you choose, build and learn heroes in Mobile Legends: Bang Bang, in English or in Bangla mixed with the game's own English words. It also tells the heroes' stories.
 
+[![Downloads](https://img.shields.io/github/downloads/GaziAshiq/BangBangBuddy/total?label=Downloads&color=2ea44f)](https://github.com/GaziAshiq/BangBangBuddy/releases)
+
 **[Download the latest version](https://github.com/GaziAshiq/BangBangBuddy/releases/latest)** · [How to install](#install) · [বাংলায় পড়ো](#বাংলায়)
 
 > **Unofficial fan project.** BangBangBuddy is not made, endorsed or supported by Moonton. Mobile Legends: Bang Bang and its heroes, items, names, text and pictures belong to Moonton. The app is free, has no ads and earns no money.
