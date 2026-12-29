@@ -16,6 +16,8 @@ import io.github.gaziashiq.buddy.data.Tier
 import io.github.gaziashiq.buddy.ui.day
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -139,10 +142,12 @@ class HomeViewModel(private val repository: HeroRepository, private val preferen
             _refreshing.value = false
             repository.refreshLearning()
         } catch (_: IOException) {
+            // Cancelling a download also ends in an IOException, and a newer job owns the state by then.
+            currentCoroutineContext().ensureActive()
             // The saved data stays on screen; say so only if the main numbers are the old ones.
             _updateFailed.value = repository.meta.value == null || !repository.isFresh(filter.value.rank)
         } finally {
-            _refreshing.value = false
+            if (currentCoroutineContext().isActive) _refreshing.value = false
         }
     }
 
