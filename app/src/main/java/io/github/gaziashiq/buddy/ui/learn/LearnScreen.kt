@@ -59,6 +59,7 @@ import io.github.gaziashiq.buddy.ui.Reading
 import io.github.gaziashiq.buddy.ui.PortraitShape
 import io.github.gaziashiq.buddy.ui.Type
 import io.github.gaziashiq.buddy.ui.sectionStyle
+import io.github.gaziashiq.buddy.ui.UsageSwitch
 import io.github.gaziashiq.buddy.ui.tr
 
 private val RowTitle @Composable get() = Type.Text.copy(fontWeight = FontWeight.Bold)
@@ -69,6 +70,7 @@ fun LearnScreen(
     repository: HeroRepository,
     preferences: Preferences,
     updates: Updates,
+    canCount: Boolean,
     /** Opens the way to the heroes' stories. */
     stories: @Composable () -> Unit,
     onLink: (Lesson) -> Unit,
@@ -124,7 +126,10 @@ fun LearnScreen(
                         LessonRow(lesson, lesson.id in practised) { openId = lesson.id }
                     }
                 }
-                if (ordered.isNotEmpty()) item("about") { About(updates, share) }
+                if (ordered.isNotEmpty()) item("about") {
+                    val mayCount by preferences.mayCount.collectAsStateWithLifecycle()
+                    About(updates, share, if (canCount) ({ UsageSwitch(mayCount == true, preferences::setMayCount) }) else null)
+                }
             }
         } else key(open.id) {
             LessonPage(

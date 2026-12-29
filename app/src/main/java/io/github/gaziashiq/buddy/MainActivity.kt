@@ -14,17 +14,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.gaziashiq.buddy.data.LessonLink
+import io.github.gaziashiq.buddy.data.CountedPage
 import io.github.gaziashiq.buddy.data.Stories
 import io.github.gaziashiq.buddy.data.byHero
 import io.github.gaziashiq.buddy.ui.BuddyTheme
@@ -36,6 +42,7 @@ import io.github.gaziashiq.buddy.ui.MainTabs
 import io.github.gaziashiq.buddy.ui.PatchRow
 import io.github.gaziashiq.buddy.ui.PatchScreen
 import io.github.gaziashiq.buddy.ui.UpdateNotice
+import io.github.gaziashiq.buddy.ui.UsageQuestion
 import io.github.gaziashiq.buddy.ui.counter.CounterScreen
 import io.github.gaziashiq.buddy.ui.detail.DetailScreen
 import io.github.gaziashiq.buddy.ui.detail.DetailViewModel
@@ -74,6 +81,23 @@ class MainActivity : ComponentActivity() {
 @Serializable private data class TaleRoute(val id: String)
 @Serializable private data class FeedbackRoute(val about: String? = null)
 
+/** Null for a destination that is not counted. */
+private fun NavDestination.page(tab: MainTab): CountedPage? = when {
+    hasRoute<HomeRoute>() -> when (tab) {
+        MainTab.HEROES -> CountedPage.HEROES
+        MainTab.COUNTER -> CountedPage.COUNTER
+        MainTab.ITEMS -> CountedPage.ITEMS
+        MainTab.LEARN -> CountedPage.LEARN
+    }
+    hasRoute<DetailRoute>() -> CountedPage.HERO
+    hasRoute<PatchRoute>() -> CountedPage.PATCH
+    hasRoute<StoriesRoute>() -> CountedPage.STORIES
+    hasRoute<StoryRoute>() -> CountedPage.STORY
+    hasRoute<TaleRoute>() -> CountedPage.TALE
+    hasRoute<FeedbackRoute>() -> CountedPage.FEEDBACK
+    else -> null
+}
+
 @Composable
 private fun Screens(app: BuddyApp) {
     val nav = rememberNavController()
@@ -93,6 +117,15 @@ private fun Screens(app: BuddyApp) {
     val stories by produceState(Stories(), patches) { value = app.repository.stories() }
     val storiesRead by app.preferences.storiesRead.collectAsStateWithLifecycle()
     val heroes = remember(meta) { meta?.standings.orEmpty().associate { it.hero.name to it.hero } }
+    val language = LocalLanguage.current
+    val mayCount by app.preferences.mayCount.collectAsStateWithLifecycle()
+    var tab by remember { mutableStateOf(MainTab.HEROES) }
+    val entry by nav.currentBackStackEntryAsState()
+    val page = entry?.destination?.page(tab)
+    LifecycleStartEffect(page, mayCount) {
+        if (page != null) scope.launch { app.usage.seen(page, language) }
+        onStopOrDispose { }
+    }
     CompositionLocalProvider(LocalFeedback provides { nav.navigate(FeedbackRoute(it)) { launchSingleTop = true } }) { NavHost(
         navController = nav,
         startDestination = HomeRoute,
@@ -107,7 +140,10 @@ private fun Screens(app: BuddyApp) {
             val closed by app.preferences.closedUpdate.collectAsStateWithLifecycle()
             MainTabs(
                 notice = {
-                    update?.takeIf { it.version != closed }?.let { UpdateNotice(it) { app.preferences.closeUpdate(it.version) } }
+                    val news = update?.takeIf { it.version != closed }
+                    if (news != null) UpdateNotice(news) { app.preferences.closeUpdate(news.version) }
+                    // Not over the first download: the player should see what the app is first.
+                    else if (app.usage.available && mayCount == null && meta != null) UsageQuestion(app.preferences::setMayCount)
                 },
                 heroes = {
                     HomeScreen(
@@ -129,7 +165,7 @@ private fun Screens(app: BuddyApp) {
                 items = { ItemsScreen(app.repository::armory, app.preferences::setLanguage) },
                 learn = { open ->
                     LearnScreen(
-                        app.repository, app.preferences, app.updates,
+                        app.repository, app.preferences, app.updates, canCount = app.usage.available,
                         stories = { StoriesBanner(stories) { nav.navigate(StoriesRoute()) { launchSingleTop = true } } },
                     ) { lesson ->
                         when (lesson.link) {
@@ -141,6 +177,7 @@ private fun Screens(app: BuddyApp) {
                         }
                     }
                 },
+                onShown = { tab = it },
             )
         }
         composable<PatchRoute> {

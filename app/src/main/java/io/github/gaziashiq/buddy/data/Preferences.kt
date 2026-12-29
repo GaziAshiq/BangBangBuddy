@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 
 /** Remembers the language, the role they play, the starred heroes and their lane order, the lessons practised, and the rank and tab the player last looked at. */
-class Preferences(context: Context) {
+class Preferences(context: Context) : UsageMemory {
     private val prefs = context.getSharedPreferences("buddy", Context.MODE_PRIVATE)
 
     var rank: Rank
@@ -131,6 +131,18 @@ class Preferences(context: Context) {
         _closedUpdate.value = version
         prefs.edit { putString("closedUpdate", version) }
     }
+
+    private val _mayCount = MutableStateFlow(if (prefs.contains("mayCount")) prefs.getBoolean("mayCount", false) else null)
+    override val mayCount: StateFlow<Boolean?> = _mayCount.asStateFlow()
+
+    fun setMayCount(yes: Boolean) {
+        _mayCount.value = yes
+        prefs.edit { putBoolean("mayCount", yes) }
+    }
+
+    override var counted: Set<String>
+        get() = prefs.getStringSet("counted", null).orEmpty().toSet()
+        set(value) = prefs.edit { putStringSet("counted", value) }
 
     private companion object {
         val DEFAULT_ORDER = listOf(Lane.ROAM, Lane.GOLD, Lane.EXP, Lane.JUNGLE, Lane.MID)

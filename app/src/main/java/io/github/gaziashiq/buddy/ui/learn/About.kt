@@ -52,7 +52,7 @@ private val PROFILES = listOf(
 /** Feedback, sharing the app, who made it, and who did not. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun About(updates: Updates, onShare: () -> Unit) {
+internal fun About(updates: Updates, onShare: () -> Unit, counting: (@Composable () -> Unit)?) {
     val context = LocalContext.current
     val feedback = LocalFeedback.current
     val update by updates.available.collectAsStateWithLifecycle()
@@ -75,6 +75,10 @@ internal fun About(updates: Updates, onShare: () -> Unit) {
         )
         Button(onShare, Modifier.heightIn(min = 50.dp), shape = PortraitShape) {
             Text(tr("Share app", "App share করো"), style = Type.Label)
+        }
+        counting?.let {
+            Heading(tr("Anonymous count", "কতজন চালায়, তার হিসাব"))
+            it()
         }
         Heading(tr("About", "App সম্পর্কে"))
         Text("Version ${updates.installed}", style = Type.Text, color = Palette.Moonlight)

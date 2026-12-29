@@ -18,8 +18,11 @@ android {
         applicationId = "io.github.gaziashiq.buddy"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.4.0"
+        versionCode = 11
+        versionName = "1.5.0"
+        // Without a key the app neither asks for nor sends the anonymous count.
+        val aptabaseKey = providers.gradleProperty("aptabaseKey").orNull ?: signing?.getProperty("aptabaseKey").orEmpty()
+        buildConfigField("String", "APTABASE_KEY", "\"$aptabaseKey\"")
     }
 
     signingConfigs {
@@ -45,7 +48,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 }
 
 // The tests read these files, so results must not be reused when they change or are missing.

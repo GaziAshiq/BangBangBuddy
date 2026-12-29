@@ -14,6 +14,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,8 +43,10 @@ fun MainTabs(
     counter: @Composable () -> Unit,
     items: @Composable () -> Unit,
     learn: @Composable (open: (MainTab) -> Unit) -> Unit,
+    onShown: (MainTab) -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(MainTab.HEROES) }
+    LaunchedEffect(tab) { onShown(tab) }
     val saved = rememberSaveableStateHolder()
     BackHandler(enabled = tab != MainTab.HEROES) { tab = MainTab.HEROES }
     Column(Modifier.fillMaxSize().background(Palette.Night)) {

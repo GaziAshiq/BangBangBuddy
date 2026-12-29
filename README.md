@@ -52,7 +52,7 @@ BangBangBuddy একটা free Android app। Mobile Legends-এ কোন hero
 - **Items:** what every item does, when to buy it, and what it is made from.
 - **Learn:** twelve short lessons on gold, the map, all five lanes, Turtle and Lord, team fights and drafting. Each ends with one thing to practise. These are the app's own advice.
 - **Stories:** the story of every hero in short picture pages, a map of the ten lands, nine great tales that join the heroes together, and a web of who is family, friend or enemy. Told again in this app's own words; the stories and pictures are Moonton's, and the pictures and voices load from Moonton's servers and the [MLBB fan wiki](https://mobile-legends.fandom.com), so they need internet.
-- **Feedback:** write to the developer from the Learn tab, or from the hero, item or story page that has a mistake. The text goes through your own email app or GitHub; the app itself sends nothing.
+- **Feedback:** write to the developer from the Learn tab, or from the hero, item or story page that has a mistake. The text goes through your own email app or GitHub; the app does not send it by itself.
 - **Language:** English, or Bangla with the game's own words kept in English. That covers skills, combos, matchup tips, items and spells.
 
 All hero data comes from the service behind the official [hero rankings](https://www.mobilelegends.com/rank), and items and builds from its Academy. The "when to buy" tips are the app's own. The tiers are the app's own rating, calculated from the official rates.
@@ -82,6 +82,7 @@ UPDATE_SEED=all ./gradlew :app:testDebugUnitTest --tests '*SeedUpdate*' --rerun
 | `data/OfficialParser.kt` | Reads replies and rejects incomplete ones |
 | `data/HeroRepository.kt` | Loads saved data, refreshes it |
 | `data/MetaScore.kt` | The tier rating. Change the numbers here to change what counts as strong |
+| `data/Usage.kt` | The anonymous count, sent only after the player agrees |
 | `data/Lanes.kt` | Which lanes have the strongest heroes. A whole lane always wins about half its games, so it is not used |
 | `data/MyHeroes.kt` | Bans, threats, backups and suggestions for starred heroes |
 | `data/GearParser.kt`, `data/Gear.kt` | Items, spells, talents and builds |
@@ -115,13 +116,24 @@ If older apps could not read a changed file, raise `TextIndex.FORMAT` in the sam
 - It blocks busy clients with HTTP 405 for a while. The app sends one request at a time, at most every 12 hours per rank unless you pull to refresh.
 - The app ships without official data. It downloads what it needs from the service and keeps it on the phone.
 - Builds are three to four core items without boots. The app asks for one hero when their Build tab opens, because the service often fails (HTTP 500) when asked for a whole rank. Mythical Honor and Mythical Glory show the Mythic builds, labelled as such (`Rank.buildRank`).
-- Hero data comes only from Moonton. Apart from pictures, the app asks one other place: GitHub, at most once a day for the newest release and once for newer text.
+- Hero data comes only from Moonton. Apart from pictures, the app asks one other place: GitHub, at most once a day for the newest release and once for newer text. It also sends the anonymous count below, if you agreed to it.
 - The official skill, item and spell texts can lag behind a patch. In December 2026 the Retribution text still described a bonus the patch had removed.
 - Android backs up only the player's own choices, such as stars and practised lessons (`res/xml/backup_rules.xml`).
 - Pick rate is a hero's share of all picks, so an average hero has about 0.75%.
 - The dated rates are not daily values. Each is the average from that date to the newest day. Single weeks cannot be worked out from them, because the number of games is not given.
 - Matchup numbers are the change in the hero's own win rate. The service lists only the five best and five worst.
 - Hero and item pictures load from Moonton's servers. Many story pictures load from the MLBB fan wiki's server, and each of those has a Moonton picture to show if it does not load. Pictures are kept on the phone after the first view.
+
+## Privacy
+
+There is no account and there are no ads. The app asks once whether it may count you, and **sends nothing unless you say yes**. You can change your answer at the bottom of the Learn tab.
+
+If you say yes, it sends this to [Aptabase](https://aptabase.com/legal/privacy), a service for anonymous app counts, at most once a day for each page:
+
+- the app's version, your Android version and the language you read the app in
+- which pages you opened, such as "Items" or "a hero's page", but not which hero
+
+Aptabase works out your country and region from your internet address, and says it does not store the address. Your name, stars, searches, phone model and any phone ID are never sent. The code is in `data/Usage.kt`, and a build from this source sends nothing, because it has no key.
 
 ## Help out
 

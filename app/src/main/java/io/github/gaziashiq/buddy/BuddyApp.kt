@@ -1,6 +1,7 @@
 package io.github.gaziashiq.buddy
 
 import android.app.Application
+import android.os.Build
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -14,6 +15,8 @@ import io.github.gaziashiq.buddy.data.OfficialApi
 import io.github.gaziashiq.buddy.data.OwnText
 import io.github.gaziashiq.buddy.data.Preferences
 import io.github.gaziashiq.buddy.data.Updates
+import io.github.gaziashiq.buddy.data.Usage
+import io.github.gaziashiq.buddy.data.UsageFacts
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -29,6 +32,10 @@ class BuddyApp : Application(), SingletonImageLoader.Factory {
 
     val updates by lazy {
         Updates(http, preferences, packageManager.getPackageInfo(packageName, 0).versionName.orEmpty())
+    }
+
+    val usage by lazy {
+        Usage(http, preferences, UsageFacts(updates.installed, Build.VERSION.RELEASE.orEmpty(), BuildConfig.DEBUG), BuildConfig.APTABASE_KEY)
     }
 
     private val text by lazy {
